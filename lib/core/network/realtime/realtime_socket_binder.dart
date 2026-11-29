@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/network/realtime/realtime_socket_client.dart';
-import 'package:hywork/features/login/presentation/cubit/session_cubit.dart';
+import 'package:hywork/features/login/cubit/session_cubit.dart';
 
 /// Owns app-lifecycle and session hooks for [RealtimeSocketClient].
 ///

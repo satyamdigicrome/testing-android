@@ -6,7 +6,7 @@ import 'package:hywork/core/localization/strings/cart_strings.dart';
 import 'package:hywork/features/cart/cubit/cart_cubit.dart';
 import 'package:hywork/features/cart/cubit/cart_state.dart';
 import 'package:hywork/features/cart/models/cart_item.dart';
-import 'package:hywork/features/payment/presentation/pages/order_information_screen.dart';
+import 'package:hywork/features/payment/screens/order_information/order_information_screen.dart';
 import 'package:hywork/shared/models/post/post_unit.dart';
 
 /// Parse Persian, Arabic or Latin numbers without floating point rounding.

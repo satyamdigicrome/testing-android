@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/home_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/home/widgets/home_notification_button/home_notification_button.dart';
-import 'package:hywork/features/notifications/presentation/cubit/notifications_cubit.dart';
-import 'package:hywork/features/notifications/presentation/helpers/open_notifications.dart';
+import 'package:hywork/features/notifications/cubit/notifications_cubit.dart';
+import 'package:hywork/features/notifications/utils/open_notifications.dart';
 
 class HomeFeedHeader extends StatelessWidget {
   const HomeFeedHeader({super.key});

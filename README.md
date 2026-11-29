@@ -93,8 +93,8 @@ Each feature under `lib/features/<name>/` usually follows:
 
 | Feature | Purpose | Key places |
 |---------|---------|------------|
-| **login** | Phone/email OTP request, session restore/logout | `login/data/auth_repo.dart`, `login/presentation/pages/login_screen.dart`, `session_cubit.dart` |
-| **otp_verification** | Verify OTP, save Bearer token | `otp_verification/data/otp_verification_repo.dart`, `…/pages/otp_verification_screen.dart` |
+| **login** | Phone/email OTP request, session restore/logout | `login/data/auth_repo.dart`, `login/screens/login_screen.dart`, `session_cubit.dart` |
+| **otp_verification** | Verify OTP, save Bearer token | `otp_verification/data/otp_verification_repo.dart`, `screens/otp_verification_screen.dart` |
 | **splash** | Post-auth bootstrap → dashboard | `splash/presentation/pages/splash_screen.dart` |
 | **dashboard** | Bottom nav shell | `dashboard/screens/dashboard_screen.dart`, `widgets/dashboard_bottom_nav/` |
 | **home** | Public feed (`scope=all`) + engagement UI | `home/screens/home_screen.dart`, `posts/presentation/cubit/backend_posts_cubit.dart` |
@@ -106,7 +106,7 @@ Each feature under `lib/features/<name>/` usually follows:
 | **profile_settings** | Edit profile, My Posts, categories, settings hubs | `api_user_profile_repository.dart`, `profile_edit_screen.dart`, `posts_screen.dart` |
 | **saved_posts** | Saved list (API when authenticated) | `saved_posts/…` + `ApiPostsRepository.loadSaved` / `setSaved` |
 | **cart** | Local cart / orders | `cart/data/local_cart_repository.dart`, `cart_screen.dart` |
-| **payment** | Demo gateway, invoice, dispute | `payment/presentation/pages/` |
+| **payment** | Demo gateway, invoice, dispute | `payment/screens/` |
 | **order_cancellation** | Cancel order UI | `order_cancellation/…` |
 | **provider_invoice** | Provider invoice UI | `provider_invoice/…` |
 | **chat** | In-memory inbox / conversation | `chat/data/in_memory_chat_repository.dart` |

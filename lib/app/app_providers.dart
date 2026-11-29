@@ -9,14 +9,14 @@ import 'package:hywork/features/create_post/data/api_categories_repository.dart'
 import 'package:hywork/core/security/secure_token/secure_token.dart';
 import 'package:hywork/core/security/account_storage/account_storage.dart';
 import 'package:hywork/features/login/data/auth_repo.dart';
-import 'package:hywork/features/login/presentation/cubit/session_cubit.dart';
+import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/otp_verification/data/otp_verification_repo.dart';
 import 'package:hywork/features/chat/data/api_chats_repository.dart';
 import 'package:hywork/features/chat/cubit/chat_unread_cubit.dart';
 import 'package:hywork/features/team/data/in_memory_teams_repository.dart';
 import 'package:hywork/features/notifications/data/api_notifications_repository.dart';
-import 'package:hywork/features/notifications/data/push_device_sync.dart';
-import 'package:hywork/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:hywork/features/notifications/services/push_device_sync.dart';
+import 'package:hywork/features/notifications/cubit/notifications_cubit.dart';
 import 'package:hywork/features/cart/data/local_cart_repository.dart';
 import 'package:hywork/features/cart/data/cart_repository.dart';
 import 'package:hywork/features/cart/cubit/cart_cubit.dart';

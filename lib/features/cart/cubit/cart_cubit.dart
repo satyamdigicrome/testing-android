@@ -10,11 +10,11 @@ import 'package:hywork/features/cart/models/cart_snapshot.dart';
 import 'package:hywork/features/cart/utils/checkout_order_builder.dart';
 import 'package:hywork/features/cart/utils/order_access.dart';
 import 'package:hywork/features/home/data/home_post_data.dart';
-import 'package:hywork/features/order_cancellation/domain/order_cancellation.dart';
-import 'package:hywork/features/payment/domain/models/dispute_attachment.dart';
-import 'package:hywork/features/payment/domain/models/order_dispute.dart';
-import 'package:hywork/features/payment/domain/models/payment_details.dart';
-import 'package:hywork/features/payment/domain/models/payment_method.dart';
+import 'package:hywork/features/order_cancellation/models/order_cancellation.dart';
+import 'package:hywork/features/payment/models/dispute_attachment.dart';
+import 'package:hywork/features/payment/models/order_dispute.dart';
+import 'package:hywork/features/payment/models/payment_details.dart';
+import 'package:hywork/features/payment/models/payment_method.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 
 import 'cart_state.dart';

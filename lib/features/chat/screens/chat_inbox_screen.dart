@@ -12,7 +12,7 @@ import 'package:hywork/features/chat/utils/push_chat_conversation.dart';
 import 'package:hywork/features/chat/widgets/chat_inbox_header/chat_inbox_header.dart';
 import 'package:hywork/features/chat/widgets/chat_inbox_list/chat_inbox_list.dart';
 import 'package:hywork/features/chat/widgets/chat_inbox_search/chat_inbox_search.dart';
-import 'package:hywork/features/login/presentation/cubit/session_cubit.dart';
+import 'package:hywork/features/login/cubit/session_cubit.dart';
 
 class ChatInboxScreen extends StatelessWidget {
   const ChatInboxScreen({super.key, this.onOpenConversation});

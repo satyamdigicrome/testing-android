@@ -2,11 +2,11 @@
 import 'cart_item.dart';
 export 'cart_item.dart' show CartOrderStatus;
 
-import 'package:hywork/features/order_cancellation/domain/order_cancellation.dart';
+import 'package:hywork/features/order_cancellation/models/order_cancellation.dart';
 
-import 'package:hywork/features/payment/domain/models/payment_method.dart';
-import 'package:hywork/features/payment/domain/models/order_customer_details.dart';
-import 'package:hywork/features/payment/domain/models/order_dispute.dart';
+import 'package:hywork/features/payment/models/payment_method.dart';
+import 'package:hywork/features/payment/models/order_customer_details.dart';
+import 'package:hywork/features/payment/models/order_dispute.dart';
 
 import 'package:hywork/shared/models/post/post_seller.dart';
 

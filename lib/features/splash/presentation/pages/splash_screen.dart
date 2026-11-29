@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/animations/screen_entrance/screen_entrance.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
-import 'package:hywork/features/login/presentation/pages/login_screen.dart';
-import 'package:hywork/features/login/presentation/cubit/session_cubit.dart';
+import 'package:hywork/features/login/screens/login_screen.dart';
+import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/dashboard/screens/dashboard_screen.dart';
 import 'package:hywork/features/dashboard/cubit/dashboard_navigation_cubit.dart';
 

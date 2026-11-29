@@ -13,7 +13,7 @@ import 'package:hywork/features/chat/cubit/conversation_cubit.dart';
 import 'package:hywork/features/chat/cubit/voice_playback_cubit.dart';
 import 'package:hywork/features/chat/cubit/voice_recording_cubit.dart';
 import 'package:hywork/features/chat/utils/chat_account_scope.dart';
-import 'package:hywork/features/login/presentation/cubit/session_cubit.dart';
+import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/profile/data/api_public_profile_repository.dart';
 
 /// Route-scoped BLoC wiring for a peer conversation.

@@ -3,7 +3,7 @@ import 'package:hywork/features/cart/models/cart_item.dart';
 import 'package:hywork/features/cart/models/cart_order.dart';
 import 'package:hywork/features/cart/models/cart_snapshot.dart';
 import 'package:hywork/features/cart/utils/order_access.dart';
-import 'package:hywork/features/payment/domain/models/payment_method.dart';
+import 'package:hywork/features/payment/models/payment_method.dart';
 import 'package:hywork/shared/models/local_identity.dart';
 
 enum CartStage { cart, checkout }

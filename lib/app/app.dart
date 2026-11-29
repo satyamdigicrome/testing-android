@@ -20,10 +20,10 @@ import 'package:hywork/features/profile_settings/domain/user_profile_repository.
 
 import 'app_providers.dart';
 
-import 'package:hywork/features/login/presentation/cubit/session_cubit.dart';
-import 'package:hywork/features/login/presentation/pages/login_screen.dart';
+import 'package:hywork/features/login/cubit/session_cubit.dart';
+import 'package:hywork/features/login/screens/login_screen.dart';
 import 'package:hywork/core/network/realtime/realtime_socket_binder.dart';
-import 'package:hywork/features/notifications/presentation/helpers/push_notification_bridge.dart';
+import 'package:hywork/features/notifications/services/push_notification_bridge.dart';
 
 /// Root navigator key for authenticated push tap navigation.
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();

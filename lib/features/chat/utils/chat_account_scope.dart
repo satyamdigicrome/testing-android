@@ -1,4 +1,4 @@
-import 'package:hywork/features/login/presentation/cubit/session_cubit.dart';
+import 'package:hywork/features/login/cubit/session_cubit.dart';
 
 /// Captures the authenticated account at creation time and validates that the
 /// same user/revision is still active.

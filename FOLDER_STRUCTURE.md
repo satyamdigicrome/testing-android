@@ -2114,113 +2114,123 @@ nini/
 │   │   ├── login/
 │   │   │   ├── data/
 │   │   │   │   └── auth_repo.dart
-│   │   │   ├── domain/
+│   │   │   ├── models/
 │   │   │   │   └── email_address.dart
-│   │   │   └── presentation/
-│   │   │       ├── bloc/
-│   │   │       │   ├── login_bloc.dart
-│   │   │       │   ├── login_event.dart
-│   │   │       │   └── login_state.dart
-│   │   │       ├── cubit/
-│   │   │       │   └── session_cubit.dart
-│   │   │       ├── pages/
-│   │   │       │   └── login_screen.dart
-│   │   │       └── widgets/
-│   │   │           └── common/
-│   │   │               ├── auth_screen_layout.dart
-│   │   │               ├── login_email_field.dart
-│   │   │               ├── login_google_button.dart
-│   │   │               └── login_phone_field.dart
+│   │   │   ├── bloc/
+│   │   │   │   ├── login_bloc.dart
+│   │   │   │   ├── login_event.dart
+│   │   │   │   └── login_state.dart
+│   │   │   ├── cubit/
+│   │   │   │   └── session_cubit.dart
+│   │   │   ├── screens/
+│   │   │   │   └── login_screen.dart
+│   │   │   └── widgets/
+│   │   │       ├── auth_screen_layout/
+│   │   │       │   └── auth_screen_layout.dart
+│   │   │       ├── login_email_field/
+│   │   │       │   └── login_email_field.dart
+│   │   │       ├── login_google_button/
+│   │   │       │   └── login_google_button.dart
+│   │   │       └── login_phone_field/
+│   │   │           └── login_phone_field.dart
 │   │   ├── notifications/
 │   │   │   ├── data/
 │   │   │   │   ├── api_notifications_repository.dart
-│   │   │   │   └── push_device_sync.dart
-│   │   │   ├── domain/
-│   │   │   │   ├── app_notification.dart
-│   │   │   │   ├── backend_notification.dart
 │   │   │   │   └── backend_notification_mapper.dart
-│   │   │   └── presentation/
-│   │   │       ├── cubit/
-│   │   │       │   ├── notifications_cubit.dart
-│   │   │       │   └── notifications_state.dart
-│   │   │       ├── helpers/
-│   │   │       │   ├── open_notification_target.dart
-│   │   │       │   ├── open_notifications.dart
-│   │   │       │   ├── push_notification_bridge.dart
-│   │   │       │   └── push_open_target.dart
-│   │   │       ├── pages/
-│   │   │       │   └── notifications_screen.dart
-│   │   │       └── widgets/
-│   │   │           └── common/
-│   │   │               ├── notification_avatar.dart
-│   │   │               ├── notification_header.dart
-│   │   │               ├── notification_list.dart
-│   │   │               ├── notification_search_field.dart
-│   │   │               ├── notification_tile.dart
-│   │   │               └── notifications_button.dart
+│   │   │   ├── models/
+│   │   │   │   ├── app_notification.dart
+│   │   │   │   └── backend_notification.dart
+│   │   │   ├── cubit/
+│   │   │   │   ├── notifications_cubit.dart
+│   │   │   │   └── notifications_state.dart
+│   │   │   ├── screens/
+│   │   │   │   └── notifications_screen.dart
+│   │   │   ├── services/
+│   │   │   │   ├── push_device_sync.dart
+│   │   │   │   └── push_notification_bridge.dart
+│   │   │   ├── utils/
+│   │   │   │   ├── open_notification_target.dart
+│   │   │   │   ├── open_notifications.dart
+│   │   │   │   └── push_open_target.dart
+│   │   │   └── widgets/
+│   │   │       ├── notification_avatar/
+│   │   │       │   └── notification_avatar.dart
+│   │   │       ├── notification_header/
+│   │   │       │   └── notification_header.dart
+│   │   │       ├── notification_list/
+│   │   │       │   └── notification_list.dart
+│   │   │       ├── notification_search_field/
+│   │   │       │   └── notification_search_field.dart
+│   │   │       ├── notification_tile/
+│   │   │       │   └── notification_tile.dart
+│   │   │       └── notifications_button/
+│   │   │           └── notifications_button.dart
 │   │   ├── order_cancellation/
-│   │   │   ├── domain/
+│   │   │   ├── models/
 │   │   │   │   └── order_cancellation.dart
-│   │   │   └── presentation/
-│   │   │       └── pages/
-│   │   │           └── order_cancellation_screen.dart
+│   │   │   └── screens/
+│   │   │       └── order_cancellation_screen.dart
 │   │   ├── otp_verification/
 │   │   │   ├── data/
 │   │   │   │   └── otp_verification_repo.dart
-│   │   │   └── presentation/
-│   │   │       ├── cubit/
-│   │   │       │   └── otp_verification_cubit.dart
-│   │   │       ├── pages/
-│   │   │       │   └── otp_verification_screen.dart
-│   │   │       └── widgets/
-│   │   │           └── common/
-│   │   │               ├── otp_code_input.dart
-│   │   │               └── otp_countdown.dart
+│   │   │   ├── cubit/
+│   │   │   │   └── otp_verification_cubit.dart
+│   │   │   ├── screens/
+│   │   │   │   └── otp_verification_screen.dart
+│   │   │   └── widgets/
+│   │   │       ├── otp_code_input/
+│   │   │       │   └── otp_code_input.dart
+│   │   │       └── otp_countdown/
+│   │   │           └── otp_countdown.dart
 │   │   ├── payment/
 │   │   │   ├── data/
 │   │   │   │   └── local_dispute_attachment_store.dart
-│   │   │   ├── domain/
-│   │   │   │   └── models/
-│   │   │   │       ├── dispute_attachment.dart
-│   │   │   │       ├── order_customer_details.dart
-│   │   │   │       ├── order_dispute.dart
-│   │   │   │       ├── payment_details.dart
-│   │   │   │       └── payment_method.dart
-│   │   │   └── presentation/
-│   │   │       ├── cubit/
-│   │   │       │   └── payment_selection_cubit.dart
-│   │   │       ├── helpers/
-│   │   │       │   ├── payment_money.dart
-│   │   │       │   ├── receipt_details.dart
-│   │   │       │   └── receipt_navigation.dart
-│   │   │       ├── pages/
-│   │   │       │   ├── dispute_screen.dart
-│   │   │       │   ├── invoice_screen.dart
-│   │   │       │   ├── order_information_screen.dart
-│   │   │       │   ├── payment_gateway_screen.dart
-│   │   │       │   ├── payment_screen.dart
-│   │   │       │   └── payment_success_screen.dart
-│   │   │       └── widgets/
-│   │   │           ├── checkout/
-│   │   │           │   ├── payment_actions.dart
-│   │   │           │   ├── payment_delivery.dart
-│   │   │           │   ├── payment_escrow.dart
-│   │   │           │   ├── payment_methods.dart
-│   │   │           │   ├── payment_order_details.dart
-│   │   │           │   └── payment_summary.dart
-│   │   │           ├── dispute/
-│   │   │           │   ├── dispute_attachment_tile.dart
-│   │   │           │   └── order_problem_form.dart
-│   │   │           ├── invoice/
-│   │   │           │   ├── invoice_metadata.dart
-│   │   │           │   └── order_invoice_content.dart
-│   │   │           ├── order_information/
-│   │   │           │   ├── order_information_actions.dart
-│   │   │           │   ├── order_information_fields.dart
-│   │   │           │   ├── order_information_header.dart
-│   │   │           │   └── order_information_item.dart
-│   │   │           └── success/
-│   │   │               └── payment_success_card.dart
+│   │   │   ├── models/
+│   │   │   │   ├── dispute_attachment.dart
+│   │   │   │   ├── order_customer_details.dart
+│   │   │   │   ├── order_dispute.dart
+│   │   │   │   ├── payment_details.dart
+│   │   │   │   └── payment_method.dart
+│   │   │   ├── cubit/
+│   │   │   │   └── payment_selection_cubit.dart
+│   │   │   ├── utils/
+│   │   │   │   ├── payment_money.dart
+│   │   │   │   ├── receipt_details.dart
+│   │   │   │   └── receipt_navigation.dart
+│   │   │   ├── screens/
+│   │   │   │   ├── dispute/
+│   │   │   │   │   └── dispute_screen.dart
+│   │   │   │   ├── invoice/
+│   │   │   │   │   └── invoice_screen.dart
+│   │   │   │   ├── order_information/
+│   │   │   │   │   └── order_information_screen.dart
+│   │   │   │   ├── payment_gateway/
+│   │   │   │   │   └── payment_gateway_screen.dart
+│   │   │   │   ├── payment/
+│   │   │   │   │   └── payment_screen.dart
+│   │   │   │   └── payment_success/
+│   │   │   │       └── payment_success_screen.dart
+│   │   │   └── widgets/
+│   │   │       ├── payment/
+│   │   │       │   ├── payment_actions.dart
+│   │   │       │   ├── payment_delivery.dart
+│   │   │       │   ├── payment_escrow.dart
+│   │   │       │   ├── payment_methods.dart
+│   │   │       │   ├── payment_order_details.dart
+│   │   │       │   └── payment_summary.dart
+│   │   │       ├── dispute/
+│   │   │       │   ├── dispute_attachment_tile.dart
+│   │   │       │   └── order_problem_form.dart
+│   │   │       ├── invoice/
+│   │   │       │   ├── invoice_metadata.dart
+│   │   │       │   └── order_invoice_content.dart
+│   │   │       ├── order_information/
+│   │   │       │   ├── order_information_actions.dart
+│   │   │       │   ├── order_information_fields.dart
+│   │   │       │   ├── order_information_header.dart
+│   │   │       │   └── order_information_item.dart
+│   │   │       └── payment_success/
+│   │   │           └── payment_success_card.dart
 │   │   ├── post_analytics/
 │   │   │   ├── data/
 │   │   │   │   └── post_analytics_repository.dart

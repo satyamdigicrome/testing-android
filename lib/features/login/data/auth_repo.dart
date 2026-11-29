@@ -2,7 +2,7 @@ import 'package:hywork/core/network/api_client/api_client.dart';
 import 'package:hywork/core/security/secure_token/secure_token.dart';
 import 'package:dio/dio.dart';
 
-import '../domain/email_address.dart';
+import 'package:hywork/features/login/models/email_address.dart';
 
 class AuthRepository {
   AuthRepository(this._apiClient, {SecureTokenStore? tokenStore})

@@ -1,6 +1,6 @@
-import 'package:hywork/features/payment/domain/models/payment_method.dart';
+import 'package:hywork/features/payment/models/payment_method.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
-import 'package:hywork/features/payment/presentation/cubit/payment_selection_cubit.dart';
+import 'package:hywork/features/payment/cubit/payment_selection_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/core/localization/strings/wallet_strings.dart';

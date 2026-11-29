@@ -15,7 +15,7 @@ import 'package:hywork/features/home/screens/home_screen.dart';
 import 'package:hywork/features/profile/presentation/pages/profile_screen.dart';
 import 'package:hywork/features/profile/presentation/helpers/open_account_profile.dart';
 import 'package:hywork/features/search/presentation/pages/search_screen.dart';
-import 'package:hywork/features/notifications/presentation/cubit/notifications_cubit.dart';
+import 'package:hywork/features/notifications/cubit/notifications_cubit.dart';
 import 'package:hywork/features/profile_settings/presentation/cubit/user_profile_cubit.dart';
 import 'package:hywork/features/posts/presentation/cubit/backend_posts_cubit.dart';
 import 'package:hywork/shared/widgets/app_images/profile_image_provider.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/profile_settings_strings.dart';
-import 'package:hywork/features/login/presentation/cubit/session_cubit.dart';
+import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/profile/data/api_public_profile_repository.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 

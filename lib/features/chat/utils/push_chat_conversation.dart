@@ -7,7 +7,7 @@ import 'package:hywork/features/chat/models/chat_message.dart';
 import 'package:hywork/features/chat/cubit/chat_unread_cubit.dart';
 import 'package:hywork/features/chat/screens/conversation_screen.dart';
 import 'package:hywork/features/chat/utils/chat_account_scope.dart';
-import 'package:hywork/features/login/presentation/cubit/session_cubit.dart';
+import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/profile/data/api_public_profile_repository.dart';
 
 /// Pushes a production peer [ConversationScreen] with account-scoped DI.

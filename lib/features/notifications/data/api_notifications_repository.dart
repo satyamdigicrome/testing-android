@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:hywork/core/network/api_client/api_client.dart';
 import 'package:hywork/core/security/secure_token/secure_token.dart';
-import 'package:hywork/features/notifications/domain/backend_notification.dart';
+import 'package:hywork/features/notifications/models/backend_notification.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
 /// Authenticated notification REST client (Swagger Notifications).

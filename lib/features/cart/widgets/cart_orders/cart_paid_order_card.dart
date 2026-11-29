@@ -5,7 +5,7 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/models/cart_order.dart';
 import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/features/cart/widgets/cart_items/cart_item_card.dart';
-import 'package:hywork/features/payment/presentation/helpers/receipt_navigation.dart';
+import 'package:hywork/features/payment/utils/receipt_navigation.dart';
 
 class CartPaidOrderCard extends StatelessWidget {
   const CartPaidOrderCard({super.key, required this.order, this.onOpen});
