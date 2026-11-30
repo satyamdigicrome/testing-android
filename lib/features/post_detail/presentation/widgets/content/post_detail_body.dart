@@ -45,7 +45,7 @@ class PostDetailBody extends StatefulWidget {
 }
 
 class _PostDetailBodyState extends State<PostDetailBody> {
-  void _toggleCart() {
+  Future<void> _toggleCart() async {
     if (!widget.showPurchaseActions) return;
     final cart = context.read<CartCubit?>();
     final existing = cart?.state.items
@@ -55,7 +55,9 @@ class _PostDetailBodyState extends State<PostDetailBody> {
     if (cart == null || item == null) return;
     final quantity = context.read<PostDetailCubit>().state.quantity;
     if (existing == null && !item.accepts(quantity)) return;
-    if (!cart.toggleItem(item.withQuantity(quantity))) {
+    final saved = await cart.toggleItem(item.withQuantity(quantity));
+    if (!mounted) return;
+    if (!saved) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
@@ -124,10 +126,7 @@ class _PostDetailBodyState extends State<PostDetailBody> {
               '۱ ${PostDetailStrings.unit(post.details.unit ?? PostUnit.session)}',
             ),
             if (post.details.address?.address.isNotEmpty == true)
-              (
-                PostDetailStrings.serviceArea,
-                post.details.address!.address,
-              ),
+              (PostDetailStrings.serviceArea, post.details.address!.address),
           ]
         : post.features;
     return SafeArea(
@@ -192,7 +191,7 @@ class _PostDetailBodyState extends State<PostDetailBody> {
                             ? '0'
                             : cartQuantity(cartItem.quantity),
                         isInCart: cartItem != null,
-                        onCartPressed: canToggle ? _toggleCart : null,
+                        onCartPressed: canToggle ? () => _toggleCart() : null,
                         onSharePressed: widget.onSharePressed,
                       ),
                     ),

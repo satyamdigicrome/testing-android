@@ -5,6 +5,7 @@ import 'package:hywork/features/profile_settings/domain/profile_limits.dart';
 
 import 'profile_birth_field.dart';
 import 'profile_edit_field.dart';
+import 'profile_gender_field.dart';
 
 class ProfileEditFields extends StatelessWidget {
   const ProfileEditFields({
@@ -65,11 +66,7 @@ class ProfileEditFields extends StatelessWidget {
         onChanged: onBirthDateChanged,
         enabled: enabled,
       ),
-      ProfileEditField(
-        label: ProfileEditStrings.gender,
-        controller: controllers['gender'],
-        enabled: enabled,
-      ),
+      ProfileGenderField(controller: controllers['gender'], enabled: enabled),
       ProfileEditField(
         label: ProfileEditStrings.bio,
         maxLines: 5,

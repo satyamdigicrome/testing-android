@@ -15,10 +15,12 @@ class OrderInformationHeader extends StatelessWidget
     required this.amount,
     required this.onBack,
     required this.onCharges,
+    this.chargesTooltip = CartStrings.charges,
   });
 
   final String amount;
   final VoidCallback onBack, onCharges;
+  final String chargesTooltip;
   @override
   Size get preferredSize => const Size.fromHeight(190);
 
@@ -46,7 +48,7 @@ class OrderInformationHeader extends StatelessWidget
     centerTitle: false,
     actions: [
       IconButton(
-        tooltip: CartStrings.charges,
+        tooltip: chargesTooltip,
         onPressed: onCharges,
         icon: const AppIcon(AppIcons.more, size: 22, color: AppColors.white),
       ),

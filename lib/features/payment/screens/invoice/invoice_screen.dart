@@ -2,29 +2,41 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
+import 'package:hywork/core/localization/strings/cart_strings.dart';
 import 'package:hywork/core/localization/strings/provider_order_strings.dart';
 import 'package:hywork/core/localization/strings/receipt_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/utils/order_access.dart';
 import 'package:hywork/features/cart/models/cart_order.dart';
 import 'package:hywork/features/cart/cubit/cart_cubit.dart';
+import 'package:hywork/features/cart/widgets/cart_loading/cart_loading.dart';
 import 'package:hywork/features/chat/utils/open_order_conversation.dart';
+import 'package:hywork/features/orders/cubit/order_detail_cubit.dart';
+import 'package:hywork/features/orders/cubit/order_detail_state.dart';
+import 'package:hywork/features/orders/cubit/order_history_cubit.dart';
+import 'package:hywork/features/orders/domain/backend_order.dart';
 import 'package:hywork/features/payment/screens/dispute/dispute_screen.dart';
 import 'package:hywork/features/payment/widgets/invoice/order_invoice_content.dart';
 import 'package:hywork/features/provider_invoice/presentation/helpers/open_provider_invoice.dart';
+import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
 class InvoiceScreen extends StatefulWidget {
-  const InvoiceScreen({super.key, required this.orderId});
+  const InvoiceScreen({super.key, required this.orderId, this.backend = false});
   final String orderId;
+
+  /// When true, load `GET /orders/{id}` via [OrderDetailCubit].
+  final bool backend;
+
   @override
   State<InvoiceScreen> createState() => _InvoiceScreenState();
 }
 
 class _InvoiceScreenState extends State<InvoiceScreen> {
   bool _saving = false;
+
   Future<void> _confirm() async {
     if (_saving) return;
     final agreed = await showDialog<bool>(
@@ -62,25 +74,68 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     );
     if (!mounted || agreed != true) return;
     setState(() => _saving = true);
-    final saved = await context.read<CartCubit>().confirmPaidOrder(
-      widget.orderId,
-    );
+    final bool saved;
+    if (widget.backend) {
+      final cubit = context.read<OrderDetailCubit>();
+      final history = context.read<OrderHistoryCubit>();
+      saved = await cubit.confirm();
+      if (saved && cubit.state.detail?.role == BackendOrderRole.buyer) {
+        final order = cubit.state.order;
+        if (order != null) history.upsertOrder(order);
+      }
+    } else {
+      saved = await context.read<CartCubit>().confirmPaidOrder(widget.orderId);
+    }
     if (!mounted) return;
     setState(() => _saving = false);
     if (saved) {
       AppToast.success(context, ReceiptStrings.completed);
       Navigator.of(context).pop();
     } else {
-      AppToast.warning(context, ReceiptStrings.saveFailed);
+      final error = widget.backend
+          ? context.read<OrderDetailCubit>().state.actionError
+          : null;
+      AppToast.warning(context, error ?? ReceiptStrings.saveFailed);
     }
   }
 
-  void _problem() => Navigator.of(context).push<void>(
-    MaterialPageRoute(builder: (_) => DisputeScreen(orderId: widget.orderId)),
-  );
+  void _problem() {
+    if (widget.backend) return;
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(builder: (_) => DisputeScreen(orderId: widget.orderId)),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    if (widget.backend) {
+      return BlocBuilder<OrderDetailCubit, OrderDetailState>(
+        builder: (context, state) {
+          final order = state.order;
+          final contact = order == null
+              ? null
+              : orderChatContact(
+                  order,
+                  currentUserId: order.customerId ?? '',
+                  asProvider: false,
+                );
+          return _scaffold(
+            context,
+            order: order,
+            allowed: order != null && !state.forbidden && !state.error,
+            loading: state.loading && order == null,
+            error: state.error || state.forbidden,
+            canConfirm: state.canConfirm,
+            canManageSale: false,
+            canDispute: false,
+            contact: contact,
+            onRetry: () => context.read<OrderDetailCubit>().retry(),
+            actionPending: state.actionPending,
+          );
+        },
+      );
+    }
+
     final cart = context.watch<CartCubit>();
     final order = cart.findOrder(widget.orderId);
     final allowed =
@@ -102,6 +157,34 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             asProvider: false,
           )
         : null;
+    return _scaffold(
+      context,
+      order: order,
+      allowed: allowed,
+      loading: false,
+      error: !allowed,
+      canConfirm: canConfirm,
+      canManageSale: canManageSale,
+      canDispute: canDispute,
+      contact: contact,
+      onRetry: null,
+      actionPending: false,
+    );
+  }
+
+  Widget _scaffold(
+    BuildContext context, {
+    required CartOrder? order,
+    required bool allowed,
+    required bool loading,
+    required bool error,
+    required bool canConfirm,
+    required bool canManageSale,
+    required bool canDispute,
+    required PostSeller? contact,
+    required VoidCallback? onRetry,
+    required bool actionPending,
+  }) {
     return PopScope(
       canPop: !_saving,
       child: Scaffold(
@@ -118,7 +201,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
           ),
           centerTitle: false,
           actions: [
-            if (canManageSale)
+            if (canManageSale && order != null)
               TextButton(
                 onPressed: _saving
                     ? null
@@ -143,7 +226,6 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                 icon: const AppIcon(AppIcons.more, size: 20),
                 onPressed: _saving ? null : _problem,
               ),
-
             IconButton(
               tooltip: AppStrings.back,
               onPressed: _saving
@@ -153,15 +235,57 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             ),
           ],
         ),
-        body: allowed
+        body: loading
+            ? const CartLoading()
+            : error
+            ? onRetry == null
+                  ? const Center(
+                      child: Align(
+                        alignment: Alignment.centerRight,
+                        child: Text(
+                          ReceiptStrings.unavailable,
+                          textAlign: TextAlign.right,
+                          textDirection: TextDirection.ltr,
+                        ),
+                      ),
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        children: [
+                          TextButton(
+                            onPressed: onRetry,
+                            child: const Text(
+                              CartStrings.retry,
+                              textDirection: TextDirection.ltr,
+                              textAlign: TextAlign.right,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Expanded(
+                            child: Text(
+                              CartStrings.orderDetailError,
+                              textAlign: TextAlign.right,
+                              textDirection: TextDirection.ltr,
+                              style: AppTextStyles.helper,
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+            : allowed && order != null
             ? OrderInvoiceContent(
                 order: order,
-                statusHint:
-                    order.status == CartOrderStatus.paid &&
-                        order.provider != null
+                statusHint: widget.backend
+                    ? null
+                    : order.status == CartOrderStatus.paid &&
+                          order.provider != null
                     ? ProviderOrderStrings.awaitingProvider
                     : !canConfirm &&
-                          OrderAccess.canDispute(order, cart.localUser.id)
+                          OrderAccess.canDispute(
+                            order,
+                            context.read<CartCubit>().localUser.id,
+                          )
                     ? ProviderOrderStrings.awaitingFulfillment
                     : null,
               )
@@ -177,6 +301,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
               ),
         bottomNavigationBar: !allowed
             ? null
+            : widget.backend && !canConfirm
+            ? null
             : SafeArea(
                 top: false,
                 child: Center(
@@ -187,26 +313,28 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                       padding: const EdgeInsets.all(16),
                       child: Row(
                         children: [
-                          Expanded(
-                            child: AppButton(
-                              label: order.dispute == null
-                                  ? ReceiptStrings.problem
-                                  : ReceiptStrings.viewDispute,
-                              variant: AppButtonVariant.outlined,
-                              onPressed: !_saving && canDispute
-                                  ? _problem
-                                  : null,
+                          if (!widget.backend)
+                            Expanded(
+                              child: AppButton(
+                                label: order?.dispute == null
+                                    ? ReceiptStrings.problem
+                                    : ReceiptStrings.viewDispute,
+                                variant: AppButtonVariant.outlined,
+                                onPressed: !_saving && canDispute
+                                    ? _problem
+                                    : null,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 10),
+                          if (!widget.backend) const SizedBox(width: 10),
                           Expanded(
                             child: AppButton(
                               label: canConfirm
                                   ? ReceiptStrings.confirm
-                                  : order.status?.label ??
+                                  : order?.status?.label ??
                                         ReceiptStrings.confirm,
-                              isLoading: _saving,
-                              onPressed: canConfirm && !_saving
+                              isLoading: _saving || actionPending,
+                              onPressed:
+                                  canConfirm && !_saving && !actionPending
                                   ? _confirm
                                   : null,
                             ),

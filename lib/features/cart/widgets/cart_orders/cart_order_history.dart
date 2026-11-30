@@ -8,6 +8,7 @@ import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/features/cart/widgets/cart_empty_state/cart_empty_state.dart';
 import 'package:hywork/features/cart/widgets/cart_items/cart_item_card.dart';
 import 'package:hywork/features/cart/widgets/cart_orders/cart_paid_order_card.dart';
+import 'package:hywork/features/orders/presentation/open_buyer_order.dart';
 import 'package:hywork/features/provider_invoice/presentation/helpers/open_provider_invoice.dart';
 
 class CartOrderHistory extends StatelessWidget {
@@ -34,10 +35,14 @@ class CartOrderHistory extends StatelessWidget {
       separatorBuilder: (_, _) => const SizedBox(height: 14),
       itemBuilder: (context, index) {
         final order = orders[index];
-        if (order.isPaidReceipt || asProvider) {
+        if (order.isBuyerHistoryOrder || asProvider) {
           return CartPaidOrderCard(
             order: order,
-            onOpen: asProvider ? () => openProviderInvoice(context, order.id) : null,
+            onOpen: asProvider
+                ? () => openProviderInvoice(context, order.id)
+                : order.isBackendOrder
+                ? () => openBuyerOrder(context, order.id)
+                : null,
           );
         }
         final date = AppStrings.persianDigits(

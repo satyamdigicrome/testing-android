@@ -15,10 +15,12 @@ class SearchResultsGrid extends StatefulWidget {
     this.onPostSelected,
     this.isLoading = false,
     this.onLoadMore,
+    this.shrinkWrap = false,
   });
 
   final List<PostItem> posts;
   final bool isLoading;
+  final bool shrinkWrap;
   final VoidCallback? onLoadMore;
   final ValueChanged<PostItem>? onPostSelected;
 
@@ -67,7 +69,12 @@ class _SearchResultsGridState extends State<SearchResultsGrid> {
           child: AppShimmer.when(
             enabled: widget.isLoading,
             child: GridView.builder(
-              controller: _scrollController,
+              controller: widget.shrinkWrap ? null : _scrollController,
+              shrinkWrap: widget.shrinkWrap,
+              primary: false,
+              physics: widget.shrinkWrap
+                  ? const NeverScrollableScrollPhysics()
+                  : null,
               padding: EdgeInsets.zero,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

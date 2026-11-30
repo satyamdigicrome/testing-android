@@ -1,5 +1,6 @@
 // dart format width=100
 import 'package:hywork/core/localization/strings/cart_strings.dart';
+import 'package:hywork/features/cart/domain/backend_cart.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/models/post/post_unit.dart';
 
@@ -17,9 +18,18 @@ enum CartOrderStatus {
   returned(CartStrings.returned),
   disputed(CartStrings.disputed),
   completed(CartStrings.completed),
-  preparing('Preparing order'),
-  shipped('On the way'),
-  inProgress('In progress');
+  preparing(CartStrings.preparing),
+  shipped(CartStrings.shipped),
+  inProgress(CartStrings.inProgress),
+
+  /// Backend `placed` (COD order created; not paid online).
+  placed(CartStrings.placed),
+
+  /// Backend `awaiting_confirmation`.
+  awaitingConfirmation(CartStrings.awaitingConfirmation),
+
+  /// Unknown future backend status — not treated as paid or completed.
+  unknown(CartStrings.orderStatusUnknown);
 
   const CartOrderStatus(this.label);
   final String label;
@@ -38,7 +48,7 @@ class CartItem {
     required this.id,
     required this.title,
     required this.category,
-    required this.unit,
+    this.unit,
     required this.unitPrice,
     this.quantity = 100,
     this.discountPerUnit = 0,
@@ -48,24 +58,80 @@ class CartItem {
     this.isService = false,
     this.status = CartOrderStatus.pendingPay,
     this.seller,
+    this.cartLineId,
+    this.payable = true,
+    this.listPriceRial,
+    this.finalPriceRial,
+    this.lineTotalRial,
+    this.priceWhenAddedRial,
+    this.sellerItemsTotalRial,
+    this.stockUnits,
+    this.backendUnit,
+    this.priceChanged = false,
   });
   final String id, title, category;
-  final PostUnit unit;
+  final PostUnit? unit;
   final int unitPrice, quantity, discountPerUnit, maxQuantity;
   final String? imageUrl;
   final bool isPreOrder;
   final bool isService;
   final CartOrderStatus? status;
   final PostSeller? seller;
-  bool get wholeUnits =>
-      unit != PostUnit.kilogram &&
-      unit != PostUnit.hour &&
-      unit != PostUnit.meter &&
-      unit != PostUnit.centimeter &&
-      unit != PostUnit.day;
-  int get subtotal => unitPrice * quantity;
-  int get discount => discountPerUnit * quantity;
-  int get total => subtotal - discount;
+
+  /// Backend cart row id. Quantity and delete use this. [id] stays the post id
+  /// so existing screens can match a listing without a layout change.
+  final String? cartLineId;
+
+  /// Problem lines stay visible but are left out of the payable total.
+  final bool payable;
+
+  /// Authoritative rial amounts from the cart API. Null on local preview lines.
+  final int? listPriceRial, finalPriceRial, lineTotalRial, priceWhenAddedRial, sellerItemsTotalRial;
+
+  /// Product stock when the server sent it. Null means unknown, not zero.
+  final int? stockUnits;
+
+  /// Exact backend unit label. Null means the server sent no usable unit.
+  final String? backendUnit;
+  final bool priceChanged;
+  bool get wholeUnits {
+    if (lineTotalRial != null) return true;
+    final current = unit;
+    if (current == null) return true;
+    return current != PostUnit.kilogram &&
+        current != PostUnit.hour &&
+        current != PostUnit.meter &&
+        current != PostUnit.centimeter &&
+        current != PostUnit.day;
+  }
+
+  int get subtotal {
+    final line = lineTotalRial;
+    final list = listPriceRial;
+    if (line != null && list != null && quantity % 100 == 0) {
+      final gross = tomanHundredthsFromRial(list * (quantity ~/ 100));
+      final net = tomanHundredthsFromRial(line);
+      return gross > net ? gross : net;
+    }
+    if (line != null) return tomanHundredthsFromRial(line);
+    return unitPrice * quantity;
+  }
+
+  int get discount {
+    final line = lineTotalRial;
+    if (line != null) {
+      final gap = subtotal - tomanHundredthsFromRial(line);
+      return gap > 0 ? gap : 0;
+    }
+    return discountPerUnit * quantity;
+  }
+
+  int get total {
+    final line = lineTotalRial;
+    if (line != null) return tomanHundredthsFromRial(line);
+    return subtotal - discount;
+  }
+
   bool accepts(int value) => value > 0 && value <= maxQuantity && (!wholeUnits || value % 100 == 0);
 
   CartItem withQuantity(int value, {PostSeller? seller}) => CartItem(
@@ -82,12 +148,22 @@ class CartItem {
     isService: isService,
     status: status,
     seller: seller ?? this.seller,
+    cartLineId: cartLineId,
+    payable: payable,
+    listPriceRial: listPriceRial,
+    finalPriceRial: finalPriceRial,
+    lineTotalRial: lineTotalRial,
+    priceWhenAddedRial: priceWhenAddedRial,
+    sellerItemsTotalRial: sellerItemsTotalRial,
+    stockUnits: stockUnits,
+    backendUnit: backendUnit,
+    priceChanged: priceChanged,
   );
   Map<String, dynamic> toJson() => {
     'id': id,
     'title': title,
     'category': category,
-    'unit': unit.name,
+    'unit': unit?.name,
     'unitPrice': unitPrice,
     'quantity': quantity,
     'discountPerUnit': discountPerUnit,
@@ -97,6 +173,8 @@ class CartItem {
     'isService': isService,
     'status': status?.name,
     if (seller != null) 'seller': seller!.toJson(),
+    if (cartLineId != null) 'cartLineId': cartLineId,
+    'payable': payable,
   };
   factory CartItem.fromJson(Map<String, dynamic> json) {
     final unit = PostUnit.fromName(json['unit'] as String?);
@@ -129,6 +207,8 @@ class CartItem {
       seller: json['seller'] == null
           ? null
           : PostSeller.fromJson(Map<String, dynamic>.from(json['seller'] as Map)),
+      cartLineId: json['cartLineId'] as String?,
+      payable: json['payable'] as bool? ?? true,
     );
     if (!item.accepts(item.quantity) ||
         item.unitPrice < 0 ||

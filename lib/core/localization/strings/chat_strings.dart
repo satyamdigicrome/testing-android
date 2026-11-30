@@ -22,9 +22,15 @@ abstract final class ChatStrings {
       english ? typing : typingFa;
   static const clearUnavailable =
       'Clearing a conversation is not available yet.';
-  /// No `DELETE /chats/{id}` in Swagger 0.20.0 — never invent a local hide.
+
+  /// No `DELETE /chats/{id}` — the inbox hides the chat on this device instead.
   static const deleteChatUnavailable =
       'Deleting a chat is not supported by the server yet.';
+  static const deleteChatsTitle = 'Delete chats';
+  static String deleteChats(int count) =>
+      'Remove ${AppStrings.persianDigits(count)} chats from your list?';
+  static String selectedCount(int count) =>
+      '${AppStrings.persianDigits(count)} selected';
 
   /// Swagger soft-delete: own message stays as `deleted: true` with no text;
   /// peers are notified via `chat:message_deleted`.

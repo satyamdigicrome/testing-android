@@ -14,9 +14,16 @@ import 'package:hywork/shared/widgets/skeleton/list_tile_skeleton.dart';
 
 /// Conversation list with loading, error, empty, refresh, and pagination.
 class ChatInboxList extends StatelessWidget {
-  const ChatInboxList({super.key, required this.onOpenConversation});
+  const ChatInboxList({
+    super.key,
+    required this.onOpenConversation,
+    this.onLongPress,
+    this.selectedIds = const {},
+  });
 
   final ValueChanged<ChatConversation> onOpenConversation;
+  final ValueChanged<ChatConversation>? onLongPress;
+  final Set<String> selectedIds;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +52,8 @@ class ChatInboxList extends StatelessWidget {
               state: state,
               onRetry: inbox.retry,
               onOpenConversation: onOpenConversation,
+              onLongPress: onLongPress,
+              selectedIds: selectedIds,
             ),
           ),
         );
@@ -58,11 +67,15 @@ class _InboxScrollBody extends StatelessWidget {
     required this.state,
     required this.onRetry,
     required this.onOpenConversation,
+    required this.onLongPress,
+    required this.selectedIds,
   });
 
   final ChatInboxState state;
   final VoidCallback onRetry;
   final ValueChanged<ChatConversation> onOpenConversation;
+  final ValueChanged<ChatConversation>? onLongPress;
+  final Set<String> selectedIds;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +104,12 @@ class _InboxScrollBody extends StatelessWidget {
         return ChatConversationTile(
           key: ValueKey(conversation.id),
           conversation: conversation,
+          selected: selectedIds.contains(conversation.id),
+          selecting: selectedIds.isNotEmpty,
           onTap: () => onOpenConversation(conversation),
+          onLongPress: onLongPress == null
+              ? null
+              : () => onLongPress!(conversation),
         );
       },
     );

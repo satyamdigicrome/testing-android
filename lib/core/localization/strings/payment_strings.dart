@@ -8,6 +8,7 @@ abstract final class PaymentStrings {
   static const paymentMethod = 'Payment method';
   static const buyerEscrowSecurity = 'Buyer Escrow Security';
   static const payment = 'Payment';
+  static const placeOrder = 'Place order';
   static const paymentGateway = 'Payment Gateway';
   static const editInformation = 'Edit buyer information';
   static const backToCheckout = 'Back to Checkout';

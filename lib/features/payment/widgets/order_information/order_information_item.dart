@@ -87,7 +87,7 @@ class OrderInformationItem extends StatelessWidget {
                       : Alignment.centerLeft,
                   child: readOnly
                       ? Text(
-                          '${cartQuantity(item.quantity)} ${item.unit.label}',
+                          cartItemQuantityLabel(item),
                           style: AppTextStyles.labelMedium,
                           textAlign: TextAlign.right,
                           textDirection: TextDirection.ltr,
@@ -116,7 +116,7 @@ class OrderInformationItem extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    '${cartQuantity(item.quantity)} ${item.unit.label}',
+                                    cartItemQuantityLabel(item),
                                     style: AppTextStyles.smallPrint.copyWith(
                                       color: colors.surface,
                                     ),

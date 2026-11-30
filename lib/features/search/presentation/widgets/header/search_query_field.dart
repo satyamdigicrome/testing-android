@@ -11,7 +11,6 @@ class SearchQueryField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.focusNode,
-    required this.showClear,
     required this.onChanged,
     required this.onSearch,
     required this.onTap,
@@ -20,7 +19,6 @@ class SearchQueryField extends StatelessWidget {
 
   final TextEditingController controller;
   final FocusNode focusNode;
-  final bool showClear;
   final ValueChanged<String> onChanged;
   final VoidCallback onSearch, onTap, onClear;
 
@@ -58,13 +56,25 @@ class SearchQueryField extends StatelessWidget {
           onPressed: onSearch,
           icon: const AppIcon(AppIcons.search, size: 19),
         ),
-        suffixIcon: showClear
-            ? IconButton(
-                tooltip: SearchStrings.clearQuery,
-                onPressed: onClear,
-                icon: const AppIcon(AppIcons.close, size: 16),
-              )
-            : null,
+        // Always reserve the suffix slot; toggling null↔button mid-keystroke
+        // rebuilds EditableText and freezes the IME.
+        suffixIcon: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            final hasText = value.text.trim().isNotEmpty;
+            return IgnorePointer(
+              ignoring: !hasText,
+              child: Opacity(
+                opacity: hasText ? 1 : 0,
+                child: IconButton(
+                  tooltip: SearchStrings.clearQuery,
+                  onPressed: onClear,
+                  icon: const AppIcon(AppIcons.close, size: 16),
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }

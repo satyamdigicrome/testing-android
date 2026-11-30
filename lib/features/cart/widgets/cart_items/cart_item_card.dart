@@ -81,7 +81,7 @@ class CartItemCard extends StatelessWidget {
                               Flexible(
                                 child: readOnly
                                     ? Text(
-                                        '${cartMoney(item.quantity)} ${cartUnit(item.unit, item.quantity)}',
+                                        cartItemQuantityLabel(item),
                                         textDirection: TextDirection.ltr,
                                         textAlign: TextAlign.right,
                                         style: AppTextStyles.helper,
@@ -206,7 +206,7 @@ class CartQuantityButton extends StatelessWidget {
                   const SizedBox(width: 3),
                   Flexible(
                     child: Text(
-                      '${cartQuantity(item.quantity)} ${cartUnit(item.unit, item.quantity)}',
+                      cartItemQuantityLabel(item),
                       textDirection: TextDirection.ltr,
                       textAlign: TextAlign.right,
                       style: AppTextStyles.smallPrint.copyWith(color: colors.surface),

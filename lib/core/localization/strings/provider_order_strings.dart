@@ -1,5 +1,6 @@
 abstract final class ProviderOrderStrings {
   static const accept = 'Accept';
+  static const reject = 'Reject';
   static const accepted = 'Order accepted.';
   static const messageBuyer = 'Message buyer';
   static const messageProvider = 'Message provider';
@@ -15,9 +16,13 @@ abstract final class ProviderOrderStrings {
       'Saved on this device. No automatic refund or remote notification is sent.';
   static const startPreparing = 'Start preparing';
   static const markShipped = 'Mark shipped';
+  static const markDelivered = 'Mark delivered';
+  static const markWorkDone = 'Mark work done';
   static const schedule = 'Mark scheduled';
   static const startService = 'Start service';
   static const updated = 'Order status updated.';
+  static const shippedNotice = 'Order marked as shipped.';
+  static const cancelledRemote = 'Order canceled.';
   static const awaitingProvider =
       'Waiting for the provider to accept your order.';
   static const awaitingFulfillment =
@@ -31,6 +36,9 @@ abstract final class ProviderOrderStrings {
   static const buyerCompletedNotice = 'The buyer confirmed order completion.';
   static const manageSale = 'Manage sale';
   static const buyerInvoice = 'View buyer invoice';
+  static const viewFullOrderDetails = 'View full order details';
+  static const awaitingBuyerConfirm =
+      'Awaiting buyer confirmation. The buyer must confirm completion.';
   static const canceledNotice = 'The provider canceled your order.';
   static String statusNotice(String status) => 'Order status: $status';
 }

@@ -6,6 +6,7 @@ import 'package:hywork/core/localization/strings/notification_strings.dart';
 import 'package:hywork/core/network/realtime/realtime_events.dart';
 import 'package:hywork/core/network/realtime/realtime_socket_client.dart';
 import 'package:hywork/features/notifications/data/api_notifications_repository.dart';
+import 'package:hywork/features/notifications/data/dismissed_notifications_store.dart';
 import 'package:hywork/features/notifications/models/app_notification.dart';
 import 'package:hywork/features/notifications/models/backend_notification.dart';
 import 'package:hywork/features/notifications/data/backend_notification_mapper.dart';
@@ -20,18 +21,39 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     this._repository, {
     required this.isCurrentAccount,
     RealtimeSocketClient? realtime,
+    DismissedNotificationsStore? dismissed,
   }) : super(const NotificationsState(loading: true)) {
+    _dismissedStore = dismissed;
     _bindRealtime(realtime);
-    if (isCurrentAccount()) {
-      unawaited(load());
-      unawaited(refreshUnreadCount());
-    } else {
-      emit(const NotificationsState());
-    }
+    unawaited(_restoreAndLoad());
   }
 
   final ApiNotificationsRepository _repository;
   final bool Function() isCurrentAccount;
+  DismissedNotificationsStore? _dismissedStore;
+  final Set<String> _dismissedIds = <String>{};
+  int _hiddenUnread = 0;
+
+  Future<void> _restoreAndLoad() async {
+    if (!isCurrentAccount()) {
+      if (!isClosed) emit(const NotificationsState());
+      return;
+    }
+    final stored = await _dismissedStore?.read();
+    if (isClosed || !isCurrentAccount()) return;
+    if (stored != null) {
+      _dismissedIds.addAll(stored.ids);
+      _hiddenUnread = stored.hiddenUnread;
+    }
+    await load();
+    if (isClosed || !isCurrentAccount()) return;
+    await refreshUnreadCount();
+  }
+
+  int _visibleUnread(int serverCount) {
+    final visible = serverCount - _hiddenUnread;
+    return visible < 0 ? 0 : visible;
+  }
 
   static const _pageSize = 20;
 
@@ -99,7 +121,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     if (count < 0) return;
     // Invalidate in-flight REST so a stale response cannot overwrite socket.
     _unreadRevision++;
-    emit(state.copyWith(unreadCount: count));
+    emit(state.copyWith(unreadCount: _visibleUnread(count)));
   }
 
   void _applySocketNotificationNew(
@@ -115,6 +137,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
 
     final mapped = appNotificationFromBackend(notification);
+    if (_dismissedIds.contains(mapped.id)) return;
     if (_confirmedReadIds.contains(mapped.id)) {
       final read = mapped.markRead();
       _upsertLoaded(read, prependIfNew: true);
@@ -168,7 +191,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   }
 
   void _upsertLoaded(AppNotification item, {required bool prependIfNew}) {
-    if (isClosed) return;
+    if (isClosed || _dismissedIds.contains(item.id)) return;
     final index = state.items.indexWhere((existing) => existing.id == item.id);
     if (index >= 0) {
       final prior = state.items[index];
@@ -354,7 +377,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     required List<AppNotification> incoming,
   }) {
     if (replace && !keepExisting) {
-      return incoming;
+      return _withoutDismissed(incoming);
     }
 
     if (!replace) {
@@ -373,7 +396,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
           }
         }
       }
-      return merged;
+      return _withoutDismissed(merged);
     }
 
     // replace + keepExisting: REST page is authoritative order, but preserve
@@ -401,11 +424,16 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       for (final item in incoming) byId[item.id]!,
     ];
     final seen = <String>{};
-    return [
+    return _withoutDismissed([
       for (final item in ordered)
         if (seen.add(item.id)) item,
-    ];
+    ]);
   }
+
+  List<AppNotification> _withoutDismissed(List<AppNotification> items) => [
+    for (final item in items)
+      if (!_dismissedIds.contains(item.id)) item,
+  ];
 
   AppNotification _applyConfirmedRead(AppNotification item) {
     if (_confirmedReadIds.contains(item.id) && item.unreadCount != 0) {
@@ -442,7 +470,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
         return;
       }
       if (count < 0) return;
-      emit(state.copyWith(unreadCount: count));
+      emit(state.copyWith(unreadCount: _visibleUnread(count)));
     } catch (_) {
       // Keep the previous badge value; never fabricate zero on failure.
       if (isClosed || revision != _unreadRevision) return;
@@ -491,14 +519,14 @@ class NotificationsCubit extends Cubit<NotificationsState> {
         emit(
           state.copyWith(
             items: List.unmodifiable(items),
-            unreadCount: result.unreadCount < 0 ? 0 : result.unreadCount,
+            unreadCount: _visibleUnread(result.unreadCount),
             clearActionError: true,
           ),
         );
       } else {
         emit(
           state.copyWith(
-            unreadCount: result.unreadCount < 0 ? 0 : result.unreadCount,
+            unreadCount: _visibleUnread(result.unreadCount),
             clearActionError: true,
           ),
         );
@@ -530,7 +558,7 @@ class NotificationsCubit extends Cubit<NotificationsState> {
           items: List.unmodifiable([
             for (final item in state.items) item.markRead(),
           ]),
-          unreadCount: result.unreadCount < 0 ? 0 : result.unreadCount,
+          unreadCount: _visibleUnread(result.unreadCount),
           clearActionError: true,
         ),
       );
@@ -541,6 +569,47 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       return false;
     } finally {
       _markingAll = false;
+    }
+  }
+
+  /// Removes one notification from this device's inbox.
+  Future<void> dismiss(String id) => dismissAll([id]);
+
+  /// Removes every selected notification in one step.
+  ///
+  /// The server has no delete route, so the ids are remembered and skipped when
+  /// the list is loaded again.
+  Future<void> dismissAll(Iterable<String> ids) async {
+    if (isClosed || !isCurrentAccount()) return;
+    final wanted = ids.toSet();
+    if (wanted.isEmpty) return;
+    var unread = 0;
+    var removed = false;
+    final next = <AppNotification>[];
+    for (final item in state.items) {
+      if (wanted.contains(item.id) && _dismissedIds.add(item.id)) {
+        removed = true;
+        if (item.unreadCount > 0) unread += item.unreadCount;
+      } else {
+        next.add(item);
+      }
+    }
+    if (!removed) return;
+    _hiddenUnread += unread;
+    while (_dismissedIds.length > 400) {
+      _dismissedIds.remove(_dismissedIds.first);
+    }
+    final badge = state.unreadCount;
+    final nextBadge = badge == null
+        ? null
+        : (badge - unread < 0 ? 0 : badge - unread);
+    emit(
+      state.copyWith(items: List.unmodifiable(next), unreadCount: nextBadge),
+    );
+    try {
+      await _dismissedStore?.write(_dismissedIds, _hiddenUnread);
+    } catch (_) {
+      // The rows are already gone for this session.
     }
   }
 

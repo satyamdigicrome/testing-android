@@ -65,7 +65,7 @@ class TeamPersonCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(8),
             ),
             child: Text(
-              item.unit.label,
+              item.unit?.label ?? '',
               textAlign: TextAlign.right,
               style: AppTextStyles.micro.copyWith(color: colors.onPrimary),
               textDirection: TextDirection.ltr,

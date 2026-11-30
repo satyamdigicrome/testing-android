@@ -17,26 +17,77 @@ import 'package:hywork/features/search/presentation/cubit/search_state.dart';
 import 'package:hywork/features/posts/presentation/cubit/backend_posts_cubit.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
 
+import 'package:hywork/features/search/presentation/helpers/open_search_user.dart';
 import 'package:hywork/features/search/presentation/widgets/results/search_empty_state.dart';
 import 'package:hywork/features/search/presentation/widgets/common/search_city_list.dart';
+import 'package:hywork/features/search/presentation/widgets/results/search_list_skeletons.dart';
+import 'package:hywork/features/search/presentation/widgets/results/search_post_suggestion_row.dart';
 import 'package:hywork/features/search/presentation/widgets/results/search_results_grid.dart';
-import 'package:hywork/features/search/presentation/widgets/common/search_suggestions.dart';
+import 'package:hywork/features/search/presentation/widgets/location/search_location_view.dart';
+import 'package:hywork/features/search/presentation/widgets/results/search_tag_row.dart';
+import 'package:hywork/features/search/presentation/widgets/results/search_user_row.dart';
 
-/// Shows results, the full city list, or suggestions below the fixed header.
+/// Empty Accounts tab when no suggested accounts were returned.
+class _AccountsSearchPrompt extends StatelessWidget {
+  const _AccountsSearchPrompt();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              SearchStrings.accountsSearchTitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w600, height: 1.3),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              SearchStrings.accountsSearchSubtitle,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: colors.onSurface.withValues(alpha: .55),
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class SearchContent extends StatelessWidget {
   const SearchContent({
     super.key,
     required this.state,
     required this.onCitySelected,
     required this.onQuerySelected,
+    required this.onTagSelected,
+    required this.fieldText,
+    this.onLoadMoreUsers,
+    this.onRetryUsers,
+    this.onRetryLocation,
+    this.onLoadMoreLocation,
     this.onPostSelected,
     this.emptyStateTextAlign = TextAlign.right,
   });
 
   final SearchState state;
+  final String fieldText;
   final TextAlign emptyStateTextAlign;
   final ValueChanged<String> onCitySelected;
   final ValueChanged<String> onQuerySelected;
+  final ValueChanged<String> onTagSelected;
+  final VoidCallback? onLoadMoreUsers;
+  final VoidCallback? onRetryUsers;
+  final VoidCallback? onRetryLocation;
+  final VoidCallback? onLoadMoreLocation;
   final void Function(PostItem post, PostSeller seller)? onPostSelected;
 
   void _openPost(BuildContext context, PostItem post) {
@@ -80,38 +131,182 @@ class SearchContent extends StatelessWidget {
     );
   }
 
-  Widget _discovery(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final section in [
-        ('Popular searches', state.popular),
-        ('Trending searches', state.trending),
-      ])
-        if (section.$2.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(section.$1, style: Theme.of(context).textTheme.labelLarge),
-                SizedBox(
-                  height: 40,
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    reverse: true,
-                    itemCount: section.$2.length,
-                    separatorBuilder: (_, _) => const SizedBox(width: 8),
-                    itemBuilder: (context, index) => ActionChip(
-                      label: Text(section.$2[index]),
-                      onPressed: () => onQuerySelected(section.$2[index]),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+  Widget _tabPrompt(BuildContext context, String message) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: Theme.of(context).colorScheme.onSurface
+                .withValues(alpha: .55),
+            height: 1.4,
           ),
-    ],
-  );
+        ),
+      ),
+    );
+  }
+
+  Widget _postsGrid(
+    BuildContext context,
+    BackendPostsCubit backend,
+    BackendPostsState result,
+  ) {
+    if (result.loading && result.posts.isEmpty) {
+      return const SearchResultsGrid(posts: [], isLoading: true);
+    }
+    if (result.error && result.posts.isEmpty) {
+      return Center(
+        child: TextButton(
+          onPressed: backend.loadMore,
+          child: const Text('Could not load search results. Retry'),
+        ),
+      );
+    }
+    if (result.posts.isEmpty) {
+      return SearchEmptyState(
+        onReset: () => onQuerySelected(''),
+        textAlign: emptyStateTextAlign,
+      );
+    }
+    return Column(
+      children: [
+        if (result.error)
+          TextButton(
+            onPressed: backend.loadMore,
+            child: const Text('Could not load more. Retry'),
+          ),
+        Expanded(
+          child: SearchResultsGrid(
+            posts: result.posts,
+            onLoadMore: result.error ? null : backend.loadMore,
+            onPostSelected: (post) => _openPost(context, post),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _accountsBody(BuildContext context) {
+    final emptyQuery = fieldText.trim().isEmpty;
+    // Empty query must not hide discovery results or skeletons when present.
+    if (state.usersLoading && state.users.isEmpty) {
+      return SearchSkeletonList(
+        itemBuilder: (_, _) => const SearchAccountSkeleton(),
+      );
+    }
+    if (state.usersError && state.users.isEmpty) {
+      return Center(
+        child: TextButton(
+          onPressed: onRetryUsers,
+          child: const Text(SearchStrings.loadAccountsFailed),
+        ),
+      );
+    }
+    if (state.users.isEmpty) {
+      return emptyQuery
+          ? const _AccountsSearchPrompt()
+          : SearchEmptyState(
+              onReset: () => onQuerySelected(''),
+              textAlign: emptyStateTextAlign,
+              message: SearchStrings.noAccounts,
+            );
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 24),
+      itemCount:
+          state.users.length + (state.usersHasMore || state.usersError ? 1 : 0),
+      itemBuilder: (context, index) {
+        if (index >= state.users.length) {
+          return TextButton(
+            onPressed: state.usersError ? onRetryUsers : onLoadMoreUsers,
+            child: Text(
+              state.usersError
+                  ? SearchStrings.loadAccountsFailed
+                  : SearchStrings.loadMoreAccounts,
+            ),
+          );
+        }
+        final user = state.users[index];
+        return SearchUserRow(
+          user: user,
+          onTap: () => openSearchUser(context, user),
+        );
+      },
+    );
+  }
+
+  Widget _postsTab(BuildContext context, BackendPostsCubit? backend) {
+    final emptyQuery = fieldText.trim().isEmpty;
+    if (emptyQuery || !state.showPostResults) {
+      if (state.suggestionsLoading && state.suggestionItems.isEmpty) {
+        return SearchSkeletonList(
+          itemBuilder: (_, _) => const SearchSuggestionSkeleton(),
+        );
+      }
+      if (state.suggestionItems.isEmpty) {
+        return _tabPrompt(
+          context,
+          emptyQuery ? SearchStrings.postsPrompt : SearchStrings.noSuggestions,
+        );
+      }
+      return ListView.builder(
+        padding: const EdgeInsets.only(bottom: 24),
+        itemCount: state.suggestionItems.length,
+        itemBuilder: (context, index) {
+          final item = state.suggestionItems[index];
+          return SearchPostSuggestionRow(
+            text: item.text,
+            onTap: () => onQuerySelected(item.text),
+          );
+        },
+      );
+    }
+    if (backend == null) return const SizedBox.shrink();
+    return BlocBuilder<BackendPostsCubit, BackendPostsState>(
+      builder: (context, result) => _postsGrid(context, backend, result),
+    );
+  }
+
+  Widget _tagsTab(BuildContext context, BackendPostsCubit? backend) {
+    final emptyQuery = fieldText.trim().isEmpty;
+    if (state.showPostResults && state.selectedTag != null) {
+      if (backend == null) return const SizedBox.shrink();
+      return BlocBuilder<BackendPostsCubit, BackendPostsState>(
+        builder: (context, result) => _postsGrid(context, backend, result),
+      );
+    }
+    if (state.tagsLoading && state.tagSuggestions.isEmpty) {
+      return SearchSkeletonList(
+        itemBuilder: (_, _) => const SearchTagSkeleton(),
+      );
+    }
+    if (state.tagsError && state.tagSuggestions.isEmpty) {
+      return _tabPrompt(
+        context,
+        emptyQuery ? SearchStrings.tagsPrompt : SearchStrings.noTags,
+      );
+    }
+    final rows = state.tagSuggestions;
+    if (rows.isEmpty) {
+      return emptyQuery
+          ? _tabPrompt(context, SearchStrings.tagsPrompt)
+          : SearchEmptyState(
+              onReset: () => onQuerySelected(''),
+              textAlign: emptyStateTextAlign,
+              message: SearchStrings.noTags,
+            );
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 24),
+      itemCount: rows.length,
+      itemBuilder: (context, index) {
+        final hit = rows[index];
+        return SearchTagRow(hit: hit, onTap: () => onTagSelected(hit.tag));
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -124,92 +319,49 @@ class SearchContent extends StatelessWidget {
       );
     }
 
-    // Popular / trending only while the search field is focused.
-    if (state.panel == SearchPanel.suggestions) {
-      if (state.query.trim().isNotEmpty && state.suggestions.isNotEmpty) {
-        return SearchSuggestions(
-          suggestions: state.suggestions,
-          onSelected: onQuerySelected,
+    final backend = context.read<BackendPostsCubit?>();
+
+    // Default browsing: original feed/product grid only.
+    if (state.isBrowsing) {
+      if (backend != null) {
+        return BlocBuilder<BackendPostsCubit, BackendPostsState>(
+          builder: (context, result) => _postsGrid(context, backend, result),
         );
       }
-      return ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [_discovery(context)],
+      if (postsState?.isLoading == true && publishedPosts.isEmpty) {
+        return const SearchResultsGrid(posts: [], isLoading: true);
+      }
+      final posts = SearchCatalog.resultsFor(
+        state.city,
+        state.submittedQuery,
+        publishedPosts: publishedPosts,
+      );
+      if (posts.isEmpty) {
+        return SearchEmptyState(
+          onReset: () => onQuerySelected(''),
+          textAlign: emptyStateTextAlign,
+        );
+      }
+      return SearchResultsGrid(
+        posts: posts,
+        onPostSelected: (post) => _openPost(context, post),
       );
     }
 
-    final backend = context.read<BackendPostsCubit?>();
-    if (backend != null) {
-      return BlocBuilder<BackendPostsCubit, BackendPostsState>(
-        builder: (context, result) {
-          final posts = result.posts;
-          if (result.loading && result.posts.isEmpty) {
-            return const SearchResultsGrid(posts: [], isLoading: true);
-          }
-          if (result.error && result.posts.isEmpty) {
-            return Center(
-              child: TextButton(
-                onPressed: backend.loadMore,
-                child: const Text('Could not load search results. Retry'),
-              ),
-            );
-          }
-          if (posts.isEmpty) {
-            return Column(
-              children: [
-                Expanded(
-                  child: SearchEmptyState(
-                    onReset: () => onQuerySelected(''),
-                    textAlign: emptyStateTextAlign,
-                  ),
-                ),
-                if (result.hasMore)
-                  TextButton(
-                    onPressed: backend.loadMore,
-                    child: const Text('More results'),
-                  ),
-              ],
-            );
-          }
-          return Column(
-            children: [
-              if (result.error)
-                TextButton(
-                  onPressed: backend.loadMore,
-                  child: const Text('Could not load more. Retry'),
-                ),
-              Expanded(
-                child: SearchResultsGrid(
-                  posts: posts,
-                  onLoadMore: result.error ? null : backend.loadMore,
-                  onPostSelected: (post) => _openPost(context, post),
-                ),
-              ),
-            ],
-          );
-        },
-      );
+    // Active search: each tab owns its content — no shared chips/grid.
+    switch (state.tab) {
+      case SearchTab.location:
+        return SearchLocationView(
+          onOpenPost: (post) => _openPost(context, post),
+          onRetry: onRetryLocation,
+          onLoadMore: onLoadMoreLocation,
+        );
+      case SearchTab.tags:
+        return _tagsTab(context, backend);
+      case SearchTab.accounts:
+        return _accountsBody(context);
+      case SearchTab.posts:
+        return _postsTab(context, backend);
     }
-
-    if (postsState?.isLoading == true && publishedPosts.isEmpty) {
-      return const SearchResultsGrid(posts: [], isLoading: true);
-    }
-
-    final posts = SearchCatalog.resultsFor(
-      state.city,
-      state.submittedQuery,
-      publishedPosts: publishedPosts,
-    );
-    if (posts.isEmpty) {
-      return SearchEmptyState(
-        onReset: () => onQuerySelected(''),
-        textAlign: emptyStateTextAlign,
-      );
-    }
-    return SearchResultsGrid(
-      key: ValueKey('${state.city}:${state.submittedQuery}'),
-      posts: posts,
-      onPostSelected: (post) => _openPost(context, post),
-    );
   }
 }

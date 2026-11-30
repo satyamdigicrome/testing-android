@@ -3,6 +3,7 @@ import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/provider_order_strings.dart';
 import 'package:hywork/features/cart/models/cart_order.dart';
 import 'package:hywork/features/cart/utils/order_access.dart';
+import 'package:hywork/features/orders/domain/seller_order_acceptance.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 
 class ProviderInvoiceActions extends StatelessWidget {
@@ -11,19 +12,66 @@ class ProviderInvoiceActions extends StatelessWidget {
     required this.order,
     required this.userId,
     required this.saving,
-    required this.onAccept,
     required this.onCancel,
     required this.onAdvance,
+    this.onAccept,
+    this.backendCanShip,
+    this.backendCanMarkDelivered,
+    this.backendCanCancel,
+    this.isService = false,
   });
   final CartOrder order;
   final String userId;
   final bool saving;
-  final VoidCallback onAccept, onCancel, onAdvance;
+  final VoidCallback? onAccept;
+  final VoidCallback onCancel;
+  final VoidCallback onAdvance;
+
+  /// When non-null, backend [OrderDetail] actions are the authority.
+  final bool? backendCanShip;
+  final bool? backendCanMarkDelivered;
+  final bool? backendCanCancel;
+  final bool isService;
+
   @override
   Widget build(BuildContext context) {
-    final accept = OrderAccess.canAccept(order, userId);
-    final next = OrderAccess.nextProviderStatus(order, userId);
-    final label = accept
+    return ValueListenableBuilder<int>(
+      valueListenable: SellerOrderAcceptance.changes,
+      builder: (context, _, _) => _actions(context),
+    );
+  }
+
+  Widget _actions(BuildContext context) {
+    final useBackend =
+        backendCanShip != null ||
+        backendCanMarkDelivered != null ||
+        backendCanCancel != null;
+    final canCancel = useBackend
+        ? backendCanCancel == true
+        : OrderAccess.canCancel(order, userId);
+    final accept =
+        !useBackend && onAccept != null && OrderAccess.canAccept(order, userId);
+    final next = useBackend
+        ? null
+        : OrderAccess.nextProviderStatus(order, userId);
+    final canShip = backendCanShip == true;
+    final canDeliver = backendCanMarkDelivered == true;
+    final needsDecision =
+        useBackend &&
+        order.status == CartOrderStatus.placed &&
+        !SellerOrderAcceptance.contains(order.id);
+    final backendAdvance = !needsDecision && (canShip || canDeliver);
+    final label = needsDecision
+        ? ProviderOrderStrings.accept
+        : useBackend
+        ? (canShip
+              ? ProviderOrderStrings.markShipped
+              : canDeliver
+              ? (isService
+                    ? ProviderOrderStrings.markWorkDone
+                    : ProviderOrderStrings.markDelivered)
+              : order.status?.label ?? '')
+        : accept
         ? ProviderOrderStrings.accept
         : switch (next) {
             CartOrderStatus.preparing => ProviderOrderStrings.startPreparing,
@@ -44,11 +92,11 @@ class ProviderInvoiceActions extends StatelessWidget {
               children: [
                 Expanded(
                   child: AppButton(
-                    label: AppStrings.cancel,
+                    label: needsDecision
+                        ? ProviderOrderStrings.reject
+                        : AppStrings.cancel,
                     variant: AppButtonVariant.outlined,
-                    onPressed: !saving && OrderAccess.canCancel(order, userId)
-                        ? onCancel
-                        : null,
+                    onPressed: !saving && canCancel ? onCancel : null,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -58,6 +106,10 @@ class ProviderInvoiceActions extends StatelessWidget {
                     isLoading: saving,
                     onPressed: saving
                         ? null
+                        : needsDecision
+                        ? onAccept
+                        : useBackend
+                        ? (backendAdvance ? onAdvance : null)
                         : accept
                         ? onAccept
                         : next != null

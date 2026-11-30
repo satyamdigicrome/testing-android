@@ -5,9 +5,9 @@ import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/payment_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/features/payment/cubit/payment_selection_cubit.dart';
 import 'package:hywork/features/payment/models/payment_details.dart';
 import 'package:hywork/features/payment/models/payment_method.dart';
-import 'package:hywork/features/payment/cubit/payment_selection_cubit.dart';
 import 'package:hywork/features/payment/widgets/payment/payment_actions.dart';
 import 'package:hywork/features/payment/widgets/payment/payment_delivery.dart';
 import 'package:hywork/features/payment/widgets/payment/payment_escrow.dart';
@@ -16,7 +16,7 @@ import 'package:hywork/features/payment/widgets/payment/payment_order_details.da
 import 'package:hywork/features/payment/widgets/payment/payment_summary.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Checkout review between customer information and the payment gateway.
+/// Checkout review between customer information and confirmation.
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({
     super.key,
@@ -24,11 +24,19 @@ class PaymentScreen extends StatefulWidget {
     this.initialMethod = PaymentMethod.mellat,
     this.onMethodChanged,
     this.onConfirm,
+    this.methods,
+    this.confirmLabel = PaymentStrings.payment,
+    this.showEscrow = true,
   });
   final PaymentDetails details;
   final PaymentMethod initialMethod;
   final ValueChanged<PaymentMethod>? onMethodChanged;
   final Future<String?> Function()? onConfirm;
+
+  /// Restricts the method list (e.g. COD-only checkout).
+  final List<PaymentMethod>? methods;
+  final String confirmLabel;
+  final bool showEscrow;
 
   @override
   State<PaymentScreen> createState() => _PaymentScreenState();
@@ -94,7 +102,6 @@ class _PaymentScreenState extends State<PaymentScreen> {
                         ),
                       ],
                     ),
-
                     IconButton(
                       tooltip: AppStrings.back,
                       icon: const AppIcon(AppIcons.backRight, size: 20),
@@ -131,14 +138,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
                             const SizedBox(height: 10),
                             PaymentMethods(
                               selected: method,
+                              methods: widget.methods,
                               labelBuilder: (method) => method.label,
                               onSelected: (selected) {
                                 _payment.select(selected);
                                 widget.onMethodChanged?.call(selected);
                               },
                             ),
-                            const SizedBox(height: 12),
-                            const PaymentEscrow(),
+                            if (widget.showEscrow) ...[
+                              const SizedBox(height: 12),
+                              const PaymentEscrow(),
+                            ],
                           ],
                         ),
                       ),
@@ -154,6 +164,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       child: PaymentActions(
                         onConfirm: widget.onConfirm == null ? null : _pay,
                         isProcessing: _paying,
+                        confirmLabel: widget.confirmLabel,
                       ),
                     ),
                   ),

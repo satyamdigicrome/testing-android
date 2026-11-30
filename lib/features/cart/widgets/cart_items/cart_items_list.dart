@@ -57,16 +57,10 @@ class CartItemsList extends StatelessWidget {
               if (confirmed && context.mounted) cart.removeWithUndo(item.id);
             },
           },
-          child: Dismissible(
+          child: CartSwipeTile(
             key: ValueKey('cart-item-${item.id}'),
-            // CartScreen keeps LTR geometry: this is a physical right-to-left swipe.
-            direction: DismissDirection.endToStart,
-            confirmDismiss: (_) async {
-              final confirmed = await showCartRemoveDialog(context, itemTitle: item.title);
-              return confirmed && context.mounted;
-            },
-            onDismissed: (_) => cart.removeWithUndo(item.id),
-            background: const CartDeleteBackground(),
+            title: item.title,
+            onDelete: () => cart.removeWithUndo(item.id),
             child: CartItemCard(
               item: item,
               onTap: () => openCartCheckout(context, itemId: item.id),
@@ -87,18 +81,143 @@ class CartItemsList extends StatelessWidget {
   }
 }
 
+/// Reveals the delete action on a physical right-to-left swipe. The swipe
+/// itself does not remove the cart line.
+class CartSwipeTile extends StatefulWidget {
+  const CartSwipeTile({
+    super.key,
+    required this.title,
+    required this.onDelete,
+    required this.child,
+  });
+
+  final String title;
+  final Future<void> Function() onDelete;
+  final Widget child;
+
+  @override
+  State<CartSwipeTile> createState() => _CartSwipeTileState();
+}
+
+class _CartSwipeTileState extends State<CartSwipeTile> with SingleTickerProviderStateMixin {
+  static const _actionWidth = 58.0;
+  static const _gap = 10.0;
+  static const _reveal = _actionWidth + _gap;
+
+  late final AnimationController _controller;
+  var _deleting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 180));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _settle(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    final open = velocity < -700 || (velocity < 700 && _controller.value >= 0.5);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = open ? 1 : 0;
+    } else {
+      _controller.animateTo(open ? 1 : 0, curve: Curves.easeOut);
+    }
+  }
+
+  Future<void> _delete() async {
+    if (_deleting) return;
+    setState(() => _deleting = true);
+    try {
+      final confirmed = await showCartRemoveDialog(context, itemTitle: widget.title);
+      if (!confirmed || !mounted) return;
+      await widget.onDelete();
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRect(
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, child) {
+            final shift = _controller.value * _reveal;
+            return Stack(
+              children: [
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: _actionWidth,
+                  child: CartDeleteBackground(onPressed: _deleting ? null : _delete),
+                ),
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onHorizontalDragUpdate: _deleting ? null : _drag,
+                  onHorizontalDragEnd: _deleting ? null : _settle,
+                  child: Transform.translate(
+                    offset: Offset(-shift, 0),
+                    child: Stack(
+                      children: [
+                        child!,
+                        if (shift > 0)
+                          Positioned.fill(
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () => _controller.animateTo(0),
+                              onHorizontalDragUpdate: _deleting ? null : _drag,
+                              onHorizontalDragEnd: _deleting ? null : _settle,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+
+  void _drag(DragUpdateDetails details) {
+    final next = (_controller.value * _reveal - (details.primaryDelta ?? 0)).clamp(0.0, _reveal);
+    _controller.value = next / _reveal;
+  }
+}
+
 class CartDeleteBackground extends StatelessWidget {
-  const CartDeleteBackground({super.key});
+  const CartDeleteBackground({super.key, this.onPressed});
+
+  final VoidCallback? onPressed;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Container(
-        width: 58,
-        height: double.infinity,
-        decoration: BoxDecoration(color: colors.onSurface, borderRadius: BorderRadius.circular(12)),
-        child: Center(child: AppIcon(AppIcons.trash, color: colors.surface, size: 22)),
+    return Material(
+      color: colors.onSurface,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: Center(
+          child: AppIcon(
+            AppIcons.trash,
+            color: colors.surface,
+            size: 22,
+            semanticLabel: CartStrings.remove,
+          ),
+        ),
       ),
     );
   }

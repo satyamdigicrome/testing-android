@@ -19,4 +19,11 @@ abstract final class NotificationStrings {
   static const signInRequired = "Sign in to view notifications.";
   static const openFailed = "This notification destination is unavailable.";
   static const openUnsupported = "This notification type cannot be opened yet.";
+  static const deleteTitle = "Delete notification";
+  static const deleteMessagesTitle = "Delete notifications";
+  static const deleteMessage = "Remove this notification from your inbox?";
+  static String deleteMessages(int count) =>
+      'Remove ${AppStrings.persianDigits(count)} notifications from your inbox?';
+  static String selectedCount(int count) =>
+      '${AppStrings.persianDigits(count)} selected';
 }

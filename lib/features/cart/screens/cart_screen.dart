@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/cart_strings.dart';
+import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/cubit/cart_cubit.dart';
 import 'package:hywork/features/cart/cubit/cart_state.dart';
 import 'package:hywork/features/cart/widgets/cart_checkout/cart_checkout.dart';
@@ -10,10 +11,14 @@ import 'package:hywork/features/cart/widgets/cart_header/cart_header.dart';
 import 'package:hywork/features/cart/widgets/cart_items/cart_items_list.dart';
 import 'package:hywork/features/cart/widgets/cart_loading/cart_loading.dart';
 import 'package:hywork/features/cart/widgets/cart_orders/cart_order_history.dart';
-import 'package:hywork/features/cart/widgets/cart_orders/cart_paid_order_card.dart';
 import 'package:hywork/features/cart/widgets/cart_orders/cart_status_filter.dart';
 import 'package:hywork/features/cart/widgets/cart_storage/cart_storage_notice.dart';
 import 'package:hywork/features/cart/widgets/cart_undo/cart_undo_notice.dart';
+import 'package:hywork/features/orders/cubit/order_history_cubit.dart';
+import 'package:hywork/features/orders/cubit/order_history_state.dart';
+import 'package:hywork/features/orders/cubit/sales_cubit.dart';
+import 'package:hywork/features/orders/cubit/sales_state.dart';
+import 'package:hywork/features/orders/domain/backend_order.dart';
 
 /// Composes cart stages, tabs, and notices without embedding widget details.
 class CartScreen extends StatelessWidget {
@@ -30,30 +35,127 @@ class CartScreen extends StatelessWidget {
     }
   }
 
-  Widget _buildContent(CartState state) {
-    if (state.loading && state.items.isEmpty && state.orders.isEmpty) {
+  Widget _ordersError(VoidCallback onRetry) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        children: [
+          TextButton(
+            onPressed: onRetry,
+            child: const Text(
+              CartStrings.retry,
+              textDirection: TextDirection.ltr,
+              textAlign: TextAlign.right,
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Expanded(
+            child: Text(
+              CartStrings.ordersLoadError,
+              textAlign: TextAlign.right,
+              textDirection: TextDirection.ltr,
+              style: AppTextStyles.helper,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHistory(BuildContext context) {
+    return BlocBuilder<OrderHistoryCubit, OrderHistoryState>(
+      builder: (context, history) {
+        if (history.loading && history.orders.isEmpty) {
+          return const CartLoading();
+        }
+        if (history.error && history.orders.isEmpty) {
+          return _ordersError(() => context.read<OrderHistoryCubit>().retry());
+        }
+        return Column(
+          children: [
+            if (history.loadMoreError)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: _ordersError(() => context.read<OrderHistoryCubit>().loadMore()),
+              ),
+            Expanded(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification.metrics.extentAfter < 400) {
+                    context.read<OrderHistoryCubit>().loadMore();
+                  }
+                  return false;
+                },
+                child: CartOrderHistory(
+                  orders: history.orders,
+                  filtered: history.tab != BackendOrderListTab.all,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildSales(BuildContext context) {
+    return BlocBuilder<SalesCubit, SalesState>(
+      builder: (context, sales) {
+        if (sales.loading && sales.orders.isEmpty) {
+          return const CartLoading();
+        }
+        if (sales.error && sales.orders.isEmpty) {
+          return _ordersError(() => context.read<SalesCubit>().retry());
+        }
+        if (sales.orders.isEmpty) {
+          return const CartEmptyState(title: CartStrings.noSales, message: CartStrings.salesHelp);
+        }
+        return Column(
+          children: [
+            if (sales.loadMoreError)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: _ordersError(() => context.read<SalesCubit>().loadMore()),
+              ),
+            Expanded(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification.metrics.extentAfter < 400) {
+                    context.read<SalesCubit>().loadMore();
+                  }
+                  return false;
+                },
+                child: CartOrderHistory(
+                  orders: sales.orders,
+                  asProvider: true,
+                  filtered: sales.tab != BackendOrderListTab.all,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildContent(BuildContext context, CartState state) {
+    if (state.loading &&
+        state.items.isEmpty &&
+        state.stage == CartStage.cart &&
+        state.tab == CartTab.cart) {
       return const CartLoading();
     }
     if (state.stage == CartStage.checkout) {
       return CartCheckout(state: state);
     }
     if (state.tab == CartTab.history) {
-      return CartOrderHistory(orders: state.purchases, filtered: state.statusFilter != null);
+      return _buildHistory(context);
     }
     if (state.tab == CartTab.sales) {
-      final sales = state.sales;
-      if (sales.isNotEmpty) {
-        return CartOrderHistory(orders: sales, asProvider: true);
-      }
-      return const CartEmptyState(title: CartStrings.noSales, message: CartStrings.salesHelp);
+      return _buildSales(context);
     }
-    return CartItemsList(
-      state: state,
-      leading: [
-        for (final order in state.purchases.where((order) => order.isPaidReceipt))
-          CartPaidOrderCard(key: ValueKey(order.id), order: order),
-      ],
-    );
+    // Local demo receipts are not shown on the Cart tab.
+    return CartItemsList(state: state);
   }
 
   Widget _buildUndoPanel(BuildContext context, CartState state) {
@@ -114,14 +216,25 @@ class CartScreen extends StatelessWidget {
                         title: title,
                         onBack: state.stage == CartStage.checkout ? () => _handleBack(cart) : null,
                       ),
-                      if (showCartChrome) CartTabs(selected: state.tab, onSelected: cart.selectTab),
+                      if (showCartChrome)
+                        CartTabs(
+                          selected: state.tab,
+                          onSelected: (tab) {
+                            cart.selectTab(tab);
+                            if (tab == CartTab.history) {
+                              context.read<OrderHistoryCubit>().ensureLoaded();
+                            } else if (tab == CartTab.sales) {
+                              context.read<SalesCubit>().ensureLoaded();
+                            }
+                          },
+                        ),
                       if (showCartChrome && state.statusFilter != null)
                         CartStatusFilter(
                           status: state.statusFilter!,
                           onClear: () => cart.filterByStatus(null),
                         ),
                       if (state.storageError) CartStorageNotice(onRetry: cart.retryStorage),
-                      Expanded(child: _buildContent(state)),
+                      Expanded(child: _buildContent(context, state)),
                       if (showUndo) _buildUndoPanel(context, state),
                     ],
                   ),

@@ -78,6 +78,16 @@ class PushOpenTarget {
 
   bool get isOrder => resolvedTargetType == NotificationTargetType.order;
 
+  /// Order UUID from `targetId` when the push targets an order.
+  String? get orderId {
+    if (!isOrder) return null;
+    final id = targetId?.trim();
+    if (id == null || id.isEmpty || !ProfileCategory.isBackendId(id)) {
+      return null;
+    }
+    return id;
+  }
+
   factory PushOpenTarget.fromData(Map<String, dynamic> data) {
     String? read(String key) {
       final value = data[key];

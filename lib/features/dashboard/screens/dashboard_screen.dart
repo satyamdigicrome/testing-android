@@ -7,6 +7,7 @@ import 'package:hywork/core/animations/screen_entrance/screen_entrance.dart';
 import 'package:hywork/core/animations/staggered_animation/staggered_animation.dart';
 import 'package:hywork/core/responsiveness/app_responsiveness/app_responsiveness.dart';
 
+import 'package:hywork/features/cart/cubit/cart_cubit.dart';
 import 'package:hywork/features/cart/screens/cart_screen.dart';
 import 'package:hywork/features/create_post/screens/create_post_gallery_screen.dart';
 import 'package:hywork/features/dashboard/cubit/dashboard_navigation_cubit.dart';
@@ -121,6 +122,9 @@ class _DashboardScreenState extends State<DashboardScreen>
     if (_navigation.state == tab) return;
 
     _navigation.selectTab(tab);
+    if (tab == DashboardTab.cart) {
+      context.read<CartCubit?>()?.refresh();
+    }
 
     if (!_pageController.hasClients) return;
 

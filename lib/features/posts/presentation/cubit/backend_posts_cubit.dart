@@ -29,6 +29,7 @@ class BackendPostsCubit extends Cubit<BackendPostsState> {
   BackendPostsCubit(
     this._load, {
     ApiPostsRepository? repository,
+
     /// When true, posts withdrawn from public (edit → review) leave this list.
     /// Own-profile lists keep them visible, so leave this false there.
     bool syncPublicWithdrawals = false,
@@ -46,6 +47,24 @@ class BackendPostsCubit extends Cubit<BackendPostsState> {
   void invalidate() {
     _revision++;
     emit(const BackendPostsState(loading: true));
+  }
+
+  /// Restores a previously snapshotted list without clearing the UI first.
+  void restore({
+    required List<PostItem> posts,
+    required int page,
+    required bool hasMore,
+    required Future<BackendPostsPage> Function(int page) load,
+  }) {
+    _revision++;
+    _load = load;
+    emit(
+      BackendPostsState(
+        posts: List.unmodifiable(posts),
+        page: page,
+        hasMore: hasMore,
+      ),
+    );
   }
 
   void removePost(String id) {

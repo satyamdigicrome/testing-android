@@ -110,7 +110,9 @@ class HomePublishedPostCard extends StatelessWidget {
     if (!context.mounted) return;
     if (cart == null || item == null) return;
 
-    if (cart.toggleItem(item.withQuantity(100))) {
+    final added = await cart.toggleItem(item.withQuantity(100));
+    if (!context.mounted) return;
+    if (added) {
       AppToast.success(
         context,
         existing == null ? HomeStrings.cartAdded : HomeStrings.cartRemoved,

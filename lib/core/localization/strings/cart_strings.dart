@@ -80,4 +80,12 @@ abstract final class CartStrings {
   static const returned = "Returned";
   static const disputed = "Disputed";
   static const completed = "Completed";
+  static const placed = "Placed";
+  static const awaitingConfirmation = "Awaiting confirmation";
+  static const preparing = "Preparing order";
+  static const shipped = "On the way";
+  static const inProgress = "In progress";
+  static const ordersLoadError = "Could not load your orders.";
+  static const orderDetailError = "Could not load this order.";
+  static const orderStatusUnknown = "Status unavailable";
 }

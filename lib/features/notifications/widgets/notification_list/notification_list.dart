@@ -10,11 +10,15 @@ class NotificationList extends StatelessWidget {
     required this.items,
     required this.searching,
     required this.onRead,
+    required this.onLongPress,
+    this.selectedIds = const {},
     this.leading = const [],
   });
   final List<AppNotification> items;
   final bool searching;
   final ValueChanged<String> onRead;
+  final ValueChanged<String> onLongPress;
+  final Set<String> selectedIds;
   final List<Widget> leading;
   @override
   Widget build(BuildContext context) {
@@ -46,6 +50,9 @@ class NotificationList extends StatelessWidget {
           key: ValueKey(item.id),
           notification: item,
           onTap: () => onRead(item.id),
+          onLongPress: () => onLongPress(item.id),
+          selecting: selectedIds.isNotEmpty,
+          selected: selectedIds.contains(item.id),
         );
       },
     );

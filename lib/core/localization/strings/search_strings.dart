@@ -1,16 +1,45 @@
 /// English display copy with stable local Search catalogue keys.
 abstract final class SearchStrings {
-  static const hint = "Search services";
+  static const hint = "Search people, posts and services";
   static const initialQuery = 'لوله‌کش';
   static const chooseCity = "Choose city";
   static const closeSearch = "Back to results";
   static const clearQuery = "Clear search";
   static const noResults = "No matching posts";
+  static const noAccounts = "No matching accounts";
+  static const noTags = "No matching tags";
+  static const accountsSearchTitle = 'Search accounts';
+  static const accountsSearchSubtitle =
+      'Search by name, username or business type.';
+  static const tagsPrompt = 'Type a hashtag to find tags.';
+  static const postsPrompt = 'Type to find products and services.';
+  static const noSuggestions = 'No suggestions yet.';
   static const providerUnavailable = 'Provider information is unavailable.';
+  static const profileUnavailable = 'This profile is unavailable.';
   static const tryAnotherQuery =
       "Try a different keyword or choose another city.";
   static const showAll = "Browse all posts";
   static const allServices = 'All services';
+  static const peopleSection = 'People';
+  static const postsSection = 'Posts';
+  static const tabLocation = 'Location';
+  static const tabTags = 'Tags';
+  static const tabAccounts = 'Accounts';
+  static const tabPosts = 'Posts';
+  static const locationUnavailable =
+      'Location search is not available yet. The server does not provide geographic search results.';
+  static const locationEmptyPrompt =
+      'Browse listings with a public map location, or type to search.';
+  static const locationNoMatches =
+      'No matching listings with a public map location.';
+  static const locationNoCoordinates =
+      'Matching listings were found, but none publish map coordinates yet.';
+  static const loadLocationFailed = 'Could not load locations. Retry';
+  static const loadAccountsFailed = 'Could not load accounts. Retry';
+  static const loadMoreAccounts = 'More accounts';
+  static const popularSearches = 'Popular searches';
+  static const trendingSearches = 'Trending searches';
+
   static const service = 'خدمات لوله‌کشی';
   static const currency = "toman";
   static const tehran = 'تهران';

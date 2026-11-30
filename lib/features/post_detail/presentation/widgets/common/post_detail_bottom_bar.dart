@@ -25,17 +25,21 @@ class PostDetailBottomBar extends StatelessWidget {
   final PostSeller? seller;
   final Widget? trailing;
 
-  void _changeQuantity(BuildContext context, int value) {
+  Future<void> _changeQuantity(BuildContext context, int value) async {
     final cart = context.read<CartCubit?>();
     final inCart = cart?.state.items.any((item) => item.id == post.id) == true;
-    if (inCart && !cart!.updateQuantity(post.id, value)) {
-      AppToast.error(
-        context,
-        cart.state.storageError
-            ? PostDetailStrings.cartStorageError
-            : PostDetailStrings.cartStockExceeded,
-      );
-      return;
+    if (inCart) {
+      final saved = await cart!.updateQuantity(post.id, value);
+      if (!context.mounted) return;
+      if (!saved) {
+        AppToast.error(
+          context,
+          cart.state.storageError
+              ? PostDetailStrings.cartStorageError
+              : PostDetailStrings.cartStockExceeded,
+        );
+        return;
+      }
     }
     context.read<PostDetailCubit>().selectQuantity(value);
   }

@@ -5,6 +5,7 @@ import 'package:hywork/core/localization/strings/chat_strings.dart';
 import 'package:hywork/core/network/realtime/realtime_events.dart';
 import 'package:hywork/core/network/realtime/realtime_socket_client.dart';
 import 'package:hywork/features/chat/data/api_chats_repository.dart';
+import 'package:hywork/features/chat/data/dismissed_chats_store.dart';
 import 'package:hywork/features/chat/models/backend_chat.dart';
 import 'package:hywork/features/chat/data/backend_chat_mapper.dart';
 import 'package:hywork/features/chat/models/chat_conversation.dart';
@@ -75,17 +76,51 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     this._repository, {
     required this.isCurrentAccount,
     RealtimeSocketClient? realtime,
+    DismissedChatsStore? dismissed,
   }) : super(const ChatInboxState(loading: true)) {
+    _dismissedStore = dismissed;
     _bindRealtime(realtime);
-    if (isCurrentAccount()) {
-      unawaited(load());
-    } else {
-      emit(const ChatInboxState());
-    }
+    unawaited(_restoreAndLoad());
   }
 
   final ApiChatsRepository _repository;
   final bool Function() isCurrentAccount;
+  DismissedChatsStore? _dismissedStore;
+  final Set<String> _dismissedIds = <String>{};
+  final Set<String> _unreadDismissedIds = <String>{};
+
+  Future<void> _restoreAndLoad() async {
+    if (!isCurrentAccount()) {
+      if (!isClosed) emit(const ChatInboxState());
+      return;
+    }
+    final stored = await _dismissedStore?.read();
+    if (isClosed || !isCurrentAccount()) return;
+    if (stored != null) _applyDismissedSnapshot(stored);
+    await load();
+  }
+
+  void _applyDismissedSnapshot(
+    ({Set<String> ids, Set<String> unreadIds}) snapshot,
+  ) {
+    _dismissedIds
+      ..clear()
+      ..addAll(snapshot.ids);
+    _unreadDismissedIds
+      ..clear()
+      ..addAll(snapshot.unreadIds);
+  }
+
+  void _rememberDismissed(Map<String, bool> unreadById) {
+    for (final entry in unreadById.entries) {
+      _dismissedIds.add(entry.key);
+      if (entry.value) {
+        _unreadDismissedIds.add(entry.key);
+      } else {
+        _unreadDismissedIds.remove(entry.key);
+      }
+    }
+  }
 
   static const _pageSize = 20;
 
@@ -111,10 +146,12 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
         :final message,
         :final unread,
       ):
-        _applySocketMessage(
-          conversationId: conversationId,
-          message: message,
-          unread: unread,
+        unawaited(
+          _onIncomingMessage(
+            conversationId: conversationId,
+            message: message,
+            unread: unread,
+          ),
         );
       case RealtimeChatMessageDeleted(:final conversationId, :final messageId):
         _applySocketDeleted(
@@ -136,6 +173,28 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     });
     _refreshInFlight = future;
     return future;
+  }
+
+  Future<void> _onIncomingMessage({
+    required String conversationId,
+    required BackendChatMessage message,
+    required int? unread,
+  }) async {
+    if (_dismissedIds.contains(conversationId)) {
+      final snapshot = await _dismissedStore?.restore(conversationId);
+      if (isClosed || !isCurrentAccount()) return;
+      if (snapshot != null) {
+        _applyDismissedSnapshot(snapshot);
+      } else {
+        _dismissedIds.remove(conversationId);
+        _unreadDismissedIds.remove(conversationId);
+      }
+    }
+    _applySocketMessage(
+      conversationId: conversationId,
+      message: message,
+      unread: unread,
+    );
   }
 
   void _applySocketMessage({
@@ -337,8 +396,41 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     emit(state.copyWith(conversations: updated));
   }
 
+  /// Hides the selected chats on this device. The server keeps the threads.
+  Future<void> dismissAll(Iterable<String> ids) async {
+    if (isClosed || !isCurrentAccount()) return;
+    final unreadById = <String, bool>{};
+    final next = <ChatConversation>[];
+    final wanted = ids.toSet();
+    for (final item in state.conversations) {
+      if (wanted.contains(item.id)) {
+        unreadById[item.id] = item.unreadCount > 0;
+      } else {
+        next.add(item);
+      }
+    }
+    if (unreadById.isEmpty) return;
+    try {
+      final snapshot = await _dismissedStore?.dismiss(unreadById);
+      if (isClosed) return;
+      if (snapshot != null) {
+        _applyDismissedSnapshot(snapshot);
+      } else {
+        _rememberDismissed(unreadById);
+      }
+    } catch (_) {
+      _rememberDismissed(unreadById);
+    }
+    if (isClosed) return;
+    emit(state.copyWith(conversations: List.unmodifiable(next)));
+  }
+
   void upsertConversation(ChatConversation conversation) {
     if (isClosed) return;
+    if (_dismissedIds.remove(conversation.id)) {
+      _unreadDismissedIds.remove(conversation.id);
+      unawaited(_dismissedStore?.restore(conversation.id));
+    }
     final others = state.conversations
         .where((item) => item.id != conversation.id)
         .toList();
@@ -360,7 +452,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     }
 
     final revision = replace ? ++_listRevision : _listRevision;
-    final page = replace ? 1 : state.page + 1;
+    var page = replace ? 1 : state.page + 1;
     final query = state.query.trim();
     emit(
       state.copyWith(
@@ -375,7 +467,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     );
 
     try {
-      final result = await _repository.list(
+      var result = await _repository.list(
         page: page,
         limit: _pageSize,
         q: query.isEmpty ? null : query,
@@ -384,13 +476,36 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
       // Drop stale search responses when the query changed mid-flight.
       if (query != state.query.trim()) return;
 
+      // A page made only of hidden chats would blank the inbox. Skip ahead
+      // while the server still has older conversations.
+      var skips = 0;
+      while (skips < 4 &&
+          result.items.isNotEmpty &&
+          result.items.every((item) => _dismissedIds.contains(item.id)) &&
+          result.page * result.limit < result.total) {
+        skips++;
+        page = result.page + 1;
+        result = await _repository.list(
+          page: page,
+          limit: _pageSize,
+          q: query.isEmpty ? null : query,
+        );
+        if (isClosed || revision != _listRevision || !isCurrentAccount()) {
+          return;
+        }
+        if (query != state.query.trim()) return;
+      }
+
       final mapped = [
-        for (final item in result.items) chatConversationFromListItem(item),
+        for (final item in result.items)
+          if (!_dismissedIds.contains(item.id))
+            chatConversationFromListItem(item),
       ];
       final merged = <ChatConversation>[];
       final seen = <String>{};
       if (!replace) {
         for (final item in state.conversations) {
+          if (_dismissedIds.contains(item.id)) continue;
           if (seen.add(item.id)) merged.add(item);
         }
       }

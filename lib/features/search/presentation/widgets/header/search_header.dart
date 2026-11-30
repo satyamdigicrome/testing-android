@@ -18,9 +18,9 @@ class SearchHeader extends StatelessWidget {
     required this.onTap,
     required this.onCityPressed,
     required this.onClear,
-    required this.showClear,
     required this.showClose,
     required this.onClose,
+    this.showCity = true,
   });
 
   final TextEditingController controller;
@@ -28,8 +28,8 @@ class SearchHeader extends StatelessWidget {
   final String city;
   final ValueChanged<String> onChanged;
   final VoidCallback onSearch, onTap, onCityPressed, onClear;
-  final bool showClear;
   final bool showClose;
+  final bool showCity;
   final VoidCallback onClose;
 
   @override
@@ -43,15 +43,16 @@ class SearchHeader extends StatelessWidget {
             child: SearchQueryField(
               controller: controller,
               focusNode: focusNode,
-              showClear: showClear,
               onChanged: onChanged,
               onTap: onTap,
               onSearch: onSearch,
               onClear: onClear,
             ),
           ),
-          const SizedBox(width: 7),
-          SearchCityButton(city: city, onPressed: onCityPressed),
+          if (showCity) ...[
+            const SizedBox(width: 7),
+            SearchCityButton(city: city, onPressed: onCityPressed),
+          ],
           if (showClose)
             IconButton(
               tooltip: SearchStrings.closeSearch,

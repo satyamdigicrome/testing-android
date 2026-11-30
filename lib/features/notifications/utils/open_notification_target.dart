@@ -1,14 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/notification_strings.dart';
-import 'package:hywork/features/chat/utils/open_seller_conversation.dart';
-import 'package:hywork/features/dashboard/cubit/dashboard_navigation_cubit.dart';
+import 'package:hywork/features/chat/utils/open_seller_conversation.dart'
+    show openChatById, openSellerConversation;
 import 'package:hywork/features/home/utils/published_home_navigation.dart';
 import 'package:hywork/features/notifications/models/app_notification.dart';
 import 'package:hywork/features/notifications/models/backend_notification.dart';
 import 'package:hywork/features/notifications/utils/push_open_target.dart';
+import 'package:hywork/features/orders/presentation/open_order_notification_sheet.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
@@ -20,7 +19,7 @@ import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 /// - `post` → post detail
 /// - `chat` → conversation (`GET /chats/{id}`)
 /// - `user` → start/open chat with that user (`POST /chats`)
-/// - `order` → cart tab (orders live under cart until a dedicated order screen)
+/// - `order` → buyer or seller order sheet from `GET /orders/{id}` role
 Future<void> openNotificationTarget(
   BuildContext context,
   AppNotification notification,
@@ -40,7 +39,7 @@ Future<void> openNotificationTarget(
     case NotificationTargetType.user:
       await _openUser(context, id);
     case NotificationTargetType.order:
-      _openOrders(context);
+      await _openOrder(context, id);
     default:
       AppToast.info(context, NotificationStrings.openUnsupported);
   }
@@ -72,8 +71,9 @@ Future<bool> openPushOpenTarget(
     return true;
   }
 
-  if (target.isOrder) {
-    _openOrders(context);
+  final orderId = target.orderId;
+  if (orderId != null) {
+    await _openOrder(context, orderId);
     return true;
   }
 
@@ -112,15 +112,10 @@ Future<void> _openUser(BuildContext context, String userId) async {
   );
 }
 
-void _openOrders(BuildContext context) {
-  final dashboard =
-      context.read<DashboardNavigationCubit?>() ??
-      DashboardNavigationCubit.active;
-  if (dashboard == null || dashboard.isClosed) {
-    AppToast.info(context, NotificationStrings.openUnsupported);
+Future<void> _openOrder(BuildContext context, String orderId) async {
+  if (!ProfileCategory.isBackendId(orderId)) {
+    AppToast.warning(context, NotificationStrings.openFailed);
     return;
   }
-  // Pop notification routes so the dashboard cart tab is visible.
-  Navigator.of(context).popUntil((route) => route.isFirst);
-  unawaited(dashboard.openTab(DashboardTab.cart));
+  await openOrderNotificationSheet(context, orderId);
 }

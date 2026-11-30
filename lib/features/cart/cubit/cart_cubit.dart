@@ -2,12 +2,13 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hywork/features/cart/data/demo_cart_items.dart';
+import 'package:hywork/features/cart/data/api_cart_repository.dart';
+import 'package:hywork/features/cart/data/backend_cart_mapper.dart';
 import 'package:hywork/features/cart/data/cart_repository.dart';
+import 'package:hywork/features/cart/domain/backend_cart.dart';
 import 'package:hywork/features/cart/models/cart_item.dart';
 import 'package:hywork/features/cart/models/cart_order.dart';
 import 'package:hywork/features/cart/models/cart_snapshot.dart';
-import 'package:hywork/features/cart/utils/checkout_order_builder.dart';
 import 'package:hywork/features/cart/utils/order_access.dart';
 import 'package:hywork/features/home/data/home_post_data.dart';
 import 'package:hywork/features/order_cancellation/models/order_cancellation.dart';
@@ -20,59 +21,117 @@ import 'package:hywork/shared/models/post/post_seller.dart';
 import 'cart_state.dart';
 
 class CartCubit extends Cubit<CartState> {
-  CartCubit(this.repository, {this.localUser = localPostSeller})
-    : super(CartState(currentUserId: localUser.id));
+  CartCubit(ApiCartRepository api, {required this.orders, this.localUser = localPostSeller})
+    : cartApi = api,
+      remote = true,
+      super(CartState(currentUserId: localUser.id));
+
+  /// Memory cart for the team checkout preview. It never calls the cart API.
+  CartCubit.preview(CartRepository source, {this.localUser = localPostSeller})
+    : cartApi = null,
+      orders = source,
+      remote = false,
+      super(CartState(currentUserId: localUser.id));
+
   final PostSeller localUser;
-  final CartRepository repository;
+  final ApiCartRepository? cartApi;
+  final bool remote;
+
+  /// Buyer and seller history until the orders API exists. Cart lines in this
+  /// file are not shown and are never uploaded.
+  final CartRepository orders;
   static const undoDuration = Duration(seconds: 15);
+
+  /// Exact ids from the removed demo seed. Seller id alone is not used,
+  /// so a different line is kept even if it once pointed at that seller.
+  static const _retiredDemoItemIds = {
+    'training-1',
+    'custom-2',
+    'training-3',
+    'training-4',
+    'custom-5',
+  };
   final Map<String, Timer> _removalTimers = {};
+  final Map<String, int> _desiredQuantity = {};
+  final Map<String, Future<bool>> _adds = {};
   Future<void> _writes = Future.value();
+  Future<void> _mutations = Future.value();
   bool _loaded = false;
   bool _readFailed = false;
   bool _committingReceipt = false;
+  int _cartRevision = 0;
 
   Future<void> load() async {
     if (_loaded) return;
     _loaded = true;
+    if (!remote) {
+      await _loadPreview();
+      return;
+    }
+    final history = await _readOrders();
+    if (isClosed) return;
+    emit(state.copyWith(orders: history));
+    await _reloadCart(initial: true);
+  }
+
+  Future<void> _loadPreview() async {
     try {
-      final saved = await repository.load();
+      final saved = await orders.load();
       if (isClosed) return;
-      _readFailed = false;
       emit(
         state.copyWith(
-          items: (saved?.items ?? demoCartItems).map(_restoreKnownSeller).toList(),
-          orders: saved?.orders ?? [],
+          items: saved?.items ?? const [],
+          orders: saved?.orders ?? const [],
           loading: false,
           storageError: false,
         ),
       );
-      if (saved == null) await _persist();
     } catch (_) {
       if (isClosed) return;
-      _readFailed = true;
       emit(state.copyWith(loading: false, storageError: true));
+    }
+  }
+
+  Future<void> refresh() => _reloadCart(initial: false);
+
+  Future<List<CartOrder>> _readOrders() async {
+    try {
+      final saved = await orders.load();
+      final stored = saved?.items ?? const <CartItem>[];
+      final kept = [
+        for (final item in stored)
+          if (!_isRetiredDemo(item)) item,
+      ];
+      if (saved != null && kept.length != stored.length) {
+        await orders.save(CartSnapshot(items: kept, orders: saved.orders));
+      }
+      return saved?.orders ?? const [];
+    } catch (_) {
+      return state.orders;
     }
   }
 
   Future<void> retryStorage() async {
     if (_committingReceipt) return;
-    if (_readFailed) {
-      _loaded = false;
-      await load();
-    } else {
-      await _persist();
-    }
+    _readFailed = false;
+    await _reloadCart(initial: state.items.isEmpty);
   }
 
   Future<void> _persist() async {
-    await _saveSnapshot(state.snapshot);
+    await _saveSnapshot(state.orders);
   }
 
-  Future<bool> _saveSnapshot(CartSnapshot snapshot) {
+  Future<bool> _saveSnapshot(List<CartOrder> nextOrders) {
     var saved = false;
     _writes = _writes.then((_) async {
       try {
-        await repository.save(snapshot);
+        final savedFile = await orders.load();
+        final stored = savedFile?.items ?? const <CartItem>[];
+        final kept = [
+          for (final item in stored)
+            if (!_isRetiredDemo(item)) item,
+        ];
+        await orders.save(CartSnapshot(items: kept, orders: nextOrders));
         saved = true;
         if (!isClosed) emit(state.copyWith(storageError: false));
       } catch (_) {
@@ -88,7 +147,7 @@ class CartCubit extends Cubit<CartState> {
     if (!_editable) return false;
     _committingReceipt = true;
     try {
-      final saved = await _saveSnapshot(next.snapshot);
+      final saved = await _saveSnapshot(next.orders);
       if (!saved || isClosed) return false;
       emit(next.copyWith(storageError: false, removals: state.removals));
       return true;
@@ -97,42 +156,9 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-  /// Explicit local demo completion, separate from verified bank callbacks.
+  /// Real checkout is not available yet. This never writes a paid receipt.
   Future<CartOrder?> completeDemoPayment(PaymentDetails details, PaymentMethod method) async {
-    final checkoutId = details.checkoutId;
-    if (checkoutId == null || details.customer == null) return null;
-    for (final order in state.orders) {
-      if (order.isPaidReceipt && order.checkoutId == checkoutId) return order;
-    }
-    if (!_editable ||
-        state.stage != CartStage.checkout ||
-        details.items.isEmpty ||
-        state.total != details.total ||
-        state.checkoutItems.length != details.items.length ||
-        !details.items.every(
-          (item) => state.checkoutItems.any((entry) => identical(entry, item)),
-        )) {
-      return null;
-    }
-    final orders = buildDemoCheckoutOrders(
-      details: details,
-      method: method,
-      buyer: localUser,
-      charges: state.charges,
-      now: DateTime.now(),
-    );
-    if (orders.isEmpty) return null;
-    final selectedIds = details.items.map((item) => item.id).toSet();
-    final next = state.copyWith(
-      items: state.items.where((item) => !selectedIds.contains(item.id)).toList(),
-      orders: [...orders, ...state.orders],
-      stage: CartStage.cart,
-      tab: CartTab.cart,
-      checkoutIds: {},
-      charges: 0,
-      clearStatusFilter: true,
-    );
-    return await _commitReceiptState(next) ? orders.first : null;
+    return null;
   }
 
   Future<bool> confirmPaidOrder(String id) async {
@@ -234,68 +260,98 @@ class CartCubit extends Cubit<CartState> {
     ),
   );
 
-  CartItem _restoreKnownSeller(CartItem item) {
-    if (item.seller != null) return item;
-    if (demoCartItems.any((sample) => sample.id == item.id)) {
-      return item.withQuantity(item.quantity, seller: demoCartSeller);
-    }
-    return item;
-  }
-
-  bool toggleItem(CartItem item) {
+  Future<bool> toggleItem(CartItem item) async {
     if (!_editable) return false;
+    if (!remote) {
+      if (!state.items.any((entry) => entry.id == item.id)) return _localAdd(item);
+      _localRemove(item.id);
+      return true;
+    }
     if (!state.items.any((entry) => entry.id == item.id)) return add(item);
-    remove(item.id);
-    return true;
+    return remove(item.id);
   }
 
-  bool add(CartItem item) {
-    if (!_editable) return false;
-    final index = state.items.indexWhere((entry) => entry.id == item.id);
-    final items = [...state.items];
-    if (index < 0) {
-      if (!item.accepts(item.quantity)) return false;
-      items.insert(0, item);
-    } else {
-      final old = items[index];
-      if (old.seller != null && item.seller != null && old.seller!.id != item.seller!.id) {
-        return false;
-      }
-      if (!old.accepts(old.quantity + item.quantity)) return false;
-      final updated = old.withQuantity(old.quantity + item.quantity, seller: item.seller);
-      items.removeAt(index);
-      items.insert(0, updated);
+  Future<bool> add(CartItem item) {
+    if (!remote) return Future.value(_localAdd(item));
+    final units = _wholeUnits(item.quantity, stock: item.stockUnits);
+    if (!_editable || units == null) return Future.value(false);
+    if (item.lineTotalRial == null && !item.accepts(item.quantity)) return Future.value(false);
+    final pending = _adds[item.id];
+    if (pending != null) return pending;
+    final future = _mutate(() async {
+      final cart = await cartApi!.addItem(item.id, quantity: units);
+      _applyCart(cart);
+      return true;
+    });
+    _adds[item.id] = future;
+    return future.whenComplete(() => _adds.remove(item.id));
+  }
+
+  Future<bool> updateQuantity(String id, int quantity) async {
+    if (!remote) return _localQuantity(id, quantity);
+    final current = _item(id);
+    final units = current == null ? null : _wholeUnits(quantity, stock: current.stockUnits);
+    if (!_editable || current == null || current.cartLineId == null || units == null) {
+      return false;
     }
-    _removalTimers.remove(item.id)?.cancel();
-    emit(
-      state.copyWith(
-        items: items,
-        removals: state.removals.where((removal) => removal.item.id != item.id).toList(),
-      ),
-    );
-    _persist();
-    return true;
+    if (current.lineTotalRial == null && !current.accepts(quantity)) return false;
+    _desiredQuantity[id] = units;
+    return _mutate(() async {
+      while (true) {
+        if (isClosed) return false;
+        final next = _desiredQuantity.remove(id);
+        final line = _item(id);
+        if (next == null || line?.cartLineId == null) return next == null;
+        final stock = line!.stockUnits;
+        if (next < 1 || next > ApiCartRepository.maxQuantity || (stock != null && next > stock)) {
+          if (!isClosed) emit(state.copyWith(storageError: true));
+          return false;
+        }
+        try {
+          final updated = await cartApi!.updateItemQuantity(line.cartLineId!, next);
+          _applyCart(updated);
+        } on CartApiException catch (error) {
+          if (error.isNetwork) await _reconcile();
+          if (_desiredQuantity.containsKey(id)) continue;
+          if (!isClosed) emit(state.copyWith(storageError: true));
+          return false;
+        }
+      }
+    });
   }
 
-  bool updateQuantity(String id, int quantity) {
-    if (!_editable) return false;
-    final index = state.items.indexWhere((item) => item.id == id);
-    if (index < 0 || !state.items[index].accepts(quantity)) return false;
-    final items = [...state.items];
-    items[index] = items[index].withQuantity(quantity);
-    emit(state.copyWith(items: items));
-    _persist();
-    return true;
-  }
-
-  void remove(String id) {
-    if (!_editable) return;
-    emit(state.copyWith(items: state.items.where((item) => item.id != id).toList()));
-    _persist();
+  Future<bool> remove(String id) {
+    if (!remote) {
+      _localRemove(id);
+      return Future.value(true);
+    }
+    final line = _item(id)?.cartLineId;
+    if (!_editable || line == null) return Future.value(false);
+    _desiredQuantity.remove(id);
+    return _mutate(() async {
+      final cart = await cartApi!.removeItem(line);
+      _applyCart(cart);
+      return true;
+    });
   }
 
   /// Cart-list deletion offers undo; Home and Details bag toggles stay unchanged.
-  void removeWithUndo(String id) {
+  Future<void> removeWithUndo(String id) async {
+    if (remote) {
+      final item = _item(id);
+      if (!_editable || item == null) return;
+      final removed = await remove(id);
+      if (!removed || isClosed) return;
+      final removal = CartRemoval(
+        item: item,
+        expiresAt: DateTime.now().add(undoDuration),
+        itemOrder: [item.id],
+      );
+      _removalTimers.remove(id)?.cancel();
+      _removalTimers[id] = Timer(undoDuration, () => _forgetRemoval(id));
+      emit(state.copyWith(removals: [...state.removals, removal]));
+      return;
+    }
     if (!_editable) return;
     final index = state.items.indexWhere((item) => item.id == id);
     if (index < 0) return;
@@ -320,7 +376,29 @@ class CartCubit extends Cubit<CartState> {
     _persist();
   }
 
-  bool undoRemove(String id) {
+  Future<bool> undoRemove(String id) async {
+    if (remote) {
+      final index = state.removals.indexWhere((removal) => removal.item.id == id);
+      if (index < 0) return false;
+      final removal = state.removals[index];
+      if (state.items.any((item) => item.id == id)) {
+        _forgetRemoval(id);
+        return false;
+      }
+      if (_wholeUnits(removal.item.quantity, stock: removal.item.stockUnits) == null) {
+        return false;
+      }
+      _removalTimers.remove(id)?.cancel();
+      final restored = await add(removal.item);
+      if (restored) {
+        _forgetRemoval(id);
+        return true;
+      }
+      if (!isClosed && state.removals.any((entry) => entry.item.id == id)) {
+        _removalTimers[id] = Timer(undoDuration, () => _forgetRemoval(id));
+      }
+      return false;
+    }
     if (!_editable) return false;
     final index = state.removals.indexWhere((removal) => removal.item.id == id);
     if (index < 0) return false;
@@ -369,14 +447,24 @@ class CartCubit extends Cubit<CartState> {
     emit(state.copyWith(removals: state.removals.where((entry) => entry.item.id != id).toList()));
   }
 
-  void clear() {
+  Future<void> clear() async {
     if (!_editable) return;
+    _desiredQuantity.clear();
     for (final timer in _removalTimers.values) {
       timer.cancel();
     }
     _removalTimers.clear();
-    emit(state.copyWith(items: [], removals: [], charges: 0));
-    _persist();
+    if (!remote) {
+      emit(state.copyWith(items: [], removals: [], charges: 0));
+      _persist();
+      return;
+    }
+    if (state.items.isEmpty) return;
+    await _mutate(() async {
+      final cart = await cartApi!.clearCart();
+      _applyCart(cart);
+      return true;
+    });
   }
 
   void filterByStatus(CartOrderStatus? status) =>
@@ -387,7 +475,7 @@ class CartCubit extends Cubit<CartState> {
     if (!_editable || state.items.isEmpty) return;
     final candidates = itemId == null ? state.visibleItems : state.items;
     final ids = candidates
-        .where((item) => itemId == null || item.id == itemId)
+        .where((item) => item.payable && (itemId == null || item.id == itemId))
         .map((item) => item.id)
         .toSet();
     if (ids.isEmpty) return;
@@ -411,56 +499,7 @@ class CartCubit extends Cubit<CartState> {
   }
 
   List<CartOrder> requestProducts({required String address, required String phone}) {
-    if (!_editable || state.checkoutItems.isEmpty) return [];
-    if (address.trim().isEmpty || !RegExp(r'^\+?\d{7,15}$').hasMatch(phone.trim())) return [];
-    final groups = <String, List<CartItem>>{};
-    for (final item in state.checkoutItems) {
-      final seller = item.seller;
-      if (seller == null || seller.id.isEmpty) return [];
-      groups.putIfAbsent(seller.id, () => []).add(item);
-    }
-    final now = DateTime.now();
-    final orders = <CartOrder>[];
-    var remainingCharges = state.charges;
-    final total = state.checkoutItems.fold(0, (sum, item) => sum + item.total);
-    for (final items in groups.values) {
-      final last = orders.length == groups.length - 1;
-      final groupTotal = items.fold(0, (sum, item) => sum + item.total);
-      final charges = last
-          ? remainingCharges
-          : (total == 0 ? 0 : state.charges * groupTotal ~/ total);
-      remainingCharges -= charges;
-      orders.add(
-        CartOrder(
-          id: 'PO-${now.microsecondsSinceEpoch}-${orders.length + 1}',
-          createdAt: now,
-          items: items,
-          method: state.method,
-          charges: charges,
-          status: CartOrderStatus.pendingApproval,
-          seller: items.first.seller,
-          customerId: localUser.id,
-          buyer: localUser,
-          address: address.trim(),
-          phone: phone.trim(),
-          timeline: {CartOrderStatus.pendingApproval: now},
-        ),
-      );
-    }
-    final remaining = state.items.where((item) => !state.checkoutIds.contains(item.id)).toList();
-    emit(
-      state.copyWith(
-        items: remaining,
-        orders: [...state.orders, ...orders],
-        stage: CartStage.cart,
-        tab: CartTab.cart,
-        checkoutIds: {},
-        charges: 0,
-        clearStatusFilter: true,
-      ),
-    );
-    _persist();
-    return orders;
+    return const [];
   }
 
   void respondToProductRequest(String id, {required bool accept}) => _transitionOrder(
@@ -500,6 +539,133 @@ class CartCubit extends Cubit<CartState> {
       ),
     );
     _persist();
+  }
+
+  /// Whole backend units only. 100 hundredths is 1. Fractions are rejected.
+  int? _wholeUnits(int hundredths, {int? stock}) {
+    if (hundredths <= 0 || hundredths % 100 != 0) return null;
+    final units = hundredths ~/ 100;
+    if (units < 1 || units > ApiCartRepository.maxQuantity) return null;
+    if (stock != null && units > stock) return null;
+    return units;
+  }
+
+  bool _isRetiredDemo(CartItem item) => _retiredDemoItemIds.contains(item.id);
+
+  CartItem? _item(String id) {
+    for (final item in state.items) {
+      if (item.id == id) return item;
+    }
+    return null;
+  }
+
+  Future<void> _reloadCart({required bool initial}) async {
+    final api = cartApi;
+    if (api == null) return;
+    final revision = ++_cartRevision;
+    try {
+      final cart = await api.getCart();
+      if (isClosed || revision != _cartRevision) return;
+      _readFailed = false;
+      _applyCart(cart);
+    } on CartApiException {
+      if (isClosed || revision != _cartRevision) return;
+      _readFailed = initial && state.items.isEmpty;
+      emit(state.copyWith(loading: false, storageError: true));
+    } on FormatException {
+      if (isClosed || revision != _cartRevision) return;
+      _readFailed = initial && state.items.isEmpty;
+      emit(state.copyWith(loading: false, storageError: true));
+    }
+  }
+
+  Future<void> _reconcile() async {
+    final api = cartApi;
+    if (api == null || isClosed) return;
+    try {
+      final cart = await api.getCart();
+      if (!isClosed) _applyCart(cart);
+    } on CartApiException {
+      if (!isClosed) emit(state.copyWith(storageError: true));
+    }
+  }
+
+  /// Apply a server cart returned from order placement.
+  ///
+  /// Waits for in-flight cart mutations so a stale checkout snapshot cannot
+  /// overwrite fresher line state.
+  Future<void> applyServerCart(BackendCart cart) async {
+    if (!remote || isClosed) return;
+    await _mutations;
+    if (!isClosed) _applyCart(cart);
+  }
+
+  void _applyCart(BackendCart cart) {
+    if (isClosed) return;
+    _cartRevision++;
+    _readFailed = false;
+    final items = cartItemsFromBackend(cart);
+    final ids = items.map((item) => item.id).toSet();
+    emit(
+      state.copyWith(
+        items: items,
+        loading: false,
+        storageError: false,
+        serverPayableHundredths: tomanHundredthsFromRial(cart.itemsTotal),
+        checkoutIds: state.checkoutIds.where(ids.contains).toSet(),
+      ),
+    );
+  }
+
+  Future<bool> _mutate(Future<bool> Function() action) {
+    final result = _mutations.then((_) async {
+      try {
+        return await action();
+      } on CartApiException catch (error) {
+        if (error.isNetwork) await _reconcile();
+        if (!isClosed) emit(state.copyWith(storageError: true));
+        return false;
+      } on FormatException {
+        if (!isClosed) emit(state.copyWith(storageError: true));
+        return false;
+      }
+    });
+    _mutations = result.then((_) {});
+    return result;
+  }
+
+  bool _localAdd(CartItem item) {
+    if (!_editable) return false;
+    final index = state.items.indexWhere((entry) => entry.id == item.id);
+    final items = [...state.items];
+    if (index < 0) {
+      if (!item.accepts(item.quantity)) return false;
+      items.insert(0, item);
+    } else {
+      final old = items[index];
+      if (old.seller != null && item.seller != null && old.seller!.id != item.seller!.id) {
+        return false;
+      }
+      if (!old.accepts(old.quantity + item.quantity)) return false;
+      items[index] = old.withQuantity(old.quantity + item.quantity, seller: item.seller);
+    }
+    emit(state.copyWith(items: items));
+    return true;
+  }
+
+  bool _localQuantity(String id, int quantity) {
+    if (!_editable) return false;
+    final index = state.items.indexWhere((item) => item.id == id);
+    if (index < 0 || !state.items[index].accepts(quantity)) return false;
+    final items = [...state.items];
+    items[index] = items[index].withQuantity(quantity);
+    emit(state.copyWith(items: items));
+    return true;
+  }
+
+  void _localRemove(String id) {
+    if (!_editable) return;
+    emit(state.copyWith(items: state.items.where((item) => item.id != id).toList()));
   }
 
   @override

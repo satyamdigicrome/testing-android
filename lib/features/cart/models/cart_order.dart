@@ -2,6 +2,7 @@
 import 'cart_item.dart';
 export 'cart_item.dart' show CartOrderStatus;
 
+import 'package:hywork/features/cart/domain/backend_cart.dart';
 import 'package:hywork/features/order_cancellation/models/order_cancellation.dart';
 
 import 'package:hywork/features/payment/models/payment_method.dart';
@@ -34,6 +35,9 @@ class CartOrder {
     this.customer,
     this.dispute,
     this.isDemoPayment = false,
+    this.isBackendOrder = false,
+    this.itemsAmountRial,
+    this.totalRial,
     Map<CartOrderStatus, DateTime> timeline = const {},
   }) : items = List.unmodifiable(items),
        timeline = Map.unmodifiable(timeline);
@@ -52,12 +56,29 @@ class CartOrder {
   final OrderCustomerDetails? customer;
   final OrderDispute? dispute;
   final bool isDemoPayment;
+
+  /// Mapped from `GET /orders` or `GET /orders/{id}`. Not a demo payment.
+  final bool isBackendOrder;
+
+  /// Backend `itemsAmount` in rial when known. Prefer over summing previews.
+  final int? itemsAmountRial;
+
+  /// Backend `finalAmount` in rial when known.
+  final int? totalRial;
   final Map<CartOrderStatus, DateTime> timeline;
-  bool get isProductRequest => !isDemoPayment && seller != null && customerId != null;
+  bool get isProductRequest =>
+      !isDemoPayment && !isBackendOrder && seller != null && customerId != null;
   bool get isPaidReceipt => isDemoPayment && paidAt != null && invoiceId != null;
-  int get subtotal => items.fold(0, (sum, item) => sum + item.subtotal);
-  int get discount => items.fold(0, (sum, item) => sum + item.discount);
-  int get total => subtotal - discount + charges;
+
+  /// Buyer history card for backend purchases (local demo receipts are not shown).
+  bool get isBuyerHistoryOrder => isBackendOrder || isPaidReceipt;
+  int get subtotal => itemsAmountRial != null
+      ? tomanHundredthsFromRial(itemsAmountRial!)
+      : items.fold(0, (sum, item) => sum + item.subtotal);
+  int get discount =>
+      itemsAmountRial != null ? 0 : items.fold(0, (sum, item) => sum + item.discount);
+  int get total =>
+      totalRial != null ? tomanHundredthsFromRial(totalRial!) : subtotal - discount + charges;
 
   /// Earlier receipts stored the provider only on their item snapshots.
   /// Recover it only when every item identifies the same provider.
@@ -115,6 +136,9 @@ class CartOrder {
     providerReadAt: providerReadAt ?? this.providerReadAt,
     customerReadAt: customerReadAt ?? this.customerReadAt,
     isDemoPayment: isDemoPayment,
+    isBackendOrder: isBackendOrder,
+    itemsAmountRial: itemsAmountRial,
+    totalRial: totalRial,
     timeline: timeline ?? this.timeline,
   );
 

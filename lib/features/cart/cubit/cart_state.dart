@@ -22,6 +22,7 @@ class CartState {
     this.charges = 0,
     this.loading = true,
     this.storageError = false,
+    this.serverPayableHundredths,
     this.statusFilter,
     this.currentUserId = localProfileId,
   }) : items = List.unmodifiable(items),
@@ -38,6 +39,10 @@ class CartState {
   final PaymentMethod method;
   final int charges;
   final bool loading, storageError;
+
+  /// Backend itemsTotal converted for [cartMoney]: rial × 10.
+  /// Null on the team preview, which has no server cart.
+  final int? serverPayableHundredths;
   final CartOrderStatus? statusFilter;
   List<CartItem> get visibleItems =>
       items.where((item) => statusFilter == null || item.status == statusFilter).toList();
@@ -48,11 +53,33 @@ class CartState {
   List<CartOrder> get sales =>
       visibleOrders.where((order) => OrderAccess.isProvider(order, currentUserId)).toList();
   List<CartItem> get checkoutItems => items.where((item) => checkoutIds.contains(item.id)).toList();
-  int get subtotal => checkoutItems.fold(0, (sum, item) => sum + item.subtotal);
-  int get discount => checkoutItems.fold(0, (sum, item) => sum + item.discount);
-  int get total => subtotal - discount + charges;
-  int get visibleTotal => visibleItems.fold(0, (sum, item) => sum + item.total);
-  int get cartTotal => items.fold(0, (sum, item) => sum + item.total);
+  int get subtotal =>
+      checkoutItems.where((item) => item.payable).fold(0, (sum, item) => sum + item.subtotal);
+  int get discount =>
+      checkoutItems.where((item) => item.payable).fold(0, (sum, item) => sum + item.discount);
+  int get total => _payableGoods(checkoutItems) + charges;
+
+  int get visibleTotal => statusFilter == null && serverPayableHundredths != null
+      ? serverPayableHundredths!
+      : visibleItems.where((item) => item.payable).fold(0, (sum, item) => sum + item.total);
+  int get cartTotal =>
+      serverPayableHundredths ??
+      items.where((item) => item.payable).fold(0, (sum, item) => sum + item.total);
+
+  /// Full payable cart uses the server itemsTotal. A smaller selection uses
+  /// each selected line's server lineTotal.
+  int _payableGoods(Iterable<CartItem> selected) {
+    final payable = selected.where((item) => item.payable).toList();
+    final payableCount = items.where((item) => item.payable).length;
+    if (serverPayableHundredths != null &&
+        payable.isNotEmpty &&
+        payable.length == payableCount &&
+        payable.length == selected.length) {
+      return serverPayableHundredths!;
+    }
+    return payable.fold(0, (sum, item) => sum + item.total);
+  }
+
   CartSnapshot get snapshot => CartSnapshot(items: items, orders: orders);
 
   CartState copyWith({
@@ -66,6 +93,7 @@ class CartState {
     int? charges,
     bool? loading,
     bool? storageError,
+    int? serverPayableHundredths,
     CartOrderStatus? statusFilter,
     bool clearStatusFilter = false,
   }) => CartState(
@@ -80,6 +108,7 @@ class CartState {
     charges: charges ?? this.charges,
     loading: loading ?? this.loading,
     storageError: storageError ?? this.storageError,
+    serverPayableHundredths: serverPayableHundredths ?? this.serverPayableHundredths,
     statusFilter: clearStatusFilter ? null : statusFilter ?? this.statusFilter,
   );
 }

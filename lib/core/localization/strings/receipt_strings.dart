@@ -20,6 +20,7 @@ abstract final class ReceiptStrings {
   static const copied = 'Invoice number copied';
   static const problem = 'Problem';
   static const confirm = 'Confirm';
+  static const confirmReceipt = 'Confirm receipt';
   static const confirmCompletion = 'Confirm completion';
   static const confirmCompletionHelp =
       'Confirm that you received the products or that the services were completed.';

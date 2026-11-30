@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:hywork/shared/widgets/app_button/app_button.dart';
 import 'package:hywork/core/localization/strings/payment_strings.dart';
+import 'package:hywork/shared/widgets/app_button/app_button.dart';
 
 class PaymentActions extends StatelessWidget {
-  const PaymentActions({super.key, this.onConfirm, this.isProcessing = false});
+  const PaymentActions({
+    super.key,
+    this.onConfirm,
+    this.isProcessing = false,
+    this.confirmLabel = PaymentStrings.payment,
+  });
   final VoidCallback? onConfirm;
   final bool isProcessing;
+  final String confirmLabel;
+
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(16),
@@ -21,23 +28,13 @@ class PaymentActions extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: AppButton(
-            label: PaymentStrings.payment,
+            label: confirmLabel,
             isLoading: isProcessing,
-            onPressed:
-                onConfirm ??
-                () {
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                          'Payment is not connected yet. No money has been charged.',
-                          textAlign: TextAlign.right,
-                          textDirection: TextDirection.ltr,
-                        ),
-                      ),
-                    );
-                },
+            onPressed: onConfirm == null
+                ? null
+                : isProcessing
+                ? null
+                : onConfirm,
           ),
         ),
       ],

@@ -15,5 +15,24 @@ abstract final class OrderInformationStrings {
   static const cartChanged =
       'Your Cart changed. Return to order information and review the total.';
   static const emptyCheckout = 'No items are selected for checkout.';
+  static const shippingMethod = 'Shipping method';
+  static const selectShipping = 'Select shipping';
+  static const checkoutBlockedPartial =
+      'Individual cart lines cannot be checked out until the backend supports line selection. Select a full seller group or the whole cart.';
+  static const checkoutBlockedShipping =
+      'Choose a shipping method from settings before placing a product order.';
+  static const checkoutBlockedCod =
+      'Select Cash on delivery to place this order.';
+  static const checkoutBlockedPayment =
+      'Cash on delivery is not available in app settings.';
+  static const checkoutBlockedSettings =
+      'Could not load checkout settings. Try again.';
+  static const checkoutBlockedUnresolved =
+      'A previous order submission is still unresolved. Review Order history before trying again.';
+  static const checkoutBlockedProblems =
+      'Remove unavailable cart items before checkout.';
+  static const checkoutPriceChanged =
+      'Cart prices changed. Review the new totals before confirming.';
+  static const orderPlaced = 'Order placed.';
   static String requiredField(String label) => 'Enter ${label.toLowerCase()}.';
 }

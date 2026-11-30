@@ -12,10 +12,12 @@ class SearchEmptyState extends StatelessWidget {
     super.key,
     required this.onReset,
     this.textAlign = TextAlign.right,
+    this.message = SearchStrings.noResults,
   });
 
   final VoidCallback onReset;
   final TextAlign textAlign;
+  final String message;
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +71,7 @@ class SearchEmptyState extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: Text(
-                  SearchStrings.noResults,
+                  message,
                   textDirection: TextDirection.ltr,
                   textAlign: textAlign,
                   style: AppTextStyles.heading.copyWith(

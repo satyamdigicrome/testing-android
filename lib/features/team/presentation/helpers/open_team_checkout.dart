@@ -31,7 +31,7 @@ Future<String?> openTeamCheckout(
     );
     return null;
   }
-  final cart = CartCubit(
+  final cart = CartCubit.preview(
     MemoryCartRepository(CartSnapshot(items: items.nonNulls.toList())),
   );
   try {

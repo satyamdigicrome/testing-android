@@ -47,17 +47,17 @@ class CartTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    const labels = [CartStrings.cart, CartStrings.history, CartStrings.sales];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       child: Column(
         children: [
           IntrinsicHeight(
             child: Row(
+              // Physical order is fixed. Do not reverse this list for RTL.
               textDirection: TextDirection.ltr,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final tab in CartTab.values)
+                for (final tab in _physicalOrder)
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -76,7 +76,7 @@ class CartTabs extends StatelessWidget {
                               color: selected == tab ? colors.onSurface : colors.surface,
                             ),
                             child: Text(
-                              labels[tab.index],
+                              _label(tab),
                               textAlign: TextAlign.center,
                               textDirection: TextDirection.ltr,
                               maxLines: 2,
@@ -98,3 +98,12 @@ class CartTabs extends StatelessWidget {
     );
   }
 }
+
+/// Left to right: Order history, Sales, Cart. Cart stays the default selection.
+const _physicalOrder = [CartTab.history, CartTab.sales, CartTab.cart];
+
+String _label(CartTab tab) => switch (tab) {
+  CartTab.history => CartStrings.history,
+  CartTab.sales => CartStrings.sales,
+  CartTab.cart => CartStrings.cart,
+};

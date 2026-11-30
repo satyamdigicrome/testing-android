@@ -35,6 +35,10 @@ class ApiPostsRepository {
   /// Detail-backed stock/unit overlays for feed PostCards that omit them.
   final _inventoryById = <String, PostItem>{};
   final _pendingInventory = <String, Future<PostItem>>{};
+
+  /// Account-scoped cache of `GET /explore?tag=&limit=1` `total` values.
+  final _tagCountByKey = <String, int>{};
+  final _pendingTagCounts = <String, Future<int?>>{};
   static const _feedFreshness = Duration(seconds: 25);
   int _feedGeneration = 0;
   bool _submitting = false;
@@ -101,6 +105,8 @@ class ApiPostsRepository {
   void dispose() {
     _inventoryById.clear();
     _pendingInventory.clear();
+    _tagCountByKey.clear();
+    _pendingTagCounts.clear();
     _deletedController.close();
     _withdrawnController.close();
     _commentCounts.close();
@@ -151,6 +157,143 @@ class ApiPostsRepository {
       media: card.media.isNotEmpty ? card.media : detail.media,
       details: PostDetails.fromJson(meta),
       publishedAt: card.publishedAt ?? detail.publishedAt,
+    );
+  }
+
+  /// True when [post] carries finite public coordinates from PublicPost.
+  /// PostCard list envelopes omit `coordinates`; only detail enrichment supplies them.
+  static bool hasValidPublicCoordinates(PostItem post) {
+    final address = post.details.address;
+    final lat = address?.latitude;
+    final lng = address?.longitude;
+    return lat != null &&
+        lng != null &&
+        lat.isFinite &&
+        lng.isFinite &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lng >= -180 &&
+        lng <= 180;
+  }
+
+  /// Merges PublicPost address/coordinates (and inventory) onto a list PostCard.
+  static PostItem mergeLocationDetail(PostItem card, PostItem detail) {
+    if (card.id != detail.id) return card;
+    final merged = mergeInventory(card, detail);
+    final meta = Map<String, dynamic>.from(merged.metadata);
+    final address = detail.details.address;
+    if (address != null) {
+      meta['address'] = address.toJson();
+    }
+    if (detail.metadata['rating'] != null) {
+      meta['rating'] = detail.metadata['rating'];
+    }
+    if (detail.metadata['ratingCount'] != null) {
+      meta['ratingCount'] = detail.metadata['ratingCount'];
+    }
+    meta['locationDetail'] = true;
+    return PostItem(
+      id: merged.id,
+      imageAsset: merged.imageAsset,
+      title: merged.title,
+      category: merged.category,
+      profileCategoryId: merged.profileCategoryId,
+      stockCount: merged.stockCount,
+      price: merged.price,
+      originalPrice: merged.originalPrice,
+      media: merged.media.isNotEmpty ? merged.media : detail.media,
+      details: PostDetails.fromJson(meta),
+      publishedAt: merged.publishedAt ?? detail.publishedAt,
+    );
+  }
+
+  Future<PostItem> _locationDetailFor(PostItem post) async {
+    if (hasValidPublicCoordinates(post) &&
+        post.metadata['locationDetail'] == true) {
+      return post;
+    }
+    final cached = _inventoryById[post.id];
+    if (cached != null) return mergeLocationDetail(post, cached);
+    final pending = _pendingInventory[post.id];
+    if (pending != null) {
+      try {
+        return mergeLocationDetail(post, await pending);
+      } catch (_) {
+        return post;
+      }
+    }
+    final request = () async {
+      _checkAccount();
+      final detail = await loadDetail(post.id);
+      _checkAccount();
+      _inventoryById[post.id] = detail;
+      if (_inventoryById.length > 100) {
+        _inventoryById.remove(_inventoryById.keys.first);
+      }
+      return detail;
+    }();
+    _pendingInventory[post.id] = request;
+    try {
+      return mergeLocationDetail(post, await request);
+    } catch (_) {
+      return post;
+    } finally {
+      _pendingInventory.remove(post.id);
+    }
+  }
+
+  /// Location tab: keyword search (or explore when empty) then PublicPost
+  /// coordinate enrichment. PostCard has no `coordinates`; only detail does.
+  /// No geographic radius/viewport filters exist in the API — results are the
+  /// current search/explore page filtered to posts with valid public coords.
+  Future<BackendLocationPage> loadLocationSearchPage({
+    String query = '',
+    int page = 1,
+    int limit = 20,
+  }) async {
+    if (page < 1 || limit < 1 || limit > 50) {
+      throw const FormatException('Invalid location search pagination.');
+    }
+    final trimmed = query.trim();
+    final source = trimmed.isEmpty
+        ? await explore(page: page, limit: limit)
+        : await search(query: trimmed, page: page, limit: limit);
+    if (source.items.isEmpty) {
+      return BackendLocationPage(
+        items: const [],
+        scannedWithoutCoords: 0,
+        total: source.total,
+        page: source.page,
+        limit: source.limit,
+      );
+    }
+    final enriched = await Future.wait(
+      source.items.map((post) async {
+        try {
+          return await _locationDetailFor(post);
+        } catch (_) {
+          return post;
+        }
+      }),
+    );
+    _checkAccount();
+    final withCoords = <PostItem>[];
+    var without = 0;
+    final seen = <String>{};
+    for (final post in enriched) {
+      if (!seen.add(post.id)) continue;
+      if (hasValidPublicCoordinates(post)) {
+        withCoords.add(post);
+      } else {
+        without++;
+      }
+    }
+    return BackendLocationPage(
+      items: List.unmodifiable(withCoords),
+      scannedWithoutCoords: without,
+      total: source.total,
+      page: source.page,
+      limit: source.limit,
     );
   }
 
@@ -209,7 +352,11 @@ class ApiPostsRepository {
     return mergeInventory(post, cached);
   }
 
-  void clearInventoryCache() => _inventoryById.clear();
+  void clearInventoryCache() {
+    _inventoryById.clear();
+    _tagCountByKey.clear();
+    _pendingTagCounts.clear();
+  }
 
   /// Fills stock/unit after the feed is shown. Limited concurrency keeps the
   /// first cards updating quickly without blocking the feed request.
@@ -1676,6 +1823,7 @@ class ApiPostsRepository {
     return _enrichInventory(feed);
   }
 
+  /// Post-only search. Preserved for existing callers (`type=posts`).
   Future<BackendPostsPage> search({
     required String query,
     int page = 1,
@@ -1686,6 +1834,136 @@ class ApiPostsRepository {
     'page': '$page',
     'limit': '$limit',
   }, search: true);
+
+  /// Typed search per OpenAPI `GET /search` (`type`: `all` | `posts` | `users`).
+  Future<BackendSearchPage> searchResults({
+    required String query,
+    String type = 'all',
+    int page = 1,
+    int limit = 20,
+  }) async {
+    if (!const {'all', 'posts', 'users'}.contains(type)) {
+      throw const FormatException('Invalid search type.');
+    }
+    if (page < 1 || limit < 1 || limit > 50) {
+      throw const FormatException('Invalid search pagination.');
+    }
+    final token = await _token();
+    final response = await _request(
+      () => client.getPublic(
+        'search?${Uri(queryParameters: {'q': query, 'type': type, 'page': '$page', 'limit': '$limit'}).query}',
+        token: token,
+      ),
+    );
+    final root = response['data'];
+    if (response['success'] != true || root is! Map) {
+      throw const FormatException('Invalid search response.');
+    }
+    final postsData = root['posts'];
+    final usersData = root['users'];
+    if (postsData is! Map ||
+        postsData['items'] is! List ||
+        postsData['total'] is! int ||
+        postsData['page'] is! int ||
+        postsData['limit'] is! int ||
+        (postsData['page'] as int) < 1 ||
+        (postsData['limit'] as int) < 1 ||
+        (postsData['limit'] as int) > 50 ||
+        (postsData['total'] as int) < 0) {
+      throw const FormatException('Invalid search posts response.');
+    }
+    final posts = BackendPostsPage(
+      items: [
+        for (final item in postsData['items'] as List)
+          if (item is Map &&
+              !isDeleted(item['id'] is String ? item['id'] as String : '') &&
+              (item['status'] == null || item['status'] == 'published'))
+            backendPostFromJson(Map<String, dynamic>.from(item)),
+      ],
+      total: postsData['total'] as int,
+      page: postsData['page'] as int,
+      limit: postsData['limit'] as int,
+      searchId: root['searchId'] is String ? root['searchId'] as String : null,
+      understood: root['understood'] is Map
+          ? SearchUnderstood.fromJson(
+              Map<String, dynamic>.from(root['understood'] as Map),
+            )
+          : null,
+      searchPositions: _searchPositions(postsData),
+    );
+    return BackendSearchPage(
+      posts: posts,
+      users: _parseSearchUsers(
+        usersData is Map ? usersData : null,
+        fallbackPage: page,
+        fallbackLimit: limit,
+      ),
+      type: root['type'] is String ? root['type'] as String : type,
+      query: root['q'] is String ? root['q'] as String : query,
+    );
+  }
+
+  /// Accounts tab with an empty field: `GET /search?q=&type=users`.
+  ///
+  /// Returns the user page when the server accepts it. Returns null only for
+  /// HTTP 400 validation (empty `q` rejected). Network, auth, and other
+  /// failures throw so the UI can offer retry.
+  Future<BackendUsersPage?> discoverUsers({
+    int page = 1,
+    int limit = 20,
+  }) async {
+    try {
+      final result = await searchResults(
+        query: '',
+        type: 'users',
+        page: page,
+        limit: limit,
+      );
+      return result.users;
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 400) return null;
+      rethrow;
+    }
+  }
+
+  BackendUsersPage _parseSearchUsers(
+    Map? data, {
+    required int fallbackPage,
+    required int fallbackLimit,
+  }) {
+    if (data == null || data['items'] is! List) {
+      return BackendUsersPage(
+        items: const [],
+        total: 0,
+        page: fallbackPage,
+        limit: fallbackLimit,
+      );
+    }
+    final total = data['total'];
+    if (total is! int || total < 0) {
+      throw const FormatException('Invalid search users response.');
+    }
+    final page = data['page'] is int && (data['page'] as int) >= 1
+        ? data['page'] as int
+        : fallbackPage;
+    final limit =
+        data['limit'] is int &&
+            (data['limit'] as int) >= 1 &&
+            (data['limit'] as int) <= 50
+        ? data['limit'] as int
+        : fallbackLimit;
+    final items = <SearchUserHit>[
+      for (final item in data['items'] as List)
+        if (item is Map)
+          ?SearchUserHit.tryParse(Map<String, dynamic>.from(item)),
+    ];
+    return BackendUsersPage(
+      items: List.unmodifiable(items),
+      total: total,
+      page: page,
+      limit: limit,
+    );
+  }
 
   /// Explore uses the same public post envelope as the feed; prices are rial.
   Future<BackendPostsPage> explore({
@@ -1746,10 +2024,274 @@ class ApiPostsRepository {
     });
   }
 
-  Future<List<String>> searchSuggestions(String query) => _searchTerms(
-    'search/suggestions?${Uri(queryParameters: {'q': query}).query}',
-    'text',
-  );
+  Future<List<String>> searchSuggestions(String query) async => [
+    for (final item in await searchSuggestionItems(query)) item.text,
+  ];
+
+  /// Full suggestion rows from `GET /search/suggestions` (text + source).
+  Future<List<SearchSuggestionItem>> searchSuggestionItems(String query) async {
+    final token = await _token();
+    final response = await _request(
+      () => client.getPublic(
+        'search/suggestions?${Uri(queryParameters: {'q': query}).query}',
+        token: token,
+      ),
+    );
+    final data = response['data'];
+    if (response['success'] != true || data is! Map || data['items'] is! List) {
+      throw const FormatException('Invalid search suggestions response.');
+    }
+    return List.unmodifiable(
+      [
+        for (final item in data['items'] as List)
+          if (item is Map &&
+              item['text'] is String &&
+              (item['text'] as String).trim().isNotEmpty)
+            SearchSuggestionItem(
+              text: (item['text'] as String).trim(),
+              source: item['source'] is String
+                  ? item['source'] as String
+                  : null,
+            ),
+      ].take(10),
+    );
+  }
+
+  /// Posts-tab suggestions only.
+  ///
+  /// Keeps documented post-related sources (`title`, `synonym`, `manual`),
+  /// drops `tag`, drops texts that match confirmed `type=users` hits, and
+  /// derives additional rows from matching `type=posts` titles.
+  /// `popular` / `auto` are only kept when the text equals a real post title.
+  /// Suggestion `source` has no user value — account exclusion uses search hits.
+  Future<List<SearchSuggestionItem>> searchPostSuggestionItems(
+    String query,
+  ) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return const [];
+
+    final suggestions = await searchSuggestionItems(trimmed);
+    BackendSearchPage? results;
+    try {
+      results = await searchResults(
+        query: trimmed,
+        type: 'all',
+        page: 1,
+        limit: 20,
+      );
+    } catch (_) {
+      results = null;
+    }
+
+    final postTitles = <String>[
+      if (results != null)
+        for (final post in results.posts.items)
+          if (post.title.trim().isNotEmpty) post.title.trim(),
+    ];
+    final postTitleKeys = {for (final title in postTitles) title.toLowerCase()};
+
+    final accountKeys = <String>{};
+    if (results != null) {
+      for (final user in results.users.items) {
+        final name = user.name.trim().toLowerCase();
+        if (name.isNotEmpty) accountKeys.add(name);
+        final username = user.username?.trim().toLowerCase();
+        if (username != null && username.isNotEmpty) {
+          accountKeys.add(username);
+        }
+      }
+    }
+
+    final out = <SearchSuggestionItem>[];
+    final seen = <String>{};
+
+    void add(SearchSuggestionItem item) {
+      final text = item.text.trim();
+      if (text.isEmpty) return;
+      final key = text.toLowerCase();
+      if (accountKeys.contains(key)) return;
+      if (!seen.add(key)) return;
+      out.add(SearchSuggestionItem(text: text, source: item.source));
+    }
+
+    for (final item in suggestions) {
+      if (item.isTag) continue;
+      final key = item.text.trim().toLowerCase();
+      if (accountKeys.contains(key)) continue;
+      final source = item.source;
+      if (source == 'title' || source == 'synonym' || source == 'manual') {
+        add(item);
+      } else if (postTitleKeys.contains(key)) {
+        add(SearchSuggestionItem(text: item.text, source: 'title'));
+      }
+    }
+
+    for (final title in postTitles) {
+      add(SearchSuggestionItem(text: title, source: 'title'));
+    }
+
+    return List.unmodifiable(out.take(10));
+  }
+
+  /// Empty Posts-tab discovery from real explore listing titles.
+  /// Popular/trending APIs are unclassified general terms — not used here.
+  Future<List<SearchSuggestionItem>> postDiscoverySuggestionItems({
+    int limit = 10,
+  }) async {
+    final page = await explore(page: 1, limit: 20);
+    final seen = <String>{};
+    final items = <SearchSuggestionItem>[];
+    for (final post in page.items) {
+      final title = post.title.trim();
+      if (title.isEmpty || !seen.add(title.toLowerCase())) continue;
+      items.add(SearchSuggestionItem(text: title, source: 'title'));
+      if (items.length >= limit) break;
+    }
+    return List.unmodifiable(items);
+  }
+
+  static String _normalizeTag(String raw) =>
+      raw.trim().replaceFirst(RegExp(r'^#+'), '').trim();
+
+  static bool _tagMatchesQuery(String tag, String query) {
+    final q = _normalizeTag(query).toLowerCase();
+    final t = _normalizeTag(tag).toLowerCase();
+    if (q.isEmpty || t.isEmpty) return false;
+    return t.contains(q);
+  }
+
+  /// Empty Tags tab: unique tags from a bounded explore page (order preserved).
+  /// No dedicated tag-discovery endpoint exists in the API.
+  Future<List<SearchTagHit>> discoverExploreTags({int limit = 20}) async {
+    final page = await explore(page: 1, limit: limit);
+    final seen = <String>{};
+    final tags = <SearchTagHit>[];
+    for (final post in page.items) {
+      for (final raw in post.details.tags) {
+        final tag = _normalizeTag(raw);
+        if (tag.isEmpty) continue;
+        final key = tag.toLowerCase();
+        if (!seen.add(key)) continue;
+        final cached = _tagCountByKey[key];
+        tags.add(SearchTagHit(tag: tag, postCount: cached));
+      }
+    }
+    return List.unmodifiable(tags);
+  }
+
+  /// Authoritative published-post count for [tag] via
+  /// `GET /explore?tag=&page=1&limit=1` → `data.total`.
+  /// Cached per account; returns null when the request fails.
+  Future<int?> tagPostCount(String tag) async {
+    final key = _normalizeTag(tag).toLowerCase();
+    if (key.isEmpty) return null;
+    final cached = _tagCountByKey[key];
+    if (cached != null) return cached;
+    final pending = _pendingTagCounts[key];
+    if (pending != null) return pending;
+
+    final request = () async {
+      try {
+        final page = await explore(tag: key, page: 1, limit: 1);
+        _checkAccount();
+        if (page.total < 0) return null;
+        _tagCountByKey[key] = page.total;
+        if (_tagCountByKey.length > 200) {
+          _tagCountByKey.remove(_tagCountByKey.keys.first);
+        }
+        return page.total;
+      } catch (_) {
+        return null;
+      } finally {
+        _pendingTagCounts.remove(key);
+      }
+    }();
+    _pendingTagCounts[key] = request;
+    return request;
+  }
+
+  /// Fills missing [SearchTagHit.postCount] values with limited concurrency.
+  Future<void> enrichTagCounts(
+    List<SearchTagHit> tags, {
+    required void Function(SearchTagHit hit) onUpdated,
+    int concurrency = 3,
+  }) async {
+    final pending = [
+      for (final hit in tags)
+        if (hit.postCount == null && _normalizeTag(hit.tag).isNotEmpty) hit,
+    ];
+    if (pending.isEmpty) return;
+    var next = 0;
+    Future<void> worker() async {
+      while (true) {
+        if (!isCurrentAccount()) return;
+        if (next >= pending.length) return;
+        final hit = pending[next++];
+        final count = await tagPostCount(hit.tag);
+        if (!isCurrentAccount()) return;
+        if (count == null) continue;
+        onUpdated(SearchTagHit(tag: hit.tag, postCount: count));
+      }
+    }
+
+    final workers = concurrency.clamp(1, 6);
+    await Future.wait([
+      for (var i = 0; i < workers && i < pending.length; i++) worker(),
+    ]);
+  }
+
+  /// Tag suggestions from verified sources only:
+  /// 1) `GET /search/suggestions` items with `source=tag`
+  /// 2) tags on posts from `GET /search?type=posts` that match [query]
+  ///
+  /// Counts come from cached explore totals when already known; otherwise null
+  /// until [enrichTagCounts] fills them.
+  Future<List<SearchTagHit>> searchMatchingTags(
+    String query, {
+    int pageLimit = 20,
+  }) async {
+    final cleaned = _normalizeTag(query);
+    if (cleaned.isEmpty) return const [];
+
+    final fromSuggestions = <String>[];
+    try {
+      final items = await searchSuggestionItems(cleaned);
+      for (final item in items) {
+        if (item.isTag && _tagMatchesQuery(item.text, cleaned)) {
+          fromSuggestions.add(_normalizeTag(item.text));
+        }
+      }
+    } catch (_) {
+      // Fall through to post-derived tags.
+    }
+
+    final page = await searchResults(
+      query: cleaned,
+      type: 'posts',
+      page: 1,
+      limit: pageLimit,
+    );
+
+    final seen = <String>{};
+    final tags = <SearchTagHit>[];
+    void addTag(String raw) {
+      final tag = _normalizeTag(raw);
+      if (tag.isEmpty || !_tagMatchesQuery(tag, cleaned)) return;
+      final key = tag.toLowerCase();
+      if (!seen.add(key)) return;
+      tags.add(SearchTagHit(tag: tag, postCount: _tagCountByKey[key]));
+    }
+
+    for (final tag in fromSuggestions) {
+      addTag(tag);
+    }
+    for (final post in page.posts.items) {
+      for (final tag in post.details.tags) {
+        addTag(tag);
+      }
+    }
+    return List.unmodifiable(tags);
+  }
 
   Future<List<String>> popularSearches() =>
       _searchTerms('search/popular', 'query');
@@ -2290,13 +2832,16 @@ PostItem backendPostFromJson(Map<String, dynamic> json) {
     'features': features,
     if (unit is String && unit.trim().isNotEmpty) 'unit': unit.trim(),
     if (stockCount != null) 'warehouseStock': '$stockCount',
-    if (json['location'] is String)
+    if (json['location'] is String ||
+        (coordinates is Map &&
+            coordinates['lat'] is num &&
+            coordinates['lng'] is num))
       'address': {
-        'address': json['location'],
+        'address': json['location'] is String ? json['location'] as String : '',
         if (coordinates is Map && coordinates['lat'] is num)
-          'latitude': coordinates['lat'],
+          'latitude': (coordinates['lat'] as num).toDouble(),
         if (coordinates is Map && coordinates['lng'] is num)
-          'longitude': coordinates['lng'],
+          'longitude': (coordinates['lng'] as num).toDouble(),
       },
   };
   return PostItem(
@@ -2412,6 +2957,132 @@ class BackendPostsPage {
   final String? searchId;
   final SearchUnderstood? understood;
   final Map<String, int> searchPositions;
+}
+
+/// Location-tab page: posts from search/explore that have verified public coords.
+class BackendLocationPage {
+  const BackendLocationPage({
+    required this.items,
+    required this.scannedWithoutCoords,
+    required this.total,
+    required this.page,
+    required this.limit,
+  });
+
+  /// Posts with valid PublicPost `coordinates.{lat,lng}`.
+  final List<PostItem> items;
+
+  /// Matching list items on this page that lacked usable public coordinates.
+  final int scannedWithoutCoords;
+  final int total, page, limit;
+
+  bool get hasMore => page * limit < total;
+}
+
+/// One person hit from `GET /search` (`data.users.items`).
+class SearchUserHit {
+  const SearchUserHit({
+    required this.id,
+    required this.name,
+    this.username,
+    this.avatarUrl,
+    this.bio,
+    this.businessType,
+    this.verified,
+  });
+
+  final String id, name;
+  final String? username, avatarUrl, bio, businessType;
+  final bool? verified;
+
+  static SearchUserHit? tryParse(Map<String, dynamic> json) {
+    final id = json['id'];
+    final name = json['name'];
+    if (id is! String ||
+        !ProfileCategory.isBackendId(id) ||
+        name is! String ||
+        name.trim().isEmpty) {
+      return null;
+    }
+    final username = json['username'];
+    final avatar = json['avatarUrl'];
+    final bio = json['bio'];
+    final businessType = json['businessType'];
+    final verified = json['verified'];
+    String? avatarUrl;
+    if (avatar is String) {
+      final uri = Uri.tryParse(avatar);
+      if (uri != null &&
+          const ['http', 'https'].contains(uri.scheme) &&
+          uri.host.isNotEmpty) {
+        avatarUrl = avatar;
+      }
+    }
+    return SearchUserHit(
+      id: id,
+      name: name.trim(),
+      username: username is String && username.trim().isNotEmpty
+          ? username.trim()
+          : null,
+      avatarUrl: avatarUrl,
+      bio: bio is String && bio.trim().isNotEmpty ? bio.trim() : null,
+      businessType: businessType is String && businessType.trim().isNotEmpty
+          ? businessType.trim()
+          : null,
+      verified: verified is bool ? verified : null,
+    );
+  }
+}
+
+class BackendUsersPage {
+  const BackendUsersPage({
+    required this.items,
+    required this.total,
+    required this.page,
+    required this.limit,
+  });
+  final List<SearchUserHit> items;
+  final int total, page, limit;
+}
+
+/// One row from `GET /search/suggestions` (`text` + optional `source`).
+///
+/// OpenAPI enum: `manual` | `auto` | `popular` | `tag` | `title` | `synonym`.
+class SearchSuggestionItem {
+  const SearchSuggestionItem({required this.text, this.source});
+  final String text;
+  final String? source;
+  bool get isTag => source == 'tag';
+  bool get isPostTitle => source == 'title';
+  bool get isSynonym => source == 'synonym';
+}
+
+/// Hashtag row for the Tags tab. [postCount] is explore `total` when known.
+class SearchTagHit {
+  const SearchTagHit({required this.tag, this.postCount});
+
+  final String tag;
+
+  /// Authoritative published-post total for this tag, or null if unknown.
+  final int? postCount;
+
+  SearchTagHit copyWith({String? tag, int? postCount}) => SearchTagHit(
+    tag: tag ?? this.tag,
+    postCount: postCount ?? this.postCount,
+  );
+}
+
+/// Combined envelope for `GET /search` when posts and people are both present.
+class BackendSearchPage {
+  const BackendSearchPage({
+    required this.posts,
+    required this.users,
+    this.type,
+    this.query,
+  });
+  final BackendPostsPage posts;
+  final BackendUsersPage users;
+  final String? type, query;
 }
 
 /// Optional fields documented by the Smart Search response.

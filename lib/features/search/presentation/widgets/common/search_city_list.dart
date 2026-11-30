@@ -31,7 +31,7 @@ class SearchCityList extends StatelessWidget {
             child: SizedBox(
               height: 36,
               child: Row(
-                textDirection: TextDirection.ltr,
+                textDirection: TextDirection.rtl,
                 children: [
                   Container(
                     width: 18,
@@ -51,10 +51,12 @@ class SearchCityList extends StatelessWidget {
                         : null,
                   ),
                   const SizedBox(width: 20),
-                  Text(
-                    SearchStrings.display(city),
-                    textDirection: TextDirection.ltr,
-                    textAlign: TextAlign.right,
+                  Expanded(
+                    child: Text(
+                      SearchStrings.display(city),
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.right,
+                    ),
                   ),
                 ],
               ),
