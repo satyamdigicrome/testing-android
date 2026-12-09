@@ -421,7 +421,7 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
                       ? ProfilePostStrings.back
                       : CreatePostStrings.backToGallery,
                   onPressed: _operation.state.saving ? null : _goBack,
-                  icon: const AppIcon(AppIcons.backRight, size: 22),
+                  icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
                 ),
               ],
               bottom: PreferredSize(

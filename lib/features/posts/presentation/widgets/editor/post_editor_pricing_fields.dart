@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
@@ -23,13 +24,14 @@ class PostEditorPricingFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Directionality(
-          textDirection: TextDirection.rtl,
+        AppTitledField(
+          title: ProfilePostStrings.price,
+          direction: TextDirection.rtl,
           child: TextFormField(
             initialValue: AppStrings.persianDigits(editor.state.price),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
-              labelText: ProfilePostStrings.price,
+              hintText: ProfilePostStrings.priceHint,
             ),
             validator: PostEditorValidation.price,
             onChanged: editor.updatePrice,
@@ -38,13 +40,14 @@ class PostEditorPricingFields extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Directionality(
-          textDirection: TextDirection.rtl,
+        AppTitledField(
+          title: ProfilePostStrings.discount,
+          direction: TextDirection.rtl,
           child: TextFormField(
             initialValue: AppStrings.persianDigits(editor.state.discount),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
-              labelText: ProfilePostStrings.discount,
+              hintText: ProfilePostStrings.discountHint,
             ),
             validator: PostEditorValidation.discount,
             onChanged: editor.updateDiscount,
@@ -53,13 +56,14 @@ class PostEditorPricingFields extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Directionality(
-          textDirection: TextDirection.rtl,
+        AppTitledField(
+          title: ProfilePostStrings.stock,
+          direction: TextDirection.rtl,
           child: TextFormField(
             initialValue: AppStrings.persianDigits(editor.state.warehouseStock),
             keyboardType: TextInputType.number,
             decoration: const InputDecoration(
-              labelText: ProfilePostStrings.stock,
+              hintText: ProfilePostStrings.stockHint,
             ),
             validator: PostEditorValidation.stock,
             onChanged: editor.updateWarehouseStock,
@@ -68,8 +72,9 @@ class PostEditorPricingFields extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Directionality(
-          textDirection: TextDirection.rtl,
+        AppTitledField(
+          title: ProfilePostStrings.unit,
+          direction: TextDirection.rtl,
           child: DropdownButtonFormField<PostUnit>(
             initialValue: backend
                 ? PostUnit.fromName(
@@ -80,7 +85,7 @@ class PostEditorPricingFields extends StatelessWidget {
                 : editor.state.unit,
             isExpanded: true,
             decoration: const InputDecoration(
-              labelText: ProfilePostStrings.unit,
+              hintText: ProfilePostStrings.unitHint,
             ),
             items: [
               for (final unit in PostUnit.values)

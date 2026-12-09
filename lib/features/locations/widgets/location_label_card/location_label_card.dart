@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
@@ -20,7 +21,12 @@ class LocationLabelCard extends StatelessWidget {
     ),
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const Padding(
+          padding: EdgeInsets.only(top: 8),
+          child: AppFieldTitle(LocationStrings.label),
+        ),
         TextField(
           controller: controller,
           textAlign: TextAlign.right,
@@ -29,10 +35,11 @@ class LocationLabelCard extends StatelessWidget {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => onAdd(),
           decoration: InputDecoration(
-            hintText: LocationStrings.label,
+            hintText: LocationStrings.labelHint,
             hintTextDirection: TextDirection.ltr,
             hintStyle: AppTextStyles.label.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
+              color: Theme.of(context).colorScheme.onSurface
+                  .withValues(alpha: .4),
             ),
             border: InputBorder.none,
             enabledBorder: InputBorder.none,

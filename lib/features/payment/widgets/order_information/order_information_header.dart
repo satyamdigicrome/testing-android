@@ -58,7 +58,7 @@ class OrderInformationHeader extends StatelessWidget
         onPressed: onBack,
         icon: const AppIcon(
           AppIcons.backRight,
-          size: 20,
+          size: AppIcons.backSize,
           color: AppColors.white,
         ),
       ),

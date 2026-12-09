@@ -46,3 +46,19 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local VS Code setup (device IDs, local SDK paths)
+.vscode/
+
+# Platforms this app does not target (created by `flutter create .`)
+/web/
+/windows/
+/linux/
+/macos/
+
+# JVM crash logs from failed Gradle builds
+hs_err_pid*.log
+*.hprof
+
+# Built APKs for sharing
+/dist/

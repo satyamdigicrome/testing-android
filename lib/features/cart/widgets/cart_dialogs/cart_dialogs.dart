@@ -106,6 +106,8 @@ class _CartAmountDialogState extends State<CartAmountDialog> {
             const SizedBox(height: 30),
             AppTextField(
               key: const ValueKey('cart-amount-input'),
+              title: CartStrings.quantity,
+              hint: CartStrings.quantityHint,
               controller: _controller,
               focusNode: _focus,
               textAlign: TextAlign.right,

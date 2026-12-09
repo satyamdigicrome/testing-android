@@ -58,7 +58,7 @@ class SettingsDetailHeader extends StatelessWidget
       IconButton(
         tooltip: AppStrings.back,
         onPressed: saving ? null : () => Navigator.of(context).pop(),
-        icon: const AppIcon(AppIcons.backRight, size: 20),
+        icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
       ),
     ],
   );

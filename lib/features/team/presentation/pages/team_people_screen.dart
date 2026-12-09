@@ -70,10 +70,7 @@ class TeamPeopleScreen extends StatelessWidget {
               IconButton(
                 tooltip: "Back",
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const RotatedBox(
-                  quarterTurns: 2,
-                  child: AppIcon(AppIcons.back, size: 20),
-                ),
+                icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
               ),
             ],
           ),

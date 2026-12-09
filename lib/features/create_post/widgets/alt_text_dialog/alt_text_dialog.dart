@@ -74,6 +74,7 @@ class _AltTextDialogState extends State<AltTextDialog> {
                   Expanded(
                     child: AppTextField(
                       controller: _controllers[item.id],
+                      title: CreatePostStrings.altTextTitle,
                       hint: CreatePostStrings.describeAttachment,
                       maxLines: 3,
                       textAlign: TextAlign.right,

@@ -1,3 +1,5 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -274,8 +276,9 @@ class PostCategorySelector extends StatelessWidget {
   }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Directionality(
-        textDirection: TextDirection.rtl,
+      AppTitledField(
+        title: english ? 'Type' : ProfilePostStrings.category,
+        direction: TextDirection.rtl,
         child: DropdownButtonFormField<String>(
           key: ValueKey(
             '$selectedId:${items.map((item) => item.value).join()}',
@@ -283,7 +286,9 @@ class PostCategorySelector extends StatelessWidget {
           initialValue: selectedId ?? (backendCategories ? null : ''),
           isExpanded: true,
           decoration: InputDecoration(
-            labelText: english ? 'Type' : ProfilePostStrings.category,
+            hintText: english
+                ? 'Select a type'
+                : ProfilePostStrings.categoryHint,
             enabledBorder: hasError
                 ? OutlineInputBorder(
                     borderRadius: BorderRadius.circular(6),

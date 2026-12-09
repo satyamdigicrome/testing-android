@@ -257,7 +257,7 @@ class PostDetailScreen extends StatelessWidget {
         distance: 8,
         child: IconButton(
           onPressed: () => Navigator.of(context).pop(),
-          icon: const AppIcon(AppIcons.backRight, size: 18),
+          icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
           tooltip: PostDetailStrings.back,
         ),
       ),

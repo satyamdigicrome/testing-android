@@ -1,3 +1,4 @@
+import 'package:hywork/core/localization/strings/team_strings.dart';
 import 'package:hywork/shared/widgets/calendar/app_calendar.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
@@ -60,21 +61,24 @@ class _TeamRequestFieldsState extends State<TeamRequestFields> {
       children: [
         AppTextField(
           controller: _title,
-          hint: 'Title',
+          title: TeamStrings.requestTitle,
+          hint: TeamStrings.requestTitleHint,
           textStyle: AppTextStyles.bodyText,
           onChanged: widget.onTitleChanged,
         ),
         SizedBox(height: widget.spacing),
         AppTextField(
           controller: _description,
-          hint: 'Description',
+          title: TeamStrings.description,
+          hint: TeamStrings.requestDescriptionHint,
           maxLines: 5,
           textStyle: AppTextStyles.bodyText,
           onChanged: widget.onDescriptionChanged,
         ),
         SizedBox(height: widget.spacing),
         PostFormOptionTile(
-          label: 'Start Date',
+          title: TeamStrings.startDate,
+          label: TeamStrings.startDateHint,
           value: schedule == null
               ? null
               : '${formatSolarDate(schedule.startsAt)} · ${dates.formatTimeOfDay(TimeOfDay.fromDateTime(schedule.startsAt))}',

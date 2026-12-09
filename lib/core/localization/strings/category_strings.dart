@@ -22,6 +22,7 @@ class CategoryStrings {
           ProfilePostStrings.editTab => 'Edit category',
           ProfilePostStrings.deleteTab => 'Delete category',
           ProfilePostStrings.tabName => 'Category name',
+          ProfilePostStrings.tabNameHint => 'e.g. Shoes',
           ProfilePostStrings.cancel => 'Cancel',
           ProfilePostStrings.done => 'Done',
           ProfilePostStrings.delete => 'Delete',

@@ -104,7 +104,7 @@ class TeamRequestScreen extends StatelessWidget {
                         IconButton(
                           onPressed: close,
                           tooltip: 'Back',
-                          icon: const AppIcon(AppIcons.backRight, size: 20),
+                          icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
                         ),
                       ],
                     ),

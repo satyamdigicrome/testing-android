@@ -4,6 +4,7 @@ import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/profile_edit_strings.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:hywork/shared/widgets/calendar/app_calendar.dart';
 
 class ProfileBirthField extends StatefulWidget {
@@ -78,54 +79,58 @@ class _ProfileBirthFieldState extends State<ProfileBirthField> {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: TextFormField(
-      controller: _controller,
-      enabled: widget.enabled,
-      readOnly: true,
-      onTap: _chooseDate,
-      contextMenuBuilder: (context, editableText) =>
-          AdaptiveTextSelectionToolbar.buttonItems(
-            anchors: editableText.contextMenuAnchors,
-            buttonItems: [
-              ...editableText.contextMenuButtonItems,
-              if (_date != null && widget.enabled)
-                ContextMenuButtonItem(
-                  label: ProfileEditStrings.clearBirthDate,
-                  onPressed: () {
-                    editableText.hideToolbar();
-                    _changeDate(null);
-                  },
-                ),
-            ],
-          ),
-      textAlign: TextAlign.right,
-      textDirection: TextDirection.ltr,
-      style: AppTextStyles.caption,
-      decoration: InputDecoration(
-        hintText: ProfileEditStrings.birth,
-        hintTextDirection: TextDirection.ltr,
-        hintStyle: AppTextStyles.caption.copyWith(
-          color: Theme.of(context).colorScheme.onSurface,
+    padding: const EdgeInsets.only(bottom: 16),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Title above the field (it used to be only a placeholder inside).
+        const AppFieldTitle(ProfileEditStrings.birth),
+        _field(context),
+      ],
+    ),
+  );
+
+  Widget _field(BuildContext context) => TextFormField(
+    controller: _controller,
+    enabled: widget.enabled,
+    readOnly: true,
+    onTap: _chooseDate,
+    contextMenuBuilder: (context, editableText) =>
+        AdaptiveTextSelectionToolbar.buttonItems(
+          anchors: editableText.contextMenuAnchors,
+          buttonItems: [
+            ...editableText.contextMenuButtonItems,
+            if (_date != null && widget.enabled)
+              ContextMenuButtonItem(
+                label: ProfileEditStrings.clearBirthDate,
+                onPressed: () {
+                  editableText.hideToolbar();
+                  _changeDate(null);
+                },
+              ),
+          ],
         ),
-        isDense: true,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 12,
-        ),
-        prefixIconConstraints: const BoxConstraints(
-          minWidth: 40,
-          minHeight: 40,
-        ),
-        prefixIcon: const Padding(
-          padding: EdgeInsets.all(11),
-          child: AppIcon(AppIcons.calendar, size: 17),
-        ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(9),
-          borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
-        ),
+    textAlign: TextAlign.right,
+    textDirection: TextDirection.ltr,
+    style: AppTextStyles.caption,
+    decoration: InputDecoration(
+      hintText: ProfileEditStrings.birthHint,
+      hintTextDirection: TextDirection.ltr,
+      // Lighter than typed text so a placeholder never looks like a value.
+      hintStyle: AppTextStyles.caption.copyWith(
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .4),
+      ),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+      prefixIcon: const Padding(
+        padding: EdgeInsets.all(11),
+        child: AppIcon(AppIcons.calendar, size: 17),
+      ),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(9),
+        borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
       ),
     ),
   );

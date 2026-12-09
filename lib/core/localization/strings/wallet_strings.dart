@@ -20,6 +20,12 @@ abstract final class WalletStrings {
   static const accountHint = '1234-5678-9012-3456';
   static const password = "One-time password";
   static const otp = "OTP";
+
+  // Placeholders shown inside fields, under each field's title.
+  static const amountHint = "e.g. 500000";
+  static const passwordHint = "Enter your one-time password";
+  static const verificationCode = "Verification code";
+  static const verificationCodeHint = "Enter the code sent to you";
   static const securityHelp =
       "For your security, we need to verify this withdrawal.";
   static const withdrawAmountHint = "Enter the amount you want to withdraw.";

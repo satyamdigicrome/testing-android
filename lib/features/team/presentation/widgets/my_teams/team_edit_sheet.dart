@@ -1,3 +1,4 @@
+import 'package:hywork/core/localization/strings/team_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 import 'package:hywork/features/team/domain/team_workspace.dart';
@@ -44,14 +45,16 @@ class _TeamEditSheetState extends State<TeamEditSheet> {
         children: [
           AppTextField(
             controller: _name,
-            hint: 'Team name',
+            title: TeamStrings.teamName,
+            hint: TeamStrings.teamNameHint,
             validator: (value) =>
                 value?.trim().isNotEmpty == true ? null : 'Enter a team name.',
           ),
           const SizedBox(height: 12),
           AppTextField(
             controller: _description,
-            hint: 'Description',
+            title: TeamStrings.description,
+            hint: TeamStrings.teamDescriptionHint,
             maxLines: 4,
           ),
         ],

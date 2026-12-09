@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
@@ -26,6 +27,16 @@ class OrderInformationFields extends StatelessWidget {
     OrderCustomerField.postalCode: OrderInformationStrings.postalCode,
   };
 
+  static const _hints = {
+    OrderCustomerField.name: OrderInformationStrings.nameHint,
+    OrderCustomerField.surname: OrderInformationStrings.surnameHint,
+    OrderCustomerField.mobile: OrderInformationStrings.mobileHint,
+    OrderCustomerField.city: OrderInformationStrings.cityHint,
+    OrderCustomerField.province: OrderInformationStrings.provinceHint,
+    OrderCustomerField.address: OrderInformationStrings.addressHint,
+    OrderCustomerField.postalCode: OrderInformationStrings.postalCodeHint,
+  };
+
   String? _validate(OrderCustomerField field, String? input) {
     final value = input?.trim() ?? '';
     if (value.isEmpty) {
@@ -46,6 +57,7 @@ class OrderInformationFields extends StatelessWidget {
 
   Widget _input(OrderCustomerField field) => AppTextField(
     controller: controllers[field],
+    hint: _hints[field],
     textDirection:
         field == OrderCustomerField.mobile ||
             field == OrderCustomerField.postalCode
@@ -77,13 +89,7 @@ class OrderInformationFields extends StatelessWidget {
         ),
         const SizedBox(height: 26),
         for (final field in OrderCustomerField.values) ...[
-          Text(
-            _labels[field]!,
-            textAlign: TextAlign.right,
-            style: AppTextStyles.body,
-            textDirection: TextDirection.ltr,
-          ),
-          const SizedBox(height: 4),
+          AppFieldTitle(_labels[field]!),
           if (field == OrderCustomerField.address)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,

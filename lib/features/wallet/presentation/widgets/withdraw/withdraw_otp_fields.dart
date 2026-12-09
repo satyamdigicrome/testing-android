@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:hywork/shared/cubits/countdown_cubit.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,16 +32,12 @@ class _WithdrawOtpFieldsState extends State<WithdrawOtpFields> {
     builder: (context, state) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          WalletStrings.password,
-          textAlign: TextAlign.right,
-          style: AppTextStyles.helper,
-          textDirection: TextDirection.ltr,
-        ),
-        const SizedBox(height: 8),
+        const AppFieldTitle(WalletStrings.password),
         Row(
           children: [
-            const Expanded(child: WalletTextField()),
+            const Expanded(
+              child: WalletTextField(hint: WalletStrings.passwordHint),
+            ),
             const SizedBox(width: 6),
             Container(
               width: 88,
@@ -78,9 +75,12 @@ class _WithdrawOtpFieldsState extends State<WithdrawOtpFields> {
           textDirection: TextDirection.ltr,
         ),
         const SizedBox(height: 12),
+        const AppFieldTitle(WalletStrings.verificationCode),
         Row(
           children: [
-            const Expanded(child: WalletTextField()),
+            const Expanded(
+              child: WalletTextField(hint: WalletStrings.verificationCodeHint),
+            ),
             const SizedBox(width: 6),
             Container(
               width: 88,

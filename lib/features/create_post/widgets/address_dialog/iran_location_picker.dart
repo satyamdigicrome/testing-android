@@ -71,7 +71,7 @@ class _IranLocationPickerState extends State<IranLocationPicker> {
                 IconButton(
                   tooltip: CreatePostStrings.close,
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const AppIcon(AppIcons.backRight, size: 22),
+                  icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
                 ),
               ],
             ),

@@ -25,6 +25,7 @@ class ProfileEditFields extends StatelessWidget {
     children: [
       ProfileEditField(
         label: ProfileEditStrings.name,
+        hint: ProfileEditStrings.nameHint,
         keyboardType: TextInputType.name,
         maxLength: ProfileLimits.profileName,
         textStyle: AppTextStyles.profileName,
@@ -33,23 +34,27 @@ class ProfileEditFields extends StatelessWidget {
       ),
       ProfileEditField(
         label: ProfileEditStrings.lastName,
+        hint: ProfileEditStrings.lastNameHint,
         keyboardType: TextInputType.name,
         controller: controllers['lastName'],
         enabled: enabled,
       ),
       ProfileEditField(
         label: ProfileEditStrings.businessType,
+        hint: ProfileEditStrings.businessTypeHint,
         controller: controllers['businessType'],
         enabled: enabled,
       ),
       ProfileEditField(
         label: ProfileEditStrings.city,
+        hint: ProfileEditStrings.cityHint,
         controller: controllers['city'],
         maxLength: ProfileLimits.city,
         enabled: enabled,
       ),
       ProfileEditField(
         label: ProfileEditStrings.username,
+        hint: ProfileEditStrings.usernameHint,
         maxLength: ProfileLimits.username,
         textStyle: AppTextStyles.username,
         controller: controllers['username'],
@@ -57,6 +62,7 @@ class ProfileEditFields extends StatelessWidget {
       ),
       ProfileEditField(
         label: ProfileEditStrings.email,
+        hint: ProfileEditStrings.emailHint,
         keyboardType: TextInputType.emailAddress,
         controller: controllers['email'],
         enabled: enabled,
@@ -69,6 +75,7 @@ class ProfileEditFields extends StatelessWidget {
       ProfileGenderField(controller: controllers['gender'], enabled: enabled),
       ProfileEditField(
         label: ProfileEditStrings.bio,
+        hint: ProfileEditStrings.bioHint,
         maxLines: 5,
         keyboardType: TextInputType.multiline,
         maxLength: ProfileLimits.bio,

@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
@@ -29,14 +30,15 @@ class PostEditorAltTextFields extends StatelessWidget {
           Padding(
             key: ValueKey(entry.id),
             padding: const EdgeInsets.only(top: 12),
-            child: Directionality(
-              textDirection: TextDirection.rtl,
+            child: AppTitledField(
+              title: ProfilePostStrings.altText,
+              direction: TextDirection.rtl,
               child: TextFormField(
                 initialValue: editor.state.altTexts[entry.id] ?? entry.altText,
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.right,
                 decoration: InputDecoration(
-                  labelText: ProfilePostStrings.altText,
+                  hintText: ProfilePostStrings.altTextHint,
                   helperText: entry.name,
                   helperMaxLines: 2,
                 ),

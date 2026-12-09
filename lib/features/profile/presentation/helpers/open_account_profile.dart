@@ -38,7 +38,7 @@ void openAccountProfile(BuildContext context) {
             IconButton(
               tooltip: ProfileScreenStrings.back,
               onPressed: () => Navigator.of(context).pop(),
-              icon: const AppIcon(AppIcons.backRight),
+              icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
             ),
           ],
         ),

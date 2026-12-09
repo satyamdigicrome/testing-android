@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -31,22 +32,27 @@ class PostPricingInventorySection extends StatelessWidget {
         AppTextField(
           hasError: priceError,
           controller: priceController,
-          hint: CreatePostStrings.price,
+          title: CreatePostStrings.price,
+          hint: CreatePostStrings.priceHint,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           textAlign: TextAlign.right,
           onChanged: draftCubit.updatePrice,
           decorationDirection: TextDirection.rtl,
         ),
         const SizedBox(height: 10),
-        _DiscountField(
-          controller: discountController,
-          onChanged: draftCubit.updateDiscount,
+        AppTitledField(
+          title: CreatePostStrings.discount,
+          child: _DiscountField(
+            controller: discountController,
+            onChanged: draftCubit.updateDiscount,
+          ),
         ),
         const SizedBox(height: 10),
         BlocSelector<CreatePostCubit, PostDraft, InventoryStatus>(
           selector: (state) => state.inventoryStatus,
           builder: (context, value) => PostFormOptionTile(
-            label: CreatePostStrings.inventoryStatus,
+            title: CreatePostStrings.inventoryStatus,
+            label: CreatePostStrings.inventoryStatusHint,
             value: CreatePostStrings.optionLabel(value),
             onTap: () => choosePostOption<InventoryStatus>(
               context,
@@ -72,7 +78,8 @@ class PostPricingInventorySection extends StatelessWidget {
         const SizedBox(height: 8),
         AppTextField(
           controller: stockController,
-          hint: CreatePostStrings.warehouseStock,
+          title: CreatePostStrings.warehouseStock,
+          hint: CreatePostStrings.warehouseStockHint,
           keyboardType: TextInputType.number,
           textAlign: TextAlign.right,
           onChanged: draftCubit.updateWarehouseStock,
@@ -164,7 +171,7 @@ class _DiscountFieldState extends State<_DiscountField> {
                   horizontal: 12,
                   vertical: 12,
                 ),
-                hintText: CreatePostStrings.discount,
+                hintText: CreatePostStrings.discountHint,
                 hintTextDirection: TextDirection.ltr,
                 hintStyle: theme.textTheme.bodyMedium?.copyWith(
                   color: colors.onSurface.withValues(alpha: .35),

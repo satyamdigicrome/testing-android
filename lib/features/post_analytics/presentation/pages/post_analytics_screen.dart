@@ -65,7 +65,7 @@ class _AnalyticsAccessNotice extends StatelessWidget {
       actions: [
         IconButton(
           tooltip: AppStrings.back,
-          icon: const AppIcon(AppIcons.backRight, size: 19),
+          icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ],
@@ -110,7 +110,7 @@ class _PostAnalyticsView extends StatelessWidget {
       actions: [
         IconButton(
           tooltip: AppStrings.back,
-          icon: const AppIcon(AppIcons.backRight, size: 19),
+          icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ],

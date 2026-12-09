@@ -1,3 +1,4 @@
+import 'package:hywork/core/localization/strings/team_strings.dart';
 import 'package:flutter/material.dart';
 
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
@@ -30,7 +31,8 @@ class TeamGeneralSection extends StatelessWidget {
         ),
         SizedBox(height: spacing),
         AppTextField(
-          hint: 'Team name',
+          title: TeamStrings.teamName,
+          hint: TeamStrings.teamNameHint,
           textAlign: TextAlign.right,
           textDirection: TextDirection.ltr,
           textStyle: AppTextStyles.bodyText.copyWith(color: foreground),
@@ -38,7 +40,8 @@ class TeamGeneralSection extends StatelessWidget {
         ),
         SizedBox(height: spacing),
         AppTextField(
-          hint: 'Description',
+          title: TeamStrings.description,
+          hint: TeamStrings.teamDescriptionHint,
           maxLines: 5,
           textAlign: TextAlign.right,
           textDirection: TextDirection.ltr,

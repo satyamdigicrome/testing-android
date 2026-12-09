@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -7,6 +8,7 @@ class AppTextField extends StatelessWidget {
     this.controller,
     this.textStyle,
     this.focusNode,
+    this.title,
     this.label,
     this.hint,
     this.prefixIcon,
@@ -36,6 +38,10 @@ class AppTextField extends StatelessWidget {
   final TextStyle? textStyle;
   final FocusNode? focusNode;
 
+  /// Title shown above the field. Use it together with [hint] (placeholder).
+  final String? title;
+
+  /// Older name for [title]; also shown above the field.
   final String? label;
   final String? hint;
 
@@ -68,7 +74,18 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // InputDecorator uses ambient direction for labels and floating labels;
+    final heading = title ?? label;
+    final field = _field(context);
+    if (heading == null || heading.isEmpty) return field;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [AppFieldTitle(heading), field],
+    );
+  }
+
+  Widget _field(BuildContext context) {
+    // InputDecorator uses ambient direction for hints and icons;
     // setting TextFormField.textDirection alone only changes the input text.
     return Directionality(
       textDirection: decorationDirection ?? textDirection,
@@ -99,7 +116,6 @@ class AppTextField extends StatelessWidget {
         onSaved: onSaved,
         style: textStyle ?? Theme.of(context).textTheme.bodyMedium,
         decoration: InputDecoration(
-          labelText: label,
           hintText: hint,
           hintTextDirection: textDirection,
           prefixIcon: prefixIcon,

@@ -48,7 +48,8 @@ class PostBasicDetailsSection extends StatelessWidget {
           selector: (state) => state.postType,
           builder: (context, value) => PostFormOptionTile(
             hasError: typeError,
-            label: CreatePostStrings.postType,
+            title: CreatePostStrings.postType,
+            label: CreatePostStrings.postTypeHint,
             value: value == null
                 ? null
                 : value == CreatePostType.product
@@ -92,6 +93,7 @@ class PostBasicDetailsSection extends StatelessWidget {
         AppTextField(
           hasError: titleError,
           controller: titleController,
+          hint: CreatePostStrings.titleHint,
           textAlign: TextAlign.right,
           decorationDirection: TextDirection.rtl,
           textInputAction: TextInputAction.next,
@@ -113,7 +115,8 @@ class PostBasicDetailsSection extends StatelessWidget {
           selector: (state) =>
               state.altTexts.values.where((value) => value.isNotEmpty).length,
           builder: (context, value) => PostFormOptionTile(
-            label: CreatePostStrings.altText,
+            title: CreatePostStrings.altText,
+            label: CreatePostStrings.altTextHint,
             value: CreatePostStrings.descriptionCount(value),
             onTap: () => choosePostOption<Map<String, String>>(
               context,

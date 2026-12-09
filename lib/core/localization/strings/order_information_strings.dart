@@ -10,6 +10,15 @@ abstract final class OrderInformationStrings {
   static const address = 'Address';
   static const postalCode = 'Postal Code';
   static const chooseAddress = 'Choose address on the map';
+
+  // Placeholders shown inside fields, under each field's title.
+  static const nameHint = 'Enter your first name';
+  static const surnameHint = 'Enter your last name';
+  static const mobileHint = 'e.g. 09121234567';
+  static const cityHint = 'e.g. Tehran';
+  static const provinceHint = 'e.g. Tehran';
+  static const addressHint = 'Street, alley, building, unit';
+  static const postalCodeHint = '10-digit postal code';
   static const invalidMobile = 'Enter a valid mobile number.';
   static const invalidPostalCode = 'Enter a valid postal code.';
   static const cartChanged =

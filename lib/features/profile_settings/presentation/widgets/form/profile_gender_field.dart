@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/localization/strings/profile_edit_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 
 /// Male / Female radios for the profile editor.
 class ProfileGenderField extends StatelessWidget {
@@ -18,19 +19,13 @@ class ProfileGenderField extends StatelessWidget {
       builder: (context, _) {
         final selected = ProfileEditStrings.genderApi(controller.text);
         return Padding(
-          padding: const EdgeInsets.fromLTRB(8, 12, 8, 16),
+          padding: const EdgeInsets.only(bottom: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                ProfileEditStrings.gender,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.ltr,
-                style: AppTextStyles.caption.copyWith(
-                  color: Theme.of(context).colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 18),
+              // Same title style as the other profile fields.
+              const AppFieldTitle(ProfileEditStrings.gender),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   Expanded(

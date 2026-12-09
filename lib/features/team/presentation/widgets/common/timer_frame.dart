@@ -1,3 +1,4 @@
+import 'package:hywork/core/localization/strings/team_strings.dart';
 import 'package:hywork/shared/widgets/calendar/app_calendar.dart';
 import 'package:flutter/material.dart';
 
@@ -39,7 +40,8 @@ class TeamTimeFrameField extends StatelessWidget {
     }
 
     return PostFormOptionTile(
-      label: 'Project time frame',
+      title: TeamStrings.projectTimeFrame,
+      label: TeamStrings.projectTimeFrameHint,
       value: label,
       trailing: const Icon(Icons.calendar_today_outlined),
       onTap: () => _selectTimeFrame(context),

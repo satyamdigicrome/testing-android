@@ -30,7 +30,7 @@ class WalletHeader extends StatelessWidget implements PreferredSizeWidget {
       IconButton(
         tooltip: AppStrings.back,
         onPressed: () => Navigator.of(context).pop(),
-        icon: const AppIcon(AppIcons.backRight, size: 20),
+        icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
       ),
     ],
   );

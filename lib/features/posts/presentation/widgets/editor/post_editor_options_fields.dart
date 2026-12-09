@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
@@ -14,8 +15,9 @@ class PostEditorOptionsFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Directionality(
-          textDirection: TextDirection.rtl,
+        AppTitledField(
+          title: ProfilePostStrings.preparation,
+          direction: TextDirection.rtl,
           child: DropdownButtonFormField<PreparationTime>(
             initialValue: backendData == null
                 ? editor.state.preparationTime
@@ -24,7 +26,7 @@ class PostEditorOptionsFields extends StatelessWidget {
                       .firstOrNull,
             isExpanded: true,
             decoration: const InputDecoration(
-              labelText: ProfilePostStrings.preparation,
+              hintText: ProfilePostStrings.preparationHint,
             ),
             items: [
               for (final value in PreparationTime.values)
@@ -51,8 +53,9 @@ class PostEditorOptionsFields extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Directionality(
-          textDirection: TextDirection.rtl,
+        AppTitledField(
+          title: ProfilePostStrings.inventory,
+          direction: TextDirection.rtl,
           child: DropdownButtonFormField<InventoryStatus>(
             initialValue: backendData == null
                 ? editor.state.inventoryStatus
@@ -63,7 +66,7 @@ class PostEditorOptionsFields extends StatelessWidget {
                   },
             isExpanded: true,
             decoration: const InputDecoration(
-              labelText: ProfilePostStrings.inventory,
+              hintText: ProfilePostStrings.inventoryHint,
             ),
             items: const [
               DropdownMenuItem(
@@ -101,12 +104,13 @@ class PostEditorOptionsFields extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Directionality(
-          textDirection: TextDirection.rtl,
+        AppTitledField(
+          title: ProfilePostStrings.tags,
+          direction: TextDirection.rtl,
           child: TextFormField(
             initialValue: editor.state.tags.join(', '),
             decoration: const InputDecoration(
-              labelText: ProfilePostStrings.tags,
+              hintText: ProfilePostStrings.tagsHint,
             ),
             onChanged: (value) => editor.setTags(
               value

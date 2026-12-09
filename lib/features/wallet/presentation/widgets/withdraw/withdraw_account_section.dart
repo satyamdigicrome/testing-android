@@ -1,5 +1,5 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
-import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/wallet_strings.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
@@ -13,13 +13,7 @@ class WithdrawAccountSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const Text(
-        WalletStrings.accountNumber,
-        textAlign: TextAlign.right,
-        style: AppTextStyles.helper,
-        textDirection: TextDirection.ltr,
-      ),
-      const SizedBox(height: 8),
+      const AppFieldTitle(WalletStrings.accountNumber),
       WalletTextField(
         hint: WalletStrings.accountHint,
         prefixIcon: const Padding(

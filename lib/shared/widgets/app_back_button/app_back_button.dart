@@ -14,7 +14,7 @@ class AppBackButton extends StatelessWidget {
     return IconButton(
       tooltip: MaterialLocalizations.of(context).backButtonTooltip,
       onPressed: () => Navigator.of(context).maybePop(),
-      icon: const AppIcon(AppIcons.backRight),
+      icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
     );
   }
 }

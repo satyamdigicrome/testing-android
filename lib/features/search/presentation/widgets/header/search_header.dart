@@ -57,7 +57,7 @@ class SearchHeader extends StatelessWidget {
             IconButton(
               tooltip: SearchStrings.closeSearch,
               onPressed: onClose,
-              icon: const AppIcon(AppIcons.backRight, size: 20),
+              icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
             ),
         ],
       ),

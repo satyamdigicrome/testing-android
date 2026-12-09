@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 
@@ -21,12 +22,13 @@ class PostFeatureEditorRow extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Directionality(
-                textDirection: TextDirection.rtl,
+              child: AppTitledField(
+                title: ProfilePostStrings.featureName,
+                direction: TextDirection.rtl,
                 child: TextFormField(
                   initialValue: name,
                   decoration: const InputDecoration(
-                    labelText: ProfilePostStrings.featureName,
+                    hintText: ProfilePostStrings.featureNameHint,
                   ),
                   onChanged: onNameChanged,
                   textAlign: TextAlign.right,
@@ -42,12 +44,13 @@ class PostFeatureEditorRow extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Directionality(
-          textDirection: TextDirection.rtl,
+        AppTitledField(
+          title: ProfilePostStrings.featureValue,
+          direction: TextDirection.rtl,
           child: TextFormField(
             initialValue: value,
             decoration: const InputDecoration(
-              labelText: ProfilePostStrings.featureValue,
+              hintText: ProfilePostStrings.featureValueHint,
             ),
             onChanged: onValueChanged,
             textAlign: TextAlign.right,

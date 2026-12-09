@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:hywork/core/localization/strings/team_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -210,17 +211,21 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
 
                                 SizedBox(height: spacing / 2),
 
-                                TeamPickerCard(
-                                  onTap: _selectMembers,
-                                  memberCount: widget.onSelectMembers != null
-                                      ? widget.memberCount
-                                      : form.members.length,
-                                  memberAvatars: widget.onSelectMembers != null
-                                      ? widget.memberAvatars
-                                      : const [],
-                                  members: widget.onSelectMembers == null
-                                      ? form.members
-                                      : const [],
+                                AppTitledField(
+                                  title: TeamStrings.teamMembers,
+                                  child: TeamPickerCard(
+                                    onTap: _selectMembers,
+                                    memberCount: widget.onSelectMembers != null
+                                        ? widget.memberCount
+                                        : form.members.length,
+                                    memberAvatars:
+                                        widget.onSelectMembers != null
+                                        ? widget.memberAvatars
+                                        : const [],
+                                    members: widget.onSelectMembers == null
+                                        ? form.members
+                                        : const [],
+                                  ),
                                 ),
 
                                 if (widget.onSelectMembers == null &&

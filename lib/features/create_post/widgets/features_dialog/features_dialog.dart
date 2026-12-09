@@ -79,7 +79,8 @@ class _FeaturesDialogState extends State<FeaturesDialog> {
                 Expanded(
                   child: AppTextField(
                     controller: _value,
-                    label: CreatePostStrings.featureValue,
+                    title: CreatePostStrings.featureValue,
+                    hint: CreatePostStrings.featureValueHint,
                     textAlign: TextAlign.right,
                   ),
                 ),
@@ -87,7 +88,8 @@ class _FeaturesDialogState extends State<FeaturesDialog> {
                 Expanded(
                   child: AppTextField(
                     controller: _name,
-                    label: CreatePostStrings.feature,
+                    title: CreatePostStrings.feature,
+                    hint: CreatePostStrings.featureHint,
                     textAlign: TextAlign.right,
                   ),
                 ),

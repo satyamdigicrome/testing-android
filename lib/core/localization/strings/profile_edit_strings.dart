@@ -12,6 +12,31 @@ abstract final class ProfileEditStrings {
   static const clearBirthDate = 'پاک کردن تاریخ';
   static const gender = 'جنسیت';
   static const bio = 'بیوگرافی';
+
+  // Placeholders shown inside the fields, under each field's title.
+  /// "Enter your first name"
+  static const nameHint = 'نام خود را وارد کنید';
+
+  /// "Enter your last name"
+  static const lastNameHint = 'نام خانوادگی خود را وارد کنید';
+
+  /// "e.g. Clothing store"
+  static const businessTypeHint = 'مثلاً فروشگاه پوشاک';
+
+  /// "e.g. Tehran"
+  static const cityHint = 'مثلاً تهران';
+
+  /// "e.g. ali_rezaei"
+  static const usernameHint = 'مثلاً ali_rezaei';
+
+  /// "example@email.com"
+  static const emailHint = 'example@email.com';
+
+  /// "Select your birth date"
+  static const birthHint = 'تاریخ تولد خود را انتخاب کنید';
+
+  /// "Write a few lines about yourself or your business"
+  static const bioHint = 'چند خط درباره خود یا کسب‌وکارتان بنویسید';
   static const cancel = 'لغو';
   static const choosePhoto = 'انتخاب تصویر پروفایل';
   static const cropPhoto = 'برش تصویر پروفایل';

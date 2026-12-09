@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
@@ -7,6 +8,7 @@ class PostFormOptionTile extends StatelessWidget {
   const PostFormOptionTile({
     super.key,
     required this.label,
+    this.title,
     this.onTap,
     this.value,
     this.trailing,
@@ -14,7 +16,11 @@ class PostFormOptionTile extends StatelessWidget {
     this.hasError = false,
   });
 
+  /// Placeholder text inside the tile (greyed until a [value] is chosen).
   final String label;
+
+  /// Title shown above the tile, like the titles above text fields.
+  final String? title;
   final String? value;
   final VoidCallback? onTap;
   final Widget? trailing;
@@ -23,11 +29,19 @@ class PostFormOptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final heading = title;
+    if (heading == null) return _tile(context);
+    return AppTitledField(title: heading, child: _tile(context));
+  }
+
+  Widget _tile(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final hasValue = value?.isNotEmpty == true;
     final showValueUnderLabel = footer == null && hasValue;
-    final labelColor = showValueUnderLabel || footer != null
+    // With a title above, the chosen value replaces the placeholder.
+    final valueOnly = title != null && showValueUnderLabel;
+    final labelColor = title == null && (showValueUnderLabel || footer != null)
         ? null
         : colors.onSurface.withValues(alpha: .35);
 
@@ -56,16 +70,16 @@ class PostFormOptionTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Text(
-                          label,
+                          valueOnly ? value! : label,
                           textDirection: TextDirection.ltr,
                           textAlign: TextAlign.right,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: labelColor,
+                            color: valueOnly ? null : labelColor,
                           ),
                         ),
-                        if (showValueUnderLabel) ...[
+                        if (showValueUnderLabel && !valueOnly) ...[
                           const SizedBox(height: 2),
                           Text(
                             value!,

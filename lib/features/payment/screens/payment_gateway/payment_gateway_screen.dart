@@ -103,7 +103,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
 
               IconButton(
                 tooltip: AppStrings.back,
-                icon: const AppIcon(AppIcons.backRight, size: 20),
+                icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
                 onPressed: _processing
                     ? null
                     : () => Navigator.of(context).pop(),

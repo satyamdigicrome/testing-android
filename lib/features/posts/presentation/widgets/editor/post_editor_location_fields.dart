@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
@@ -111,12 +112,13 @@ class _PostEditorLocationFieldsState extends State<PostEditorLocationFields> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Directionality(
-        textDirection: TextDirection.rtl,
+      AppTitledField(
+        title: ProfilePostStrings.address,
+        direction: TextDirection.rtl,
         child: TextFormField(
           controller: _address,
           decoration: const InputDecoration(
-            labelText: ProfilePostStrings.address,
+            hintText: ProfilePostStrings.addressHint,
           ),
           validator: _validate,
           onSaved: _save,
@@ -125,8 +127,9 @@ class _PostEditorLocationFieldsState extends State<PostEditorLocationFields> {
         ),
       ),
       const SizedBox(height: 16),
-      Directionality(
-        textDirection: TextDirection.rtl,
+      AppTitledField(
+        title: ProfilePostStrings.latitude,
+        direction: TextDirection.rtl,
         child: TextFormField(
           controller: _latitude,
           keyboardType: const TextInputType.numberWithOptions(
@@ -134,15 +137,16 @@ class _PostEditorLocationFieldsState extends State<PostEditorLocationFields> {
             signed: true,
           ),
           decoration: const InputDecoration(
-            labelText: ProfilePostStrings.latitude,
+            hintText: ProfilePostStrings.latitudeHint,
           ),
           textAlign: TextAlign.right,
           textDirection: TextDirection.ltr,
         ),
       ),
       const SizedBox(height: 16),
-      Directionality(
-        textDirection: TextDirection.rtl,
+      AppTitledField(
+        title: ProfilePostStrings.longitude,
+        direction: TextDirection.rtl,
         child: TextFormField(
           controller: _longitude,
           keyboardType: const TextInputType.numberWithOptions(
@@ -150,7 +154,7 @@ class _PostEditorLocationFieldsState extends State<PostEditorLocationFields> {
             signed: true,
           ),
           decoration: const InputDecoration(
-            labelText: ProfilePostStrings.longitude,
+            hintText: ProfilePostStrings.longitudeHint,
           ),
           textAlign: TextAlign.right,
           textDirection: TextDirection.ltr,

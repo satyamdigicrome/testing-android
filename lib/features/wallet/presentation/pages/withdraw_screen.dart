@@ -63,7 +63,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 32, 14, 0),
           child: WalletAmountSection(
-            label: WalletStrings.withdrawAmountHint,
+            label: WalletStrings.withdrawalAmount,
             controller: _amount,
           ),
         ),

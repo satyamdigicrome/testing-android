@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -25,12 +26,13 @@ class PostEditorBasicFields extends StatelessWidget {
       children: [
         IgnorePointer(
           ignoring: backend,
-          child: Directionality(
-            textDirection: TextDirection.rtl,
+          child: AppTitledField(
+            title: ProfilePostStrings.type,
+            direction: TextDirection.rtl,
             child: DropdownButtonFormField<CreatePostType>(
               initialValue: editor.state.postType,
               decoration: const InputDecoration(
-                labelText: ProfilePostStrings.type,
+                hintText: ProfilePostStrings.typeHint,
               ),
               items: const [
                 DropdownMenuItem(
@@ -58,12 +60,13 @@ class PostEditorBasicFields extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Directionality(
-          textDirection: TextDirection.rtl,
+        AppTitledField(
+          title: ProfilePostStrings.title,
+          direction: TextDirection.rtl,
           child: TextFormField(
             initialValue: editor.state.title,
             decoration: const InputDecoration(
-              labelText: ProfilePostStrings.title,
+              hintText: ProfilePostStrings.titleHint,
             ),
             validator: PostEditorValidation.requiredText,
             onChanged: editor.updateTitle,
@@ -79,12 +82,7 @@ class PostEditorBasicFields extends StatelessWidget {
           builder: (field) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                ProfilePostStrings.caption,
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.right,
-              ),
-              const SizedBox(height: 8),
+              const AppFieldTitle(ProfilePostStrings.caption),
               CaptionEditor(controller: captionController),
               if (field.hasError)
                 Padding(

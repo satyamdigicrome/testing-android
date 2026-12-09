@@ -1,3 +1,4 @@
+import 'package:hywork/core/localization/strings/team_strings.dart';
 import 'package:flutter/material.dart';
 
 import 'package:hywork/features/create_post/models/post_options.dart';
@@ -52,7 +53,8 @@ class TeamLocationField extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         PostFormOptionTile(
-          label: 'Project location',
+          title: TeamStrings.projectLocation,
+          label: TeamStrings.projectLocationHint,
           value: locations.isEmpty ? null : locations.first.address,
           trailing: const Icon(Icons.location_on_outlined),
           onTap: () => _selectLocation(context),

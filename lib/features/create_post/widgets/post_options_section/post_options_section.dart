@@ -28,7 +28,8 @@ class PostOptionsSection extends StatelessWidget {
         BlocSelector<CreatePostCubit, PostDraft, PreparationTime>(
           selector: (state) => state.preparationTime,
           builder: (context, value) => PostFormOptionTile(
-            label: CreatePostStrings.preparationTime,
+            title: CreatePostStrings.preparationTime,
+            label: CreatePostStrings.preparationTimeHint,
             value: value == PreparationTime.none
                 ? null
                 : CreatePostStrings.optionLabel(value),
@@ -43,7 +44,8 @@ class PostOptionsSection extends StatelessWidget {
         BlocSelector<CreatePostCubit, PostDraft, PostUnit>(
           selector: (state) => state.unit,
           builder: (context, value) => PostFormOptionTile(
-            label: CreatePostStrings.unit,
+            title: CreatePostStrings.unit,
+            label: CreatePostStrings.unitPickerHint,
             value: CreatePostStrings.optionLabel(value),
             onTap: () => choosePostOption<PostUnit>(
               context,
@@ -60,7 +62,8 @@ class PostOptionsSection extends StatelessWidget {
                 ? null
                 : '${formatSolarDate(schedule.startsAt)} · ${TimeOfDay.fromDateTime(schedule.startsAt).format(context)} – ${TimeOfDay.fromDateTime(schedule.endsAt).format(context)}';
             return PostFormOptionTile(
-              label: CreatePostStrings.scheduledPosts,
+              title: CreatePostStrings.scheduledPosts,
+              label: CreatePostStrings.scheduleHint,
               value: scheduleLabel,
               trailing: const AppIcon(AppIcons.calendarDays, size: 18),
               onTap: () => choosePostOption<ScheduleSelection>(
@@ -78,7 +81,9 @@ class PostOptionsSection extends StatelessWidget {
             final address = value?.address.trim();
             final hasAddress = address != null && address.isNotEmpty;
             return PostFormOptionTile(
-              label: hasAddress ? address : CreatePostStrings.location,
+              title: CreatePostStrings.location,
+              label: CreatePostStrings.locationHint,
+              value: hasAddress ? address : null,
               trailing: const AppIcon(AppIcons.mapWithPin, size: 18),
               onTap: () => choosePostOption<AddressSelection>(
                 context,
@@ -96,7 +101,8 @@ class PostOptionsSection extends StatelessWidget {
         BlocSelector<CreatePostCubit, PostDraft, List<PostFeature>>(
           selector: (state) => state.features,
           builder: (context, _) => PostFormOptionTile(
-            label: CreatePostStrings.featuresHeading,
+            title: CreatePostStrings.featuresHeading,
+            label: CreatePostStrings.featuresHint,
             trailing: const AppIcon(AppIcons.form, size: 18),
             onTap: () => choosePostOption<List<PostFeature>>(
               context,
@@ -111,7 +117,8 @@ class PostOptionsSection extends StatelessWidget {
           builder: (context, value) {
             final theme = Theme.of(context);
             return PostFormOptionTile(
-              label: CreatePostStrings.tagsKeywords,
+              title: CreatePostStrings.tagsKeywords,
+              label: CreatePostStrings.tagsHint,
               trailing: Text(
                 '#',
                 style: theme.textTheme.titleMedium?.copyWith(

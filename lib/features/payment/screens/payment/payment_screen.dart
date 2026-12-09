@@ -104,7 +104,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     ),
                     IconButton(
                       tooltip: AppStrings.back,
-                      icon: const AppIcon(AppIcons.backRight, size: 20),
+                      icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ],

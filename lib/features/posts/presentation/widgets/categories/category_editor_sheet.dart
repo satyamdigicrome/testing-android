@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:hywork/core/localization/strings/category_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -77,8 +78,10 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Directionality(
-                      textDirection: TextDirection.ltr,
+                    AppTitledField(
+                      title: CategoryStrings.of(context)
+                          .text(ProfilePostStrings.tabName),
+                      direction: TextDirection.ltr,
                       child: TextFormField(
                         controller: _name,
                         autofocus: true,
@@ -86,8 +89,8 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
                         maxLength: ProfileCategoryValidator.maxLength,
                         textAlign: TextAlign.right,
                         decoration: InputDecoration(
-                          labelText: CategoryStrings.of(context)
-                              .text(ProfilePostStrings.tabName),
+                          hintText: CategoryStrings.of(context)
+                              .text(ProfilePostStrings.tabNameHint),
                         ),
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _save(),

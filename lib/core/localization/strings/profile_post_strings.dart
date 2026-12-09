@@ -26,6 +26,12 @@ abstract final class ProfilePostStrings {
   static const editTab = 'ویرایش دسته';
   static const deleteTab = 'حذف دسته';
   static const tabName = 'نام دسته';
+
+  /// "e.g. Shoes"
+  static const tabNameHint = 'مثلاً کفش‌ها';
+
+  /// "Select a category"
+  static const categoryHint = 'دسته را انتخاب کنید';
   static const cancel = 'لغو';
   static const done = 'انجام شد';
   static const delete = 'حذف';
@@ -134,6 +140,23 @@ abstract final class ProfilePostStrings {
   static const end = 'پایان';
   static const clearSchedule = 'حذف زمان‌بندی';
   static const altText = 'متن جایگزین';
+
+  // Placeholders shown inside editor fields, under each field's title.
+  static const typeHint = 'نوع پست را انتخاب کنید';
+  static const titleHint = 'مثلاً کیف چرمی دست‌دوز';
+  static const priceHint = 'مثلاً ۲۵۰۰۰۰';
+  static const discountHint = 'مثلاً ۱۰';
+  static const stockHint = 'مثلاً ۵۰';
+  static const unitHint = 'واحد را انتخاب کنید';
+  static const preparationHint = 'زمان آماده‌سازی را انتخاب کنید';
+  static const inventoryHint = 'وضعیت موجودی را انتخاب کنید';
+  static const tagsHint = 'مثلاً دست‌ساز، چرم';
+  static const addressHint = 'آدرس کامل را وارد کنید';
+  static const latitudeHint = 'مثلاً ۳۵.۶۸۹۲';
+  static const longitudeHint = 'مثلاً ۵۱.۳۸۹۰';
+  static const featureNameHint = 'مثلاً رنگ';
+  static const featureValueHint = 'مثلاً مشکی';
+  static const altTextHint = 'تصویر را در چند کلمه توصیف کنید';
   static const required = 'این فیلد را تکمیل کنید.';
   static const invalidNumber = 'عدد معتبر بزرگ‌تر یا مساوی صفر وارد کنید.';
   static const invalidDiscount = 'عددی بین ۰ تا ۱۰۰ وارد کنید.';

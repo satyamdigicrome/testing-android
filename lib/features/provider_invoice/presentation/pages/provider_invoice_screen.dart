@@ -260,7 +260,7 @@ class _ProviderInvoiceScreenState extends State<ProviderInvoiceScreen> {
               onPressed: _saving
                   ? null
                   : () => Navigator.of(context).maybePop(),
-              icon: const AppIcon(AppIcons.backRight, size: 20),
+              icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
             ),
           ],
         ),

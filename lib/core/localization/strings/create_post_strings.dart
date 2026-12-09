@@ -84,6 +84,30 @@ abstract final class CreatePostStrings {
   static const addressFieldRequired = "This field is required.";
   static const buildingNumber = "Number";
   static const searchCities = "Search cities";
+
+  // Placeholders shown inside fields, under each field's title.
+  static const titleHint = "e.g. Handmade leather bag";
+  static const postTypeHint = "Product or service";
+  static const altTextHint = "Describe your images";
+  static const inventoryStatusHint = "Select inventory status";
+  static const preparationTimeHint = "Select preparation time";
+  static const unitPickerHint = "Select a unit";
+  static const scheduleHint = "Pick a date and time";
+  static const locationHint = "Choose a location";
+  static const featuresHint = "Add features like color or size";
+  static const tagsHint = "Add tags and keywords";
+  static const priceHint = "e.g. 250000";
+  static const discountHint = "e.g. 10";
+  static const warehouseStockHint = "e.g. 50";
+  static const altTextTitle = "Image description";
+  static const featureHint = "e.g. Color";
+  static const featureValueHint = "e.g. Black";
+  static const cityHint = "Select a city";
+  static const provinceHint = "Select a province";
+  static const streetAddressHint = "Street, alley, landmark";
+  static const buildingNumberHint = "e.g. 12";
+  static const unitHint = "e.g. 3";
+  static const postalCodeHint = "10-digit postal code";
   static const searchProvinces = "Search provinces";
   static const noLocationsFound = "No locations found.";
   static const addressRequired = "Enter the full address.";

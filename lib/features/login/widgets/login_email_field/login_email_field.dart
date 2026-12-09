@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/auth_strings.dart';
@@ -16,7 +17,10 @@ class LoginEmailField extends StatelessWidget {
   final VoidCallback onSubmitted;
 
   @override
-  Widget build(BuildContext context) => TextFormField(
+  Widget build(BuildContext context) =>
+      AppTitledField(title: AuthStrings.email, child: _field());
+
+  Widget _field() => TextFormField(
     controller: controller,
     textAlign: TextAlign.right,
     textDirection: TextDirection.ltr,
@@ -34,7 +38,7 @@ class LoginEmailField extends StatelessWidget {
     onFieldSubmitted: (_) => onSubmitted(),
     onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
     decoration: const InputDecoration(
-      hintText: AuthStrings.email,
+      hintText: AuthStrings.emailHint,
       contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 18),
       suffixIcon: Center(
         widthFactor: 1,

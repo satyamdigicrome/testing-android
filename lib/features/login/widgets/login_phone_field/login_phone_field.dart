@@ -1,3 +1,4 @@
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hywork/core/localization/strings/auth_strings.dart';
@@ -13,8 +14,9 @@ class LoginPhoneField extends StatelessWidget {
   final VoidCallback onSubmitted;
 
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.ltr,
+  Widget build(BuildContext context) => AppTitledField(
+    title: AuthStrings.mobile,
+    direction: TextDirection.ltr,
     child: TextFormField(
       controller: controller,
       textAlign: TextAlign.right,
@@ -31,7 +33,7 @@ class LoginPhoneField extends StatelessWidget {
       onFieldSubmitted: (_) => onSubmitted(),
       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       decoration: InputDecoration(
-        hintText: AuthStrings.mobile,
+        hintText: AuthStrings.mobileHint,
         hintTextDirection: TextDirection.ltr,
         contentPadding: const EdgeInsets.symmetric(vertical: 18),
         suffixIcon: const Icon(Icons.phone_iphone_outlined, size: 20),

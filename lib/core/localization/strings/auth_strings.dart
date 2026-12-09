@@ -14,6 +14,12 @@ abstract final class AuthStrings {
   static const invalidEmail = 'یک آدرس ایمیل معتبر وارد کنید.';
   static const emailOtpSent = 'کد تأیید به ایمیل شما ارسال شد.';
   static const mobile = 'شماره موبایل';
+
+  /// Placeholder under the mobile title: "e.g. 9121234567"
+  static const mobileHint = 'مثلاً ۹۱۲۱۲۳۴۵۶۷';
+
+  /// Placeholder under the email title.
+  static const emailHint = 'example@email.com';
   static const phoneRequired = 'شماره موبایل خود را وارد کنید.';
   static const invalidPhone = 'یک شماره موبایل معتبر وارد کنید.';
   static const otpRequestFailed = 'درخواست کد ممکن نشد. دوباره تلاش کنید.';

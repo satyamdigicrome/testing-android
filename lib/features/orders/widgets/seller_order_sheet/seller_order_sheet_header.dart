@@ -36,7 +36,7 @@ class SellerOrderSheetHeader extends StatelessWidget {
             IconButton(
               tooltip: AppStrings.back,
               onPressed: onClose,
-              icon: const AppIcon(AppIcons.close, size: 20),
+              icon: const AppIcon(AppIcons.close, size: AppIcons.backSize),
             ),
             const Spacer(),
             Flexible(

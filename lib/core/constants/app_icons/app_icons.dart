@@ -36,7 +36,12 @@ abstract final class AppIcons {
   static const grid = 'assets/icons/vectors/menu/more-grid-big.svg';
   static const notifications = 'assets/icons/vectors/communication/bell.svg';
   static const back = 'assets/icons/vectors/arrows/chevron-left-md.svg';
-  static const backRight = 'assets/icons/vectors/arrows/chevron-right-md.svg';
+  /// Back button chevron: a full-height glyph (the old `-md` chevron only
+  /// filled the middle third of its box and looked tiny).
+  static const backRight = 'assets/icons/vectors/arrows/chevron-right-lg.svg';
+
+  /// Size of the back button icon in every header (Instagram-like).
+  static const double backSize = 26;
   static const bookmark = 'assets/icons/vectors/interface/bookmark.svg';
   static const bookmarkFilled =
       'assets/icons/vectors/interface/bookmark-filled.svg';

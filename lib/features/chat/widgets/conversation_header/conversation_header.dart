@@ -200,7 +200,7 @@ class ConversationHeader extends StatelessWidget
           onPressed: onBack,
           icon: AppIcon(
             selectionMode ? AppIcons.close : AppIcons.backRight,
-            size: 25,
+            size: AppIcons.backSize,
           ),
         ),
       ],

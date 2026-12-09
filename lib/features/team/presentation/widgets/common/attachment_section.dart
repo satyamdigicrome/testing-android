@@ -1,3 +1,4 @@
+import 'package:hywork/core/localization/strings/team_strings.dart';
 import 'package:flutter/material.dart';
 
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
@@ -58,7 +59,8 @@ class TeamAttachmentsSection extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
           child: PostFormOptionTile(
-            label: 'Upload File & Picture',
+            title: TeamStrings.filesAndPictures,
+            label: TeamStrings.uploadHint,
             trailing: const Icon(Icons.cloud_upload_outlined),
             onTap: () => _openGallery(context),
           ),

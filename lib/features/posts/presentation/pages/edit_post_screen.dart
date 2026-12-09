@@ -45,7 +45,7 @@ class _BackendEditPostScreenState extends State<BackendEditPostScreen> {
       IconButton(
         tooltip: ProfilePostStrings.back,
         onPressed: () => Navigator.of(context).maybePop(),
-        icon: const AppIcon(AppIcons.backRight, size: 18),
+        icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
       ),
     ],
   );

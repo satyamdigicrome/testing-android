@@ -104,7 +104,7 @@ class OrderCancellationScreen extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: AppStrings.back,
-            icon: const AppIcon(AppIcons.backRight, size: 20),
+            icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
         ],

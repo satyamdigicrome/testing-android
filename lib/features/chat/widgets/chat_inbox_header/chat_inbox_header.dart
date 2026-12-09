@@ -98,7 +98,7 @@ class ChatInboxHeader extends StatelessWidget implements PreferredSizeWidget {
         IconButton(
           tooltip: AppStrings.back,
           onPressed: () => Navigator.of(context).maybePop(),
-          icon: const AppIcon(AppIcons.backRight, size: 26),
+          icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
         ),
       ],
     );

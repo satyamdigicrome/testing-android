@@ -95,6 +95,7 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
 
   Widget _field(
     String label,
+    String hint,
     TextEditingController controller, {
     VoidCallback? onTap,
     TextInputType? keyboardType,
@@ -103,7 +104,8 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
     bool last = false,
   }) => AppTextField(
     controller: controller,
-    hint: label,
+    title: label,
+    hint: hint,
     readOnly: onTap != null,
     onTap: onTap,
     suffixIcon: onTap != null
@@ -164,10 +166,7 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
                   IconButton(
                     tooltip: CreatePostStrings.close,
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const RotatedBox(
-                      quarterTurns: 2,
-                      child: AppIcon(AppIcons.back, size: 24),
-                    ),
+                    icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
                   ),
                 ],
               ),
@@ -206,18 +205,21 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
                       children: [
                         _field(
                           CreatePostStrings.city,
+                          CreatePostStrings.cityHint,
                           _city,
                           onTap: () => _chooseLocation(cities: true),
                         ),
                         const SizedBox(height: 12),
                         _field(
                           CreatePostStrings.province,
+                          CreatePostStrings.provinceHint,
                           _province,
                           onTap: () => _chooseLocation(cities: false),
                         ),
                         const SizedBox(height: 12),
                         _field(
                           CreatePostStrings.address,
+                          CreatePostStrings.streetAddressHint,
                           _address,
                           keyboardType: TextInputType.streetAddress,
                           maxLines: 3,
@@ -225,6 +227,7 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
                         const SizedBox(height: 12),
                         _field(
                           CreatePostStrings.buildingNumber,
+                          CreatePostStrings.buildingNumberHint,
                           _number,
                           keyboardType: TextInputType.number,
                           required: false,
@@ -232,6 +235,7 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
                         const SizedBox(height: 12),
                         _field(
                           CreatePostStrings.unit,
+                          CreatePostStrings.unitHint,
                           _unit,
                           keyboardType: TextInputType.number,
                           required: false,
@@ -239,6 +243,7 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
                         const SizedBox(height: 12),
                         _field(
                           CreatePostStrings.postalCode,
+                          CreatePostStrings.postalCodeHint,
                           _postalCode,
                           last: true,
                         ),

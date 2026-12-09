@@ -4,6 +4,7 @@ import 'package:hywork/core/localization/app_string/app_string.dart';
 abstract final class LocationStrings {
   static const title = "Locations";
   static const label = "Label";
+  static const labelHint = "e.g. Home, Office";
   static const address = "…Street, London, NW1 6XE, United Kingdom";
   static const add = "Add location";
   static const mapUnavailable = "Connect to the internet to view the map.";

@@ -31,7 +31,7 @@ class CartHeader extends StatelessWidget {
             IconButton(
               tooltip: CartStrings.back,
               onPressed: onBack,
-              icon: const AppIcon(AppIcons.backRight, size: 25),
+              icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
             ),
           ],
         ],

@@ -25,6 +25,7 @@ abstract final class CartStrings {
       "Once payments are connected, HYWORK will hold funds securely until you confirm that the work is complete.";
   static const previewOrder = "View order";
   static const quantity = "Quantity";
+  static const quantityHint = "e.g. 2";
   static const increaseQuantity = 'Increase quantity';
   static const decreaseQuantity = 'Decrease quantity';
   static const quantityHelp = "Enter your order quantity.";
