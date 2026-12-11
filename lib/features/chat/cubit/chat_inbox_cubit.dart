@@ -396,23 +396,38 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     emit(state.copyWith(conversations: updated));
   }
 
-  /// Hides the selected chats on this device. The server keeps the threads.
-  Future<void> dismissAll(Iterable<String> ids) async {
-    if (isClosed || !isCurrentAccount()) return;
+  /// Deletes the selected chats on the server (`DELETE /chats/{id}`, for this
+  /// user only) and removes them from the inbox. Returns how many failed;
+  /// failed chats stay in the list.
+  Future<int> dismissAll(Iterable<String> ids) async {
+    if (isClosed || !isCurrentAccount()) return 0;
+    final wanted = ids.toSet();
+    final results = await Future.wait(
+      wanted.map((id) async {
+        try {
+          await _repository.deleteChat(id);
+          return id;
+        } catch (_) {
+          return null;
+        }
+      }),
+    );
+    if (isClosed || !isCurrentAccount()) return 0;
+    final deleted = results.whereType<String>().toSet();
+    final failed = wanted.length - deleted.length;
     final unreadById = <String, bool>{};
     final next = <ChatConversation>[];
-    final wanted = ids.toSet();
     for (final item in state.conversations) {
-      if (wanted.contains(item.id)) {
+      if (deleted.contains(item.id)) {
         unreadById[item.id] = item.unreadCount > 0;
       } else {
         next.add(item);
       }
     }
-    if (unreadById.isEmpty) return;
+    if (unreadById.isEmpty) return failed;
     try {
       final snapshot = await _dismissedStore?.dismiss(unreadById);
-      if (isClosed) return;
+      if (isClosed) return failed;
       if (snapshot != null) {
         _applyDismissedSnapshot(snapshot);
       } else {
@@ -421,8 +436,9 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     } catch (_) {
       _rememberDismissed(unreadById);
     }
-    if (isClosed) return;
+    if (isClosed) return failed;
     emit(state.copyWith(conversations: List.unmodifiable(next)));
+    return failed;
   }
 
   void upsertConversation(ChatConversation conversation) {

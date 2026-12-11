@@ -5,8 +5,9 @@ import 'package:path/path.dart' as p;
 
 /// Chats removed from this device's inbox.
 ///
-/// The API has no `DELETE /chats/{id}`, so the inbox hides these ids after a
-/// refresh. A later message for the same chat restores it.
+/// Chats are deleted on the server with `DELETE /chats/{id}`; this store also
+/// keeps their ids so a list refresh that races the delete cannot bring them
+/// back. A later message for the same chat restores it.
 class DismissedChatsStore {
   DismissedChatsStore(this._directory);
 

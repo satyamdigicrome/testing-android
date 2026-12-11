@@ -23,9 +23,7 @@ abstract final class ChatStrings {
   static const clearUnavailable =
       'Clearing a conversation is not available yet.';
 
-  /// No `DELETE /chats/{id}` — the inbox hides the chat on this device instead.
-  static const deleteChatUnavailable =
-      'Deleting a chat is not supported by the server yet.';
+  static const deleteChatFailed = 'Could not delete the chat. Try again.';
   static const deleteChatsTitle = 'Delete chats';
   static String deleteChats(int count) =>
       'Remove ${AppStrings.persianDigits(count)} chats from your list?';

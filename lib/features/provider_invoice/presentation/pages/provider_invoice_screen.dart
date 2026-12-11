@@ -17,6 +17,8 @@ import 'package:hywork/features/orders/cubit/order_detail_cubit.dart';
 import 'package:hywork/features/orders/cubit/order_detail_state.dart';
 import 'package:hywork/features/orders/cubit/sales_cubit.dart';
 import 'package:hywork/features/orders/domain/backend_order.dart';
+import 'package:hywork/features/orders/data/api_orders_repository.dart';
+import 'package:hywork/features/payment/screens/dispute/dispute_thread_screen.dart';
 import 'package:hywork/features/orders/domain/seller_order_acceptance.dart';
 import 'package:hywork/features/orders/widgets/seller_order_sheet/seller_order_completed_dialog.dart';
 import 'package:hywork/features/payment/utils/receipt_navigation.dart';
@@ -108,6 +110,7 @@ class _ProviderInvoiceScreenState extends State<ProviderInvoiceScreen> {
             error: state.error || state.forbidden,
             contact: contact,
             onRetry: () => context.read<OrderDetailCubit>().retry(),
+            disputeId: allowed ? state.disputeId : null,
             actions: order == null || !allowed
                 ? null
                 : ProviderInvoiceActions(
@@ -213,6 +216,7 @@ class _ProviderInvoiceScreenState extends State<ProviderInvoiceScreen> {
     required PostSeller? contact,
     required VoidCallback? onRetry,
     required Widget? actions,
+    String? disputeId,
   }) {
     return PopScope(
       canPop: !_saving,
@@ -243,6 +247,24 @@ class _ProviderInvoiceScreenState extends State<ProviderInvoiceScreen> {
                     : () => openSavedInvoice(context, order.id),
                 child: const Text(
                   ProviderOrderStrings.buyerInvoice,
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.right,
+                ),
+              ),
+            if (disputeId != null)
+              TextButton(
+                onPressed: _saving
+                    ? null
+                    : () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          builder: (_) => DisputeThreadScreen(
+                            api: context.read<ApiOrdersRepository>(),
+                            disputeId: disputeId,
+                          ),
+                        ),
+                      ),
+                child: const Text(
+                  ReceiptStrings.viewDispute,
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.right,
                 ),

@@ -344,4 +344,26 @@ class ApiChatsRepository {
       _deleteInFlight.remove(key);
     }
   }
+
+  /// `DELETE /chats/{id}` — removes the chat for the caller only.
+  Future<void> deleteChat(String chatId) async {
+    _requireChatId(chatId);
+    final key = 'chat:$chatId';
+    if (!_deleteInFlight.add(key)) {
+      throw const FormatException('Chat deletion is already in progress.');
+    }
+    try {
+      final response = await _request(
+        (token) => _apiClient.delete(
+          'chats/${Uri.encodeComponent(chatId)}',
+          token: token,
+        ),
+      );
+      if (response['success'] != true) {
+        throw const FormatException('Chat deletion was not confirmed.');
+      }
+    } finally {
+      _deleteInFlight.remove(key);
+    }
+  }
 }

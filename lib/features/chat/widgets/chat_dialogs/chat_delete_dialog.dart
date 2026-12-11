@@ -4,7 +4,7 @@ import 'package:hywork/core/localization/strings/chat_strings.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 
-/// Confirms hiding one or more chats from this device's inbox.
+/// Confirms deleting one or more chats.
 Future<bool> showChatDeleteDialog(BuildContext context, {int count = 1}) async {
   final theme = popupSheetTheme(context);
   final several = count > 1;

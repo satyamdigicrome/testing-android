@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:hywork/core/network/api_client/api_client.dart';
 import 'package:hywork/core/security/secure_token/secure_token.dart';
@@ -5,6 +7,7 @@ import 'package:hywork/features/cart/domain/backend_cart.dart';
 import 'package:hywork/features/orders/domain/backend_dispute.dart';
 import 'package:hywork/features/orders/domain/backend_order.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
+import 'package:path/path.dart' as p;
 
 /// Authenticated Orders API.
 ///
@@ -213,7 +216,7 @@ class ApiOrdersRepository {
   }
 
   /// Opens a dispute. Photo URLs must already come from
-  /// `POST /uploads?purpose=dispute`. Further dispute messaging is separate.
+  /// `POST /uploads?purpose=dispute` (see [uploadDisputePhoto]).
   Future<BackendDisputeDetail> openDispute(
     String orderId, {
     required String reason,
@@ -248,6 +251,91 @@ class ApiOrdersRepository {
       ),
     );
     return _parseDispute(response);
+  }
+
+  /// `GET /disputes/{id}` — dispute detail with its message thread.
+  Future<BackendDisputeDetail> getDispute(String disputeId) async {
+    _uuid(disputeId, 'dispute');
+    final token = await _token();
+    final response = await _request(
+      () => client.get(
+        'disputes/${Uri.encodeComponent(disputeId)}',
+        token: token,
+      ),
+    );
+    return _parseDispute(response);
+  }
+
+  static const disputeMessageMax = 2000;
+
+  /// `POST /disputes/{id}/messages` — reply in the dispute thread.
+  Future<BackendDisputeDetail> sendDisputeMessage(
+    String disputeId, {
+    required String message,
+    List<String> photos = const [],
+  }) async {
+    _uuid(disputeId, 'dispute');
+    final text = message.trim();
+    if ((text.isEmpty && photos.isEmpty) || text.length > disputeMessageMax) {
+      throw const OrdersApiException(
+        'Write a message of up to 2000 characters.',
+      );
+    }
+    if (photos.length > disputePhotosMax) {
+      throw OrdersApiException(
+        'At most $disputePhotosMax dispute photos are allowed.',
+      );
+    }
+    final token = await _token();
+    final response = await _request(
+      () => client.post(
+        'disputes/${Uri.encodeComponent(disputeId)}/messages',
+        data: {
+          if (text.isNotEmpty) 'message': text,
+          if (photos.isNotEmpty) 'photos': photos,
+        },
+        token: token,
+      ),
+    );
+    return _parseDispute(response);
+  }
+
+  /// `POST /uploads?purpose=dispute` — returns the uploaded photo URL.
+  Future<String> uploadDisputePhoto(File file) async {
+    if (!await file.exists()) {
+      throw const OrdersApiException('The photo file is missing.');
+    }
+    final length = await file.length();
+    if (length <= 0 || length > 5 * 1024 * 1024) {
+      throw const OrdersApiException('Each photo must be 5 MB or smaller.');
+    }
+    final name = p.basename(file.path);
+    final ext = p.extension(name).toLowerCase().replaceFirst('.', '');
+    if (!const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext)) {
+      throw const OrdersApiException(
+        'Only JPG, PNG or WebP photos are allowed.',
+      );
+    }
+    final format = ext == 'jpg' ? 'jpeg' : ext;
+    final token = await _token();
+    final response = await _request(() async {
+      final multipart = await MultipartFile.fromFile(
+        file.path,
+        filename: name,
+        contentType: DioMediaType('image', format),
+      );
+      return client.postMultipart(
+        'uploads?purpose=dispute',
+        token: token,
+        data: FormData.fromMap({'file': multipart}),
+      );
+    });
+    final data = response['data'];
+    final url = data is Map ? data['url'] : null;
+    if (response['success'] != true || url is! String || url.trim().isEmpty) {
+      throw const FormatException('Photo upload was not confirmed.');
+    }
+    return url.trim();
   }
 
   Future<BackendOrderListPage> _list(

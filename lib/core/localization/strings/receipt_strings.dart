@@ -33,6 +33,27 @@ abstract final class ReceiptStrings {
   static const disputeSaved = 'Dispute saved on this device.';
   static const disputeLocalNotice =
       'Disputes are saved locally. Support delivery is not connected yet.';
+  static const disputeOpened = 'Dispute sent. Support will review it.';
+  static const disputeReasonLength =
+      'Describe the problem in 10 to 2000 characters.';
+  static const disputeOpen = 'Open';
+  static const disputeWaiting = 'Waiting for info';
+  static const disputeResolved = 'Resolved';
+  static String disputeOrder(String number) => 'Order $number';
+  static const disputeReason = 'Reason';
+  static const disputeDecisionComplete = 'Decision: order completed';
+  static const disputeDecisionCancel = 'Decision: order cancelled';
+  static const disputeSupport = 'HyWork support';
+  static const disputeYou = 'You';
+  static const disputeBuyer = 'Buyer';
+  static const disputeSeller = 'Seller';
+  static const disputeNoMessages = 'No messages yet.';
+  static const disputeMessageHint = 'Write a message';
+  static const disputeSend = 'Send';
+  static const disputeSendFailed = 'Could not send the message. Try again.';
+  static const disputeClosed = 'This dispute is closed.';
+  static const disputeReplyClosed = 'Replies are closed for this dispute.';
+  static const disputeLoadFailed = 'Could not load the dispute.';
   static const saveFailed = 'Could not save your changes. Please try again.';
   static const file = 'File';
   static const image = 'Image';

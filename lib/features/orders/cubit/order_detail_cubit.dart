@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/features/cart/domain/backend_cart.dart';
@@ -73,6 +74,45 @@ class OrderDetailCubit extends Cubit<OrderDetailState> {
           detail.role == BackendOrderRole.seller && detail.actions.canCancel,
       run: () => _api.cancelOrder(orderId, reason: reason),
     );
+  }
+
+  /// Uploads [photos] then `POST /orders/{id}/dispute`, and reloads the order.
+  Future<bool> openDispute(String reason, List<File> photos) async {
+    if (isClosed ||
+        !isCurrentAccount() ||
+        state.actionPending ||
+        !state.canDispute) {
+      return false;
+    }
+    emit(state.copyWith(actionPending: true, clearActionError: true));
+    try {
+      final urls = <String>[
+        for (final photo in photos.take(ApiOrdersRepository.disputePhotosMax))
+          await _api.uploadDisputePhoto(photo),
+      ];
+      await _api.openDispute(orderId, reason: reason, photos: urls);
+    } on OrdersApiException catch (error) {
+      if (isClosed) return false;
+      emit(state.copyWith(actionPending: false, actionError: error.message));
+      if (error.isConflict || error.isNetwork) {
+        await refresh();
+        return state.disputeId != null;
+      }
+      return false;
+    } on FormatException {
+      if (isClosed) return false;
+      emit(
+        state.copyWith(
+          actionPending: false,
+          actionError: 'Could not open the dispute. Try again.',
+        ),
+      );
+      return false;
+    }
+    if (isClosed) return false;
+    emit(state.copyWith(actionPending: false));
+    await refresh();
+    return true;
   }
 
   Future<void> _fetch({required bool refreshing}) async {

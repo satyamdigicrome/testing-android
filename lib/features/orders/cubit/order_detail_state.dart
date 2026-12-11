@@ -31,6 +31,24 @@ class OrderDetailState {
   bool get canConfirm => actions?.canConfirm == true;
   bool get canCancel => actions?.canCancel == true;
 
+  /// Dispute already opened on this order, if any.
+  String? get disputeId => detail?.dispute?.id;
+
+  /// Buyer may open a dispute: the server flag when sent, otherwise while the
+  /// order is shipped or awaiting confirmation and has no dispute yet.
+  bool get canDispute {
+    final current = detail;
+    if (current == null ||
+        current.role != BackendOrderRole.buyer ||
+        current.dispute != null) {
+      return false;
+    }
+    final flag = current.actions.canDispute;
+    if (flag != null) return flag;
+    return current.status == BackendOrderStatus.shipped ||
+        current.status == BackendOrderStatus.awaitingConfirmation;
+  }
+
   OrderDetailState copyWith({
     CartOrder? order,
     BackendOrderDetail? detail,

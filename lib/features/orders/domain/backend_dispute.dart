@@ -1,7 +1,5 @@
-/// Dispute opened by `POST /orders/{id}/dispute`.
-///
-/// Message threads and `GET /disputes/{id}` belong to the Disputes module and
-/// are not fetched here.
+/// Dispute from `POST /orders/{id}/dispute`, `GET /disputes/{id}` or
+/// `POST /disputes/{id}/messages`, including its message thread.
 class BackendDisputeDetail {
   const BackendDisputeDetail({
     required this.id,

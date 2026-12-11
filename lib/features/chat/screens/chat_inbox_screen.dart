@@ -84,8 +84,13 @@ class _ChatInboxViewState extends State<_ChatInboxView>
     if (ids.isEmpty || !mounted) return;
     final confirmed = await showChatDeleteDialog(context, count: ids.length);
     if (!confirmed || !mounted) return;
-    await context.read<ChatInboxCubit>().dismissAll(ids);
+    final failed = await context.read<ChatInboxCubit>().dismissAll(ids);
     if (!mounted) return;
+    if (failed > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(ChatStrings.deleteChatFailed)),
+      );
+    }
     final unread = context.read<ChatUnreadCubit?>();
     await unread?.syncHidden();
     if (!mounted) return;

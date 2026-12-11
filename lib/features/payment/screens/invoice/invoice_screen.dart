@@ -15,7 +15,9 @@ import 'package:hywork/features/orders/cubit/order_detail_cubit.dart';
 import 'package:hywork/features/orders/cubit/order_detail_state.dart';
 import 'package:hywork/features/orders/cubit/order_history_cubit.dart';
 import 'package:hywork/features/orders/domain/backend_order.dart';
+import 'package:hywork/features/orders/data/api_orders_repository.dart';
 import 'package:hywork/features/payment/screens/dispute/dispute_screen.dart';
+import 'package:hywork/features/payment/screens/dispute/dispute_thread_screen.dart';
 import 'package:hywork/features/payment/widgets/invoice/order_invoice_content.dart';
 import 'package:hywork/features/provider_invoice/presentation/helpers/open_provider_invoice.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
@@ -100,7 +102,22 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
   }
 
   void _problem() {
-    if (widget.backend) return;
+    if (widget.backend) {
+      final cubit = context.read<OrderDetailCubit>();
+      final disputeId = cubit.state.disputeId;
+      final api = context.read<ApiOrdersRepository>();
+      Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => disputeId != null
+              ? DisputeThreadScreen(api: api, disputeId: disputeId)
+              : BlocProvider.value(
+                  value: cubit,
+                  child: DisputeScreen(orderId: widget.orderId, backend: true),
+                ),
+        ),
+      );
+      return;
+    }
     Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => DisputeScreen(orderId: widget.orderId)),
     );
@@ -127,7 +144,9 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             error: state.error || state.forbidden,
             canConfirm: state.canConfirm,
             canManageSale: false,
-            canDispute: false,
+            canDispute:
+                !state.forbidden &&
+                (state.disputeId != null || state.canDispute),
             contact: contact,
             onRetry: () => context.read<OrderDetailCubit>().retry(),
             actionPending: state.actionPending,
