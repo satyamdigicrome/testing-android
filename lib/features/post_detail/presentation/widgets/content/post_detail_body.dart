@@ -1,5 +1,6 @@
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:flutter/material.dart';
+import 'package:hywork/features/reviews/presentation/widgets/post_reviews_section.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/features/cart/cubit/cart_cubit.dart';
 import 'package:hywork/features/cart/utils/cart_helpers.dart';
@@ -216,6 +217,9 @@ class _PostDetailBodyState extends State<PostDetailBody> {
                               : PostDetailStrings.features,
                         ),
                       ),
+
+                    if (post.metadata['backend'] == true)
+                      PostReviewsSection(postId: post.id),
 
                     const SizedBox(height: 40),
                   ],

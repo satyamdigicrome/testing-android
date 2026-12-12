@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/localization/strings/review_strings.dart';
+import 'package:hywork/features/reviews/presentation/pages/reviews_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/profile_settings_strings.dart';
@@ -67,6 +69,14 @@ class ProfileSettingsList extends StatelessWidget {
       ProfileSettingsTile(
         label: ProfileSettingsStrings.wallet,
         onTap: () => _open(context, const WalletScreen()),
+      ),
+      ProfileSettingsTile(
+        label: ReviewStrings.myReviews,
+        onTap: () {
+          final userId = context.read<SessionCubit>().state.userId;
+          if (userId == null || userId.isEmpty) return;
+          _open(context, MyReviewsScreen(userId: userId));
+        },
       ),
       for (final label in _labels)
         ProfileSettingsTile(

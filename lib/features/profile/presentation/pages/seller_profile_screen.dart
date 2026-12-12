@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/localization/strings/review_strings.dart';
+import 'package:hywork/features/reviews/presentation/pages/reviews_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/animations/screen_entrance/screen_entrance.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
@@ -64,6 +66,14 @@ class SellerProfileScreen extends StatelessWidget {
                     ? null
                     : () => showSellerModerationActions(context),
                 icon: const AppIcon(AppIcons.more, size: 24),
+              ),
+            if (profile != null)
+              TextButton(
+                onPressed: () => ReviewsScreen.open(
+                  context,
+                  ReviewsScreen.seller(userId: profile.seller.id),
+                ),
+                child: const Text(ReviewStrings.reviews),
               ),
             IconButton(
               tooltip: ProfileScreenStrings.message,

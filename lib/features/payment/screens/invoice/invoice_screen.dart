@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/localization/strings/review_strings.dart';
+import 'package:hywork/features/reviews/data/api_reviews_repository.dart';
+import 'package:hywork/features/reviews/presentation/widgets/review_sheets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
@@ -100,6 +103,54 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     }
   }
 
+  List<BackendOrderDetailItem> _reviewable(OrderDetailState state) {
+    final detail = state.detail;
+    if (detail == null || detail.role != BackendOrderRole.buyer)
+      return const [];
+    return [
+      for (final item in detail.items)
+        if (item.canReview && item.postId != null) item,
+    ];
+  }
+
+  Future<void> _rate(List<BackendOrderDetailItem> items) async {
+    final cubit = context.read<OrderDetailCubit>();
+    final api = ApiReviewsRepository.from(context.read<ApiOrdersRepository>());
+    final item = items.length == 1
+        ? items.first
+        : await showModalBottomSheet<BackendOrderDetailItem>(
+            context: context,
+            builder: (sheetContext) => SafeArea(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final item in items)
+                    ListTile(
+                      title: Text(
+                        item.title,
+                        textAlign: TextAlign.right,
+                        textDirection: TextDirection.ltr,
+                      ),
+                      onTap: () => Navigator.of(sheetContext).pop(item),
+                    ),
+                ],
+              ),
+            ),
+          );
+    if (item == null || !mounted) return;
+    final saved = await showReviewEditorSheet(
+      context,
+      title: ReviewStrings.rateTitle,
+      onSubmit: (rating, text) => api.create(
+        orderId: widget.orderId,
+        postId: item.postId!,
+        rating: rating,
+        text: text,
+      ),
+    );
+    if (saved != null) await cubit.refresh();
+  }
+
   void _problem() {
     if (widget.backend) {
       final cubit = context.read<OrderDetailCubit>();
@@ -146,6 +197,9 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             canDispute:
                 !state.forbidden &&
                 (state.disputeId != null || state.canDispute),
+            onRate: _reviewable(state).isEmpty
+                ? null
+                : () => _rate(_reviewable(state)),
             contact: contact,
             onRetry: () => context.read<OrderDetailCubit>().retry(),
             actionPending: state.actionPending,
@@ -202,6 +256,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     required PostSeller? contact,
     required VoidCallback? onRetry,
     required bool actionPending,
+    VoidCallback? onRate,
   }) {
     return PopScope(
       canPop: !_saving,
@@ -319,6 +374,17 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
               ),
         bottomNavigationBar: !allowed
             ? null
+            : widget.backend && !canConfirm && onRate != null
+            ? SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: AppButton(
+                    label: ReviewStrings.rateOrder,
+                    onPressed: _saving ? null : onRate,
+                  ),
+                ),
+              )
             : widget.backend && !canConfirm
             ? null
             : SafeArea(

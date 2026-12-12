@@ -432,7 +432,11 @@ abstract final class AppStrings {
 
   static String inStock(int count) => '${persianDigits(count)} in stock';
 
-  static String persianDigits(Object value) => latinDigits(value);
+  static String persianDigits(Object value) {
+    const persian = '۰۱۲۳۴۵۶۷۸۹';
+    return latinDigits(value)
+        .replaceAllMapped(RegExp('[0-9]'), (m) => persian[int.parse(m[0]!)]);
+  }
 
   static String latinDigits(Object value) {
     const persian = '۰۱۲۳۴۵۶۷۸۹';
