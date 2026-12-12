@@ -102,7 +102,7 @@ class OrderDetailCubit extends Cubit<OrderDetailState> {
       emit(
         state.copyWith(
           actionPending: false,
-          actionError: 'Could not open the dispute. Try again.',
+          actionError: 'ثبت اختلاف ممکن نشد. دوباره تلاش کنید.',
         ),
       );
       return false;
@@ -295,7 +295,7 @@ class OrderDetailCubit extends Cubit<OrderDetailState> {
       emit(
         state.copyWith(
           actionPending: false,
-          actionError: 'Could not confirm the order update.',
+          actionError: 'تأیید به‌روزرسانی سفارش ممکن نشد.',
           error: state.order == null,
         ),
       );

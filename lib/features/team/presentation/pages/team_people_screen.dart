@@ -35,7 +35,7 @@ class TeamPeopleScreen extends StatelessWidget {
             ),
             body: const Center(
               child: Text(
-                "Team unavailable",
+                "تیم در دسترس نیست",
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.right,
               ),
@@ -54,23 +54,26 @@ class TeamPeopleScreen extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             leading: IconButton(
-              tooltip: "Add people",
+              tooltip: "افزودن افراد",
               onPressed: () => addTeamPeople(context, team, repository),
               icon: const AppIcon(AppIcons.add, size: 26),
             ),
             title: const Align(
               alignment: Alignment.centerRight,
               child: Text(
-                "People",
+                "افراد",
                 textAlign: TextAlign.right,
                 textDirection: TextDirection.ltr,
               ),
             ),
             actions: [
               IconButton(
-                tooltip: "Back",
+                tooltip: "بازگشت",
                 onPressed: () => Navigator.of(context).pop(),
-                icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
+                icon: const AppIcon(
+                  AppIcons.backRight,
+                  size: AppIcons.backSize,
+                ),
               ),
             ],
           ),
@@ -102,7 +105,7 @@ class TeamPeopleScreen extends StatelessWidget {
                             child: people.isEmpty
                                 ? const Center(
                                     child: Text(
-                                      "No people match your search",
+                                      "فردی با جستجوی شما پیدا نشد",
                                       textAlign: TextAlign.right,
                                       style: AppTextStyles.bodyText,
                                       textDirection: TextDirection.ltr,

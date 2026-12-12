@@ -286,7 +286,7 @@ class PostCategorySelector extends StatelessWidget {
           isExpanded: true,
           decoration: InputDecoration(
             hintText: english
-                ? 'Select a type'
+                ? 'نوع را انتخاب کنید'
                 : ProfilePostStrings.categoryHint,
             enabledBorder: hasError
                 ? OutlineInputBorder(

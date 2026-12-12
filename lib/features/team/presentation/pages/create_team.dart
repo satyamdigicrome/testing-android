@@ -67,12 +67,12 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
     }
 
     if (!form.canSubmit) {
-      _showMessage("Enter a team name.");
+      _showMessage("نام تیم را وارد کنید.");
       return;
     }
 
     if (widget.onSubmit == null) {
-      _showMessage("Complete the team request and demo checkout first.");
+      _showMessage("ابتدا درخواست تیم و پرداخت آزمایشی را کامل کنید.");
       return;
     }
 

@@ -109,7 +109,7 @@ class _ShareSheetState extends State<ShareSheet> {
       final result = await SharePlus.instance.share(
         ShareParams(
           text: _shareText,
-          subject: "HYWORK post",
+          subject: "پست های‌ورک",
           sharePositionOrigin: origin,
         ),
       );
@@ -120,7 +120,7 @@ class _ShareSheetState extends State<ShareSheet> {
         Navigator.of(context).pop();
       }
     } catch (_) {
-      _showError("Could not open sharing options.");
+      _showError("باز کردن گزینه‌های اشتراک‌گذاری ممکن نشد.");
     }
   }
 
@@ -133,10 +133,10 @@ class _ShareSheetState extends State<ShareSheet> {
       if (opened) {
         Navigator.of(context).pop();
       } else {
-        _showError("Could not open this sharing option.");
+        _showError("باز کردن این گزینه اشتراک‌گذاری ممکن نشد.");
       }
     } catch (_) {
-      _showError("Could not open this sharing option.");
+      _showError("باز کردن این گزینه اشتراک‌گذاری ممکن نشد.");
     }
   }
 
@@ -174,7 +174,7 @@ class _ShareSheetState extends State<ShareSheet> {
     messenger.showSnackBar(
       SnackBar(
         content: Text(
-          hasLink ? "Post link copied" : "Post text copied",
+          hasLink ? "Post link copied" : "متن پست کپی شد",
           textAlign: TextAlign.right,
           textDirection: TextDirection.ltr,
         ),
@@ -240,7 +240,7 @@ class _ShareSheetState extends State<ShareSheet> {
                 ),
                 child: AppTextField(
                   controller: _searchController,
-                  hint: "Search",
+                  hint: "جستجو",
                   textStyle: AppTextStyles.bodyText.copyWith(color: foreground),
                   textAlign: TextAlign.right,
                   textDirection: TextDirection.ltr,
@@ -270,7 +270,7 @@ class _ShareSheetState extends State<ShareSheet> {
                       child: Align(
                         alignment: Alignment.centerRight,
                         child: Text(
-                          "No contacts found",
+                          "مخاطبی پیدا نشد",
                           style: AppTextStyles.bodyText.copyWith(
                             color: foreground,
                           ),
@@ -333,28 +333,28 @@ class _ShareSheetState extends State<ShareSheet> {
                 ),
                 children: [
                   _shareOption(
-                    label: "WhatsApp",
+                    label: "واتساپ",
                     icon: Icons.phone_rounded,
                     color: const Color(0xFF25D366),
                     foreground: foreground,
                     onTap: _shareWhatsApp,
                   ),
                   _shareOption(
-                    label: "Telegram",
+                    label: "تلگرام",
                     icon: Icons.send_rounded,
                     color: const Color(0xFF229ED9),
                     foreground: foreground,
                     onTap: _shareTelegram,
                   ),
                   _shareOption(
-                    label: "Messenger",
+                    label: "مسنجر",
                     icon: Icons.message_rounded,
                     color: const Color(0xFF168AFF),
                     foreground: foreground,
                     onTap: _sharePost,
                   ),
                   _shareOption(
-                    label: "Messages",
+                    label: "پیام‌ها",
                     icon: Icons.sms_rounded,
                     color: const Color(0xFF1877F2),
                     foreground: foreground,
@@ -362,15 +362,15 @@ class _ShareSheetState extends State<ShareSheet> {
                   ),
                   _shareOption(
                     label: widget.postUrl?.trim().isNotEmpty == true
-                        ? "Copy link"
-                        : "Copy text",
+                        ? "کپی لینک"
+                        : "کپی متن",
                     icon: Icons.link_rounded,
                     color: const Color(0xFF505050),
                     foreground: foreground,
                     onTap: _copyPost,
                   ),
                   _shareOption(
-                    label: "More",
+                    label: "بیشتر",
                     icon: Icons.more_horiz_rounded,
                     color: const Color(0xFF505050),
                     foreground: foreground,

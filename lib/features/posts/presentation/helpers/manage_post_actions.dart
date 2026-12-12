@@ -62,7 +62,8 @@ Future<void> _manageBackendPost(
 }) async {
   final repository = context.read<ApiPostsRepository>();
   final status = post.metadata['backendStatus'] as String?;
-  final editable = status == null ||
+  final editable =
+      status == null ||
       const {
         'published',
         'pending_review',
@@ -105,7 +106,7 @@ Future<void> _manageBackendPost(
             context,
             error is PostApiException
                 ? error.message
-                : 'This post is unavailable.',
+                : 'این پست در دسترس نیست.',
           );
         }
         return;
@@ -122,7 +123,7 @@ Future<void> _manageBackendPost(
       feed?.removePost(post.id);
       if (feed != null) unawaited(feed.refreshFromServer());
       if (own != null) unawaited(own.refresh());
-      AppToast.success(context, 'Post deleted.');
+      AppToast.success(context, 'پست حذف شد.');
       Navigator.of(context).pop();
       return;
     case PostOwnerAction.resubmit:
@@ -132,14 +133,14 @@ Future<void> _manageBackendPost(
         if (!context.mounted) return;
         final own = context.read<OwnPostsCubit?>();
         if (own != null) unawaited(own.refresh());
-        AppToast.success(context, 'Post updated successfully.');
+        AppToast.success(context, 'پست با موفقیت به‌روز شد.');
       } catch (error) {
         if (context.mounted) {
           AppToast.error(
             context,
             error is PostApiException
                 ? error.message
-                : 'Could not resubmit the post.',
+                : 'ارسال دوباره پست ممکن نشد.',
           );
         }
       }

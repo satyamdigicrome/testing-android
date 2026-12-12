@@ -20,9 +20,7 @@ class TeamEmptyState extends StatelessWidget {
           Image.asset(imageAsset, width: imageWidth, fit: BoxFit.contain),
         const SizedBox(height: 12),
         Text(
-          searching
-              ? 'No teams match your search'
-              : "You don't have a team yet",
+          searching ? 'تیمی با جستجوی شما پیدا نشد' : "هنوز تیمی ندارید",
           textAlign: TextAlign.center,
           style: AppTextStyles.bodyText,
           textDirection: TextDirection.ltr,

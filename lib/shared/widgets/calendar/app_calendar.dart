@@ -51,8 +51,8 @@ class _AppCalendarState extends State<AppCalendar> {
         children: [
           SegmentedButton<bool>(
             segments: const [
-              ButtonSegment(value: true, label: Text('Solar Hijri')),
-              ButtonSegment(value: false, label: Text('Gregorian')),
+              ButtonSegment(value: true, label: Text('شمسی')),
+              ButtonSegment(value: false, label: Text('میلادی')),
             ],
             selected: {solar},
             onSelectionChanged: (value) => _solar.value = value.single,

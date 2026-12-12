@@ -30,7 +30,7 @@ class TeamAttachmentsSection extends StatelessWidget {
       MaterialPageRoute(
         builder: (galleryContext) {
           return CreatePostGalleryScreen(
-            nextLabel: 'Add',
+            nextLabel: 'افزودن',
             onNext: (attachments) {
               Navigator.of(galleryContext).pop(attachments);
             },

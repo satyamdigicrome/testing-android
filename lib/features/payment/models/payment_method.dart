@@ -1,15 +1,15 @@
 // dart format width=100
 
 enum PaymentMethod {
-  melli('Bank Melli'),
-  mellat('Bank Mellat'),
-  saman('Saman Bank'),
+  melli('بانک ملی'),
+  mellat('بانک ملت'),
+  saman('بانک سامان'),
 
-  cashOnDelivery('Cash on delivery'),
+  cashOnDelivery('پرداخت در محل'),
 
-  online('Online'),
+  online('آنلاین'),
 
-  unknown('Payment method unavailable');
+  unknown('روش پرداخت در دسترس نیست');
 
   const PaymentMethod(this.label);
   final String label;

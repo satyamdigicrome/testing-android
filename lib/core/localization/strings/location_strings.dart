@@ -1,25 +1,20 @@
 import 'package:hywork/core/localization/app_string/app_string.dart';
 
 abstract final class LocationStrings {
-  static const title = "Locations";
-  static const label = "Label";
-  static const labelHint = "e.g. Home, Office";
-  static const address = "…Street, London, NW1 6XE, United Kingdom";
-  static const add = "Add location";
-  static const mapUnavailable = "Connect to the internet to view the map.";
-  static const initialLabels = [
-    'Home',
-    'Workplace',
-    'Location 3',
-    'Location 4',
-  ];
+  static const title = "موقعیت‌ها";
+  static const label = "عنوان";
+  static const labelHint = "مثلاً خانه، محل کار";
+  static const address = "…خیابان، تهران";
+  static const add = "افزودن موقعیت";
+  static const mapUnavailable = "برای مشاهده نقشه به اینترنت متصل شوید.";
+  static const initialLabels = ['خانه', 'محل کار', 'موقعیت ۳', 'موقعیت ۴'];
   static const permissionQuestion =
-      "Allow ${AppStrings.appName} to access this device location?";
-  static const permissionHint = "Confirm permission in the device dialog.";
-  static const allowOnce = "Allow once";
-  static const allowWhileUsing = "Allow while using the app";
-  static const allowAlways = "Allow all the time";
-  static const doNotAllow = "Do not allow";
+      "به ${AppStrings.appName} اجازه دسترسی به موقعیت این دستگاه داده شود؟";
+  static const permissionHint = "اجازه را در پنجره دستگاه تأیید کنید.";
+  static const allowOnce = "فقط این بار";
+  static const allowWhileUsing = "هنگام استفاده از برنامه";
+  static const allowAlways = "همیشه";
+  static const doNotAllow = "اجازه نده";
   static const permissionUnavailable =
-      "Could not request location access. Try again.";
+      "درخواست دسترسی به موقعیت ممکن نشد. دوباره تلاش کنید.";
 }

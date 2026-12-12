@@ -1,63 +1,63 @@
 abstract final class AppStrings {
   static const appName = 'HYWORK';
-  static const appearance = "Appearance";
-  static const systemTheme = "Use device theme";
-  static const lightTheme = "Light";
-  static const darkTheme = "Dark";
-  static const home = "Home";
-  static const cart = "Cart";
-  static const addToCart = "Add to Cart";
-  static const cartAdded = "Added to Cart";
-  static const cartRemoved = "Removed from Cart";
-  static const viewCart = "View Cart";
+  static const appearance = "ظاهر";
+  static const systemTheme = "مطابق تم دستگاه";
+  static const lightTheme = "روشن";
+  static const darkTheme = "تیره";
+  static const home = "خانه";
+  static const cart = "سبد خرید";
+  static const addToCart = "افزودن به سبد خرید";
+  static const cartAdded = "به سبد خرید اضافه شد";
+  static const cartRemoved = "از سبد خرید حذف شد";
+  static const viewCart = "مشاهده سبد خرید";
   static const cartStorageError =
-      "Storage is unavailable. Your changes have not been saved yet.";
-  static const cartStockExceeded = "This quantity exceeds the available stock.";
-  static const create = "Create Post";
-  static const search = "Search";
-  static const profile = "Profile";
-  static const all = "All";
-  static const webDevelopment = "Web Development";
-  static const electricalWiring = "Electrical Wiring";
-  static const products = "Products";
-  static const photography = "Photography";
-  static const addCategory = "Add category";
-  static const messages = "Messages";
-  static const message = 'Message';
-  static const followers = 'Followers';
-  static const follow = 'Follow';
-  static const following = 'Following';
-  static const noSellerPosts = 'No posts yet';
-  static const postUnrated = 'Not rated yet';
-  static String postRating(String value) => 'Rated $value out of 5';
-  static const moreOptions = "More options";
-  static const morePostOptions = "More post options";
-  static const back = "Back";
-  static const toman = "toman";
+      "حافظه در دسترس نیست. تغییرات شما هنوز ذخیره نشده است.";
+  static const cartStockExceeded = "این تعداد بیشتر از موجودی است.";
+  static const create = "ایجاد پست";
+  static const search = "جستجو";
+  static const profile = "پروفایل";
+  static const all = "همه";
+  static const webDevelopment = "توسعه وب";
+  static const electricalWiring = "سیم‌کشی برق";
+  static const products = "محصولات";
+  static const photography = "عکاسی";
+  static const addCategory = "افزودن دسته‌بندی";
+  static const messages = "پیام‌ها";
+  static const message = 'پیام';
+  static const followers = 'دنبال‌کننده‌ها';
+  static const follow = 'دنبال کردن';
+  static const following = 'دنبال‌شده';
+  static const noSellerPosts = 'هنوز پستی نیست';
+  static const postUnrated = 'هنوز امتیازی ندارد';
+  static String postRating(String value) => 'امتیاز $value از ۵';
+  static const moreOptions = "گزینه‌های بیشتر";
+  static const morePostOptions = "گزینه‌های بیشتر پست";
+  static const back = "بازگشت";
+  static const toman = "تومان";
   static const tomanPersian = 'تومان';
-  static const sellerProfile = "Seller profile";
-  static String viewSellerProfile(String name) => 'View $name profile';
+  static const sellerProfile = "پروفایل فروشنده";
+  static String viewSellerProfile(String name) => 'مشاهده پروفایل $name';
   static const sellerName = "Moji";
   static const shopAndStore = "Shop & Store";
   static const sellerBio =
       "Creative designer passionate about turning ideas\ninto visual stories.";
-  static const profileImage = "Profile picture";
-  static const posts = "Posts";
-  static const sales = "Sales";
-  static const customers = "Customers";
+  static const profileImage = "تصویر پروفایل";
+  static const posts = "پست‌ها";
+  static const sales = "فروش";
+  static const customers = "مشتریان";
   static const headphoneTitle = "Wireless\nBluetooth headphones";
-  static const mobile = "Mobile";
-  static const from = "From";
+  static const mobile = "موبایل";
+  static const from = "از";
   static const authorName = "PipeMaster";
   static const authorLocation = "Tehran, Iran";
-  static const authorImage = "Author profile picture";
-  static const like = "Like";
-  static const unlike = "Unlike";
-  static const bookmark = "Save post";
-  static const removeBookmark = "Unsave post";
-  static const comments = "Comments";
-  static const share = "Share";
-  static const rating = "Rating";
+  static const authorImage = "تصویر پروفایل نویسنده";
+  static const like = "پسندیدن";
+  static const unlike = "لغو پسند";
+  static const bookmark = "ذخیره پست";
+  static const removeBookmark = "حذف از ذخیره‌شده‌ها";
+  static const comments = "نظرات";
+  static const share = "اشتراک‌گذاری";
+  static const rating = "امتیاز";
 
   static const postTitle = "Title: Fixing Leaky Faucets Like a Pro!";
   static const visualSuggestion =
@@ -75,184 +75,183 @@ abstract final class AppStrings {
   static const callToActionHeading = "Call to action:";
   static const callToAction =
       "Call now to arrange your faucet repair and enjoy a leak-free home!";
-  static const featuresHeading = "Specifications";
-  static const serviceDescription = 'Description';
-  static const serviceType = 'Service Type';
-  static const serviceUnit = 'Service Unit';
-  static const serviceMinimumOrder = 'Minimum Order';
-  static const serviceArea = 'Service Area';
+  static const featuresHeading = "مشخصات";
+  static const serviceDescription = 'توضیحات';
+  static const serviceType = 'نوع خدمت';
+  static const serviceUnit = 'واحد خدمت';
+  static const serviceMinimumOrder = 'حداقل سفارش';
+  static const serviceArea = 'محدوده خدمت';
   static const features = <(String, String)>[
-    ('Brand', 'Apple, Samsung, Xiaomi'),
-    ('Model', 'iPhone 15 Pro'),
-    ('Release year', '2024'),
-    ('Condition', 'New, used'),
-    ('Colour', 'Black, silver, blue'),
-    ('Body material', 'Aluminium, glass, plastic'),
-    ('Weight', '187 g'),
-    ('Dimensions', '146.6 × 70.6 × 7.8 mm'),
+    ('برند', 'Apple, Samsung, Xiaomi'),
+    ('مدل', 'iPhone 15 Pro'),
+    ('سال عرضه', '2024'),
+    ('وضعیت', 'New, used'),
+    ('رنگ', 'Black, silver, blue'),
+    ('جنس بدنه', 'Aluminium, glass, plastic'),
+    ('وزن', '187 g'),
+    ('ابعاد', '146.6 × 70.6 × 7.8 mm'),
   ];
 
-  static const cancel = "Cancel";
-  static const done = "Done";
-  static const add = "Add";
-  static const close = "Close";
-  static const next = "Next";
-  static const retry = "Retry";
-  static const tryAgain = "Try again";
-  static const createPost = "Create Post";
-  static const backToGallery = "Back to gallery";
-  static const publish = "Publish";
-  static const publishing = "Publishing…";
-  static const postType = "Post type";
-  static const product = "Product";
-  static const services = "Services";
-  static const productServiceTitle = "Product or service title";
-  static const enterPostTitle = "Enter the post title";
-  static const postCaption = "Caption";
-  static const undo = "Undo";
-  static const redo = "Redo";
-  static const writeCaption = "Write a caption…";
-  static const altText = "Alt text";
+  static const cancel = "انصراف";
+  static const done = "تأیید";
+  static const add = "افزودن";
+  static const close = "بستن";
+  static const next = "بعدی";
+  static const retry = "تلاش دوباره";
+  static const tryAgain = "تلاش دوباره";
+  static const createPost = "ایجاد پست";
+  static const backToGallery = "بازگشت به گالری";
+  static const publish = "انتشار";
+  static const publishing = "در حال انتشار…";
+  static const postType = "نوع پست";
+  static const product = "محصول";
+  static const services = "خدمات";
+  static const productServiceTitle = "عنوان محصول یا خدمت";
+  static const enterPostTitle = "عنوان پست را وارد کنید";
+  static const postCaption = "توضیحات";
+  static const undo = "بازگردانی";
+  static const redo = "انجام دوباره";
+  static const writeCaption = "توضیحات بنویسید…";
+  static const altText = "متن جایگزین";
   static const altTextHelp =
-      "Describe each attachment so screen reader users can understand its content.";
-  static const noAttachments = "No attachments selected.";
-  static const describeAttachment = "Describe this attachment…";
-  static const price = "Price";
-  static const enterPrice = "Enter the price";
-  static const discount = "Discount";
+      "هر پیوست را توضیح دهید تا کاربران صفحه‌خوان محتوای آن را متوجه شوند.";
+  static const noAttachments = "پیوستی انتخاب نشده است.";
+  static const describeAttachment = "این پیوست را توضیح دهید…";
+  static const price = "قیمت";
+  static const enterPrice = "قیمت را وارد کنید";
+  static const discount = "تخفیف";
   static const zeroPercent = "0%";
-  static const inventoryStatus = "Inventory status";
-  static const inventoryHelp = "Select the current inventory status.";
-  static const warehouseStock = "Warehouse stock";
-  static const enterStock = "Enter the stock quantity";
-  static const stockAvailable = "In stock";
-  static const stockUnavailable = "Out of stock";
-  static const preOrder = "Pre-order";
-  static const preparationTime = "Preparation time";
-  static const unit = "Unit";
-  static const unitPiece = "Piece";
-  static const unitItem = "Item";
-  static const unitHour = "Hour";
-  static const unitDay = "Day";
-  static const unitSession = "Session";
-  static const unitProject = "Project";
-  static const unitMeter = "Meter";
-  static const unitCentimeter = "Centimeter";
-  static const unitKilogram = "Kilogram";
-  static const unitSet = "Set";
-  static const scheduledPosts = "Schedule post";
-  static const time = "Time";
-  static const calendar = "Calendar";
-  static const timeFrom = "From";
-  static const timeTo = "To";
-  static const removeSchedule = "Remove schedule";
+  static const inventoryStatus = "وضعیت موجودی";
+  static const inventoryHelp = "وضعیت فعلی موجودی را انتخاب کنید.";
+  static const warehouseStock = "موجودی انبار";
+  static const enterStock = "تعداد موجودی را وارد کنید";
+  static const stockAvailable = "موجود";
+  static const stockUnavailable = "ناموجود";
+  static const preOrder = "پیش‌سفارش";
+  static const preparationTime = "زمان آماده‌سازی";
+  static const unit = "واحد";
+  static const unitPiece = "عدد";
+  static const unitItem = "قلم";
+  static const unitHour = "ساعت";
+  static const unitDay = "روز";
+  static const unitSession = "جلسه";
+  static const unitProject = "پروژه";
+  static const unitMeter = "متر";
+  static const unitCentimeter = "سانتی‌متر";
+  static const unitKilogram = "کیلوگرم";
+  static const unitSet = "دست";
+  static const scheduledPosts = "زمان‌بندی پست";
+  static const time = "زمان";
+  static const calendar = "تقویم";
+  static const timeFrom = "از";
+  static const timeTo = "تا";
+  static const removeSchedule = "حذف زمان‌بندی";
   static const scheduleHelp =
-      "Times use the device clock. If the end time is earlier, it ends the following day.";
-  static const differentTimesRequired =
-      "Start and end times must be different.";
-  static const futureTimeRequired = "Choose a future start date and time.";
+      "زمان‌ها بر اساس ساعت دستگاه است. اگر زمان پایان زودتر باشد، روز بعد پایان می‌یابد.";
+  static const differentTimesRequired = "زمان شروع و پایان باید متفاوت باشند.";
+  static const futureTimeRequired = "تاریخ و زمان شروعی در آینده انتخاب کنید.";
   static const schedulePassed =
-      "The scheduled time has passed. Choose a future time.";
-  static const location = "Location";
-  static const address = "Address";
-  static const enterFullAddress = "Enter the full address";
-  static const addAddress = "Add address";
+      "زمان انتخاب‌شده گذشته است. زمانی در آینده انتخاب کنید.";
+  static const location = "موقعیت";
+  static const address = "آدرس";
+  static const enterFullAddress = "آدرس کامل را وارد کنید";
+  static const addAddress = "افزودن آدرس";
   static const addressPinRequired =
-      "Enter an address and tap the map to choose its location.";
+      "آدرس را وارد کنید و برای انتخاب موقعیت روی نقشه بزنید.";
   static const chooseMapLocation =
-      "Tap the map to select an exact location. The initial map is centered on Tehran.";
+      "برای انتخاب موقعیت دقیق روی نقشه بزنید. نقشه در ابتدا روی تهران است.";
   static const mapUnavailable =
-      "Map unavailable. Check your internet connection.";
+      "نقشه در دسترس نیست. اتصال اینترنت را بررسی کنید.";
   static const mapAttribution = "© OpenStreetMap contributors";
-  static const feature = "Feature";
-  static const featureValue = "Value";
-  static const addFeature = "Add feature";
-  static const saveFeature = "Save feature";
-  static const featureAndValueRequired = "Enter a feature name and value.";
-  static const featureExists = "This feature already exists. Tap it to edit.";
-  static const firstFeatureHelp = "Add your first feature above.";
-  static const tagsKeywords = "Tags & keywords";
-  static const keywords = "Keywords";
-  static const separateTags = "Separate tags with commas";
-  static const addTags = "Add tags";
-  static const galleryAccessRequired = "Allow access to your photo library.";
+  static const feature = "ویژگی";
+  static const featureValue = "مقدار";
+  static const addFeature = "افزودن ویژگی";
+  static const saveFeature = "ذخیره ویژگی";
+  static const featureAndValueRequired = "نام و مقدار ویژگی را وارد کنید.";
+  static const featureExists =
+      "این ویژگی از قبل وجود دارد. برای ویرایش روی آن بزنید.";
+  static const firstFeatureHelp = "اولین ویژگی را از بالا اضافه کنید.";
+  static const tagsKeywords = "برچسب‌ها و کلیدواژه‌ها";
+  static const keywords = "کلیدواژه‌ها";
+  static const separateTags = "برچسب‌ها را با ویرگول جدا کنید";
+  static const addTags = "افزودن برچسب";
+  static const galleryAccessRequired = "به گالری عکس‌ها دسترسی بدهید.";
   static const limitedGalleryAccess =
-      "Only permitted photos and videos are shown.";
-  static const selectMoreMedia = "Select more media";
-  static const fullGalleryAccess = "Full access in Settings";
-  static const refreshGallery = "Refresh gallery";
+      "فقط عکس‌ها و ویدیوهای مجاز نمایش داده می‌شوند.";
+  static const selectMoreMedia = "انتخاب رسانه بیشتر";
+  static const fullGalleryAccess = "دسترسی کامل در تنظیمات";
+  static const refreshGallery = "بازخوانی گالری";
   static const filesPickerHelp =
-      "Tap Add files to browse and select files on your device.";
-  static const openSettings = "Open Settings";
-  static const galleryLoadFailed = "Could not load the gallery.";
-  static const yourGalleryLoadFailed = "Could not load your gallery.";
-  static const filesSelectionFailed = "Could not select files.";
-  static const noVideos = "No videos found.";
-  static const noPhotos = "No photos found.";
-  static const addFiles = "Add files";
-  static const photo = "Photo";
-  static const video = "Video";
-  static const file = "File";
-  static const genericFile = "File";
-  static const selectItemRequired = "Select at least one item.";
-  static const selectAttachmentRequired = "Select at least one attachment.";
-  static const selectPostTypeRequired = "Select a post type.";
-  static const titleRequired = "Enter a title.";
-  static const captionRequired = "Enter a caption.";
-  static const publishFailed = "Could not publish. Please try again.";
+      "برای انتخاب فایل از دستگاه، روی افزودن فایل بزنید.";
+  static const openSettings = "باز کردن تنظیمات";
+  static const galleryLoadFailed = "بارگذاری گالری ممکن نشد.";
+  static const yourGalleryLoadFailed = "بارگذاری گالری شما ممکن نشد.";
+  static const filesSelectionFailed = "انتخاب فایل ممکن نشد.";
+  static const noVideos = "ویدیویی پیدا نشد.";
+  static const noPhotos = "عکسی پیدا نشد.";
+  static const addFiles = "افزودن فایل";
+  static const photo = "عکس";
+  static const video = "ویدیو";
+  static const file = "فایل";
+  static const genericFile = "فایل";
+  static const selectItemRequired = "حداقل یک مورد انتخاب کنید.";
+  static const selectAttachmentRequired = "حداقل یک پیوست انتخاب کنید.";
+  static const selectPostTypeRequired = "نوع پست را انتخاب کنید.";
+  static const titleRequired = "عنوان را وارد کنید.";
+  static const captionRequired = "توضیحات را وارد کنید.";
+  static const publishFailed = "انتشار ممکن نشد. دوباره تلاش کنید.";
   static const publishDetailsRequired =
-      "Add media, post type, title, and caption before publishing.";
-  static const invalidPrice = "Enter a valid price.";
-  static const invalidDiscount = "Discount must be between 0 and 100.";
+      "قبل از انتشار، رسانه، نوع پست، عنوان و توضیحات را اضافه کنید.";
+  static const invalidPrice = "قیمت معتبر وارد کنید.";
+  static const invalidDiscount = "تخفیف باید بین ۰ تا ۱۰۰ باشد.";
   static const invalidStock =
-      "Stock must be a whole number greater than or equal to zero.";
+      "موجودی باید عددی صحیح و بزرگ‌تر یا مساوی صفر باشد.";
   static const mediaUnavailable =
-      "A selected photo or video is unavailable. Select it again.";
+      "یکی از عکس‌ها یا ویدیوهای انتخاب‌شده در دسترس نیست. دوباره انتخاب کنید.";
   static const storagePluginUnavailable =
-      "Storage or gallery is not ready. Restart the app; rebuild if needed. Your draft is preserved.";
+      "حافظه یا گالری آماده نیست. برنامه را دوباره باز کنید. پیش‌نویس شما حفظ شده است.";
   static const mediaExportFailed =
-      "Could not retrieve the selected media. Open it in Photos to download it, then try again. Your draft is preserved.";
-  static const savedPostsLoadFailed = "Could not load saved posts.";
+      "دریافت رسانه انتخاب‌شده ممکن نشد. آن را در گالری باز کنید تا دانلود شود و دوباره تلاش کنید. پیش‌نویس شما حفظ شده است.";
+  static const savedPostsLoadFailed = "بارگذاری پست‌های ذخیره‌شده ممکن نشد.";
   static const savePostFailed =
-      "Could not save the post. Your draft is preserved. Please try again.";
-  static const analytics = "Post analytics";
-  static const viewAnalytics = "View analytics";
+      "ذخیره پست ممکن نشد. پیش‌نویس شما حفظ شده است. دوباره تلاش کنید.";
+  static const analytics = "آمار پست";
+  static const viewAnalytics = "مشاهده آمار";
   static const analyticsOwnerOnly =
-      'Analytics are only available for posts you uploaded.';
-  static const onThisDevice = "On this device";
-  static const sampleData = "Sample data";
-  static const analyticsSaveFailed =
-      "Session analytics are available, but could not be saved.";
-  static const totalViews = "Total views";
-  static const interactions = "Interactions";
-  static const clicksInteractions = "Clicks and interactions";
-  static const averageTimeViewed = "Average viewing time";
-  static const impressions = "Impressions";
-  static const views = "Views";
-  static const totalOrdersBookings = "Total orders and bookings";
-  static const dailyAverage = "Daily average";
-  static const sampleHours = "8 hours";
-  static const thisPeriod = "This period";
-  static const previousPeriod = "Previous period";
-  static const likesShares = "Likes / shares";
-  static const savesComments = "Saves / comments";
-  static const other = "Other";
-  static const oneMonth = "1 month";
-  static const threeMonths = "3 months";
-  static const sixMonths = "6 months";
-  static const twelveMonths = "12 months";
-  static const january = "January";
-  static const february = "February";
-  static const march = "March";
-  static const april = "April";
-  static const may = "May";
-  static const june = "June";
-  static const july = "July";
-  static const august = "August";
-  static const september = "September";
-  static const october = "October";
-  static const november = "November";
-  static const december = "December";
+      'آمار فقط برای پست‌هایی که خودتان منتشر کرده‌اید در دسترس است.';
+  static const onThisDevice = "روی این دستگاه";
+  static const sampleData = "داده نمونه";
+  static const analyticsSaveFailed = "آمار این جلسه موجود است، اما ذخیره نشد.";
+  static const totalViews = "کل بازدیدها";
+  static const interactions = "تعاملات";
+  static const clicksInteractions = "کلیک‌ها و تعاملات";
+  static const averageTimeViewed = "میانگین زمان مشاهده";
+  static const impressions = "نمایش‌ها";
+  static const views = "بازدیدها";
+  static const totalOrdersBookings = "کل سفارش‌ها و رزروها";
+  static const dailyAverage = "میانگین روزانه";
+  static const sampleHours = "۸ ساعت";
+  static const thisPeriod = "این دوره";
+  static const previousPeriod = "دوره قبل";
+  static const likesShares = "پسندها / اشتراک‌ها";
+  static const savesComments = "ذخیره‌ها / نظرات";
+  static const other = "سایر";
+  static const oneMonth = "۱ ماه";
+  static const threeMonths = "۳ ماه";
+  static const sixMonths = "۶ ماه";
+  static const twelveMonths = "۱۲ ماه";
+  static const january = "ژانویه";
+  static const february = "فوریه";
+  static const march = "مارس";
+  static const april = "آوریل";
+  static const may = "مه";
+  static const june = "ژوئن";
+  static const july = "ژوئیه";
+  static const august = "اوت";
+  static const september = "سپتامبر";
+  static const october = "اکتبر";
+  static const november = "نوامبر";
+  static const december = "دسامبر";
 
   static const sampleProducts = [
     'Product 1',
@@ -270,25 +269,23 @@ abstract final class AppStrings {
   static const sampleChange = "−1.5%";
   static const weekdayLetters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
   static const sampleWeekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-  static const hours = "hours";
-  static const ordersBookings = "Order / booking";
-  static String descriptionCount(int count) =>
-      '${persianDigits(count)} descriptions';
-  static String featureCount(int count) =>
-      '${persianDigits(count)} specifications';
-  static String removeFeature(String name) => 'Remove $name';
+  static const hours = "ساعت";
+  static const ordersBookings = "سفارش / رزرو";
+  static String descriptionCount(int count) => '${persianDigits(count)} توضیح';
+  static String featureCount(int count) => '${persianDigits(count)} مشخصه';
+  static String removeFeature(String name) => 'حذف $name';
   static String mapPin(double latitude, double longitude) =>
-      'Coordinates: ${persianDigits(latitude.toStringAsFixed(5))}, ${persianDigits(longitude.toStringAsFixed(5))}';
-  static String scheduledFor(String date) => 'Scheduled for: $date';
-  static String analyticsPeriod(String title) => '$title period';
-  static String viewCount(String value) => '$value views';
-  static String impressionCount(String value) => '$value impressions';
-  static String interactionCount(String value) => '$value interactions';
-  static String averageMinutes(String value) => 'Average $value minutes';
-  static String averageSeconds(String value) => 'Average $value seconds';
-  static String seconds(String value) => '$value seconds';
+      'مختصات: ${persianDigits(latitude.toStringAsFixed(5))}، ${persianDigits(longitude.toStringAsFixed(5))}';
+  static String scheduledFor(String date) => 'زمان‌بندی‌شده برای: $date';
+  static String analyticsPeriod(String title) => 'دوره $title';
+  static String viewCount(String value) => '$value بازدید';
+  static String impressionCount(String value) => '$value نمایش';
+  static String interactionCount(String value) => '$value تعامل';
+  static String averageMinutes(String value) => 'میانگین $value دقیقه';
+  static String averageSeconds(String value) => 'میانگین $value ثانیه';
+  static String seconds(String value) => '$value ثانیه';
   static String chartHelp(bool area) =>
-      '${area ? totalViews : interactions} chart. Tap or drag to view values.';
+      'نمودار ${area ? totalViews : interactions}. برای دیدن مقادیر بزنید یا بکشید.';
 
   static String postCategory(String category) => switch (category) {
     'Product' || 'محصول' => product,
@@ -297,8 +294,8 @@ abstract final class AppStrings {
   };
 
   static String chatFileSize(int bytes) => bytes >= 1048576
-      ? '${persianDigits((bytes / 1048576).toStringAsFixed(1))} MB'
-      : '${persianDigits((bytes / 1024).ceil())} KB';
+      ? '${persianDigits((bytes / 1048576).toStringAsFixed(1))} مگابایت'
+      : '${persianDigits((bytes / 1024).ceil())} کیلوبایت';
 
   static String fileTypeLabel(String extension) =>
       switch (extension.toUpperCase()) {
@@ -313,124 +310,119 @@ abstract final class AppStrings {
         'BMP' ||
         'SVG' => photo,
         'MP4' || 'MKV' || 'MOV' || 'AVI' || 'WEBM' || 'M4V' => video,
-        'M4A' || 'AAC' || 'MP3' || 'WAV' || 'OGG' || 'FLAC' => 'Audio',
-        'ZIP' || 'RAR' || '7Z' || 'TAR' || 'GZ' => 'Archive',
-        'XLS' || 'XLSX' || 'CSV' || 'ODS' => 'Spreadsheet',
-        'PPT' || 'PPTX' || 'ODP' => 'Presentation',
+        'M4A' || 'AAC' || 'MP3' || 'WAV' || 'OGG' || 'FLAC' => 'صوت',
+        'ZIP' || 'RAR' || '7Z' || 'TAR' || 'GZ' => 'فایل فشرده',
+        'XLS' || 'XLSX' || 'CSV' || 'ODS' => 'صفحه‌گسترده',
+        'PPT' || 'PPTX' || 'ODP' => 'ارائه',
         _ => genericFile,
       };
 
-  static const chat = "Chats";
-  static const chatOptions = "Chat options";
-  static const showAllChats = "Show all chats";
-  static const unreadChats = "Unread chats";
-  static const markAllRead = "Mark all as read";
-  static const noUnreadChats = "No unread chats";
-  static const noChatsFound = "No chats found";
-  static const noMessages = "No messages yet";
-  static const startChatting = "Send a message to start chatting";
-  static const messageHint = "Message";
-  static const sendMessage = "Send message";
-  static const emoji = "Emoji";
-  static const keyboard = "Keyboard";
-  static const noRecentEmoji = "No recent emoji";
-  static const attachments = "Attachments";
-  static const document = "Document";
-  static const camera = "Camera";
-  static const gallery = "Gallery";
-  static const cameraAccessDenied =
-      "Allow camera access in your device settings.";
-  static const cameraCaptureFailed = "Could not take the photo. Try again.";
-  static const sendLocation = "Send location";
-  static const openLocation = "Open in Maps";
-  static const locationOpenFailed = "Could not open Maps. Try again.";
+  static const chat = "گفتگوها";
+  static const chatOptions = "گزینه‌های گفتگو";
+  static const showAllChats = "نمایش همه گفتگوها";
+  static const unreadChats = "گفتگوهای خوانده‌نشده";
+  static const markAllRead = "علامت‌گذاری همه به‌عنوان خوانده‌شده";
+  static const noUnreadChats = "گفتگوی خوانده‌نشده‌ای نیست";
+  static const noChatsFound = "گفتگویی پیدا نشد";
+  static const noMessages = "هنوز پیامی نیست";
+  static const startChatting = "برای شروع گفتگو پیامی بفرستید";
+  static const messageHint = "پیام";
+  static const sendMessage = "ارسال پیام";
+  static const emoji = "ایموجی";
+  static const keyboard = "صفحه‌کلید";
+  static const noRecentEmoji = "ایموجی اخیری نیست";
+  static const attachments = "پیوست‌ها";
+  static const document = "سند";
+  static const camera = "دوربین";
+  static const gallery = "گالری";
+  static const cameraAccessDenied = "در تنظیمات دستگاه به دوربین دسترسی بدهید.";
+  static const cameraCaptureFailed = "گرفتن عکس ممکن نشد. دوباره تلاش کنید.";
+  static const sendLocation = "ارسال موقعیت";
+  static const openLocation = "باز کردن در نقشه";
+  static const locationOpenFailed = "باز کردن نقشه ممکن نشد. دوباره تلاش کنید.";
   static String sendSelectedAttachments(int count) =>
-      'Send (${persianDigits(count)})';
-  static const attachFile = "Attach file";
-  static const photosVideos = "Photos and videos";
-  static const voiceMessage = "Voice message";
-  static const recordVoice = "Record voice message";
-  static const stopRecording = "Stop recording";
-  static const recording = "Recording";
-  static const recordingPreview = "Recording preview";
+      'ارسال (${persianDigits(count)})';
+  static const attachFile = "پیوست فایل";
+  static const photosVideos = "عکس‌ها و ویدیوها";
+  static const voiceMessage = "پیام صوتی";
+  static const recordVoice = "ضبط پیام صوتی";
+  static const stopRecording = "توقف ضبط";
+  static const recording = "در حال ضبط";
+  static const recordingPreview = "پیش‌نمایش ضبط";
   static const microphoneDenied =
-      "Allow microphone access in your device settings to record a voice message.";
-  static const recordingFailed =
-      "Could not record your voice message. Try again.";
+      "برای ضبط پیام صوتی، در تنظیمات دستگاه به میکروفون دسترسی بدهید.";
+  static const recordingFailed = "ضبط پیام صوتی ممکن نشد. دوباره تلاش کنید.";
   static const recordingTooShort =
-      "The voice message is too short. Record for a little longer.";
-  static const mediaSendFailed = "Could not send the attachment. Try again.";
-  static const audioPlaybackFailed = "Could not play the audio. Try again.";
+      "پیام صوتی خیلی کوتاه است. کمی طولانی‌تر ضبط کنید.";
+  static const mediaSendFailed = "ارسال پیوست ممکن نشد. دوباره تلاش کنید.";
+  static const audioPlaybackFailed = "پخش صدا ممکن نشد. دوباره تلاش کنید.";
   static const fileOpenFailed =
-      "Could not open this file. Check that a suitable app is installed.";
-  static const playVoice = "Play voice message";
-  static const pauseVoice = "Pause voice message";
-  static const sendingAttachment = "Preparing attachment…";
-  static const selectMessages = "Select messages";
-  static const deleteMessages = "Delete message";
-  static const deleteSelectedMessages = "Delete selected messages";
-  static const selectMessagesHelp = "Tap messages to select them";
-  static const selectAllMessages = "Select all messages";
-  static const delete = "Delete";
-  static const deleteChat = "Delete chat";
-  static const deleteChatQuestion = "Delete chat?";
-  static const deleteChatHelp =
-      "This will remove the conversation from your chat list.";
+      "باز کردن این فایل ممکن نشد. بررسی کنید برنامه مناسبی نصب باشد.";
+  static const playVoice = "پخش پیام صوتی";
+  static const pauseVoice = "توقف پیام صوتی";
+  static const sendingAttachment = "در حال آماده‌سازی پیوست…";
+  static const selectMessages = "انتخاب پیام‌ها";
+  static const deleteMessages = "حذف پیام";
+  static const deleteSelectedMessages = "حذف پیام‌های انتخاب‌شده";
+  static const selectMessagesHelp = "برای انتخاب، روی پیام‌ها بزنید";
+  static const selectAllMessages = "انتخاب همه پیام‌ها";
+  static const delete = "حذف";
+  static const deleteChat = "حذف گفتگو";
+  static const deleteChatQuestion = "گفتگو حذف شود؟";
+  static const deleteChatHelp = "این گفتگو از فهرست شما حذف می‌شود.";
 
-  static const deleteMyMessage = "Delete my message";
-  static const deleteMyMessageQuestion = "Delete this message?";
-  static const clearConversation = "Clear conversation";
-  static const clearConversationQuestion =
-      "Clear all messages in this conversation?";
-  static const localDeleteHelp =
-      "Messages will only be removed from this device.";
-  static const blockPerson = "Block user";
-  static const unblockPerson = "Unblock user";
-  static const blockQuestion = "Block this user?";
+  static const deleteMyMessage = "حذف پیام من";
+  static const deleteMyMessageQuestion = "این پیام حذف شود؟";
+  static const clearConversation = "پاک کردن گفتگو";
+  static const clearConversationQuestion = "همه پیام‌های این گفتگو پاک شود؟";
+  static const localDeleteHelp = "پیام‌ها فقط از این دستگاه حذف می‌شوند.";
+  static const blockPerson = "مسدود کردن کاربر";
+  static const unblockPerson = "رفع مسدودی کاربر";
+  static const blockQuestion = "این کاربر مسدود شود؟";
   static const blockHelp =
-      "You cannot send messages or attachments until you unblock this user.";
-  static const personBlocked = "You have blocked this user.";
-  static const blocked = "Blocked";
-  static const copiedMessage = "Message copied";
-  static const copyMessage = "Copy message";
-  static const audioCall = "Audio call";
-  static const videoCall = "Video call";
-  static const callPreview = "Call preview";
-  static const incomingCall = "Incoming call…";
-  static const outgoingCall = "Calling…";
-  static const callConnecting = "Connecting…";
-  static const callEnded = "Call ended";
-  static const callFailed = "Could not connect the call";
+      "تا زمانی که این کاربر را از مسدودی خارج نکنید، نمی‌توانید پیام یا پیوست ارسال کنید.";
+  static const personBlocked = "شما این کاربر را مسدود کرده‌اید.";
+  static const blocked = "مسدودشده";
+  static const copiedMessage = "پیام کپی شد";
+  static const copyMessage = "کپی پیام";
+  static const audioCall = "تماس صوتی";
+  static const videoCall = "تماس تصویری";
+  static const callPreview = "پیش‌نمایش تماس";
+  static const incomingCall = "تماس ورودی…";
+  static const outgoingCall = "در حال تماس…";
+  static const callConnecting = "در حال اتصال…";
+  static const callEnded = "تماس پایان یافت";
+  static const callFailed = "برقراری تماس ممکن نشد";
   static const callControlFailed =
-      "Could not change the call setting. Try again.";
-  static const answerCall = "Answer";
-  static const declineCall = "Decline";
-  static const endCall = "End call";
-  static const returnToChat = "Back to chat";
-  static const muteCall = "Mute microphone";
-  static const unmuteCall = "Unmute microphone";
-  static const speakerOn = "Turn speaker on";
-  static const speakerOff = "Turn speaker off";
-  static const turnCameraOff = "Turn camera off";
-  static const turnCameraOn = "Turn camera on";
-  static const switchCamera = "Switch camera";
-  static const frontCamera = "Front camera";
-  static const rearCamera = "Rear camera";
-  static const cameraOff = "Camera is off";
-  static const you = "You";
-  static const showCallOptions = "Show call options";
-  static const hideCallOptions = "Hide call options";
+      "تغییر تنظیمات تماس ممکن نشد. دوباره تلاش کنید.";
+  static const answerCall = "پاسخ";
+  static const declineCall = "رد تماس";
+  static const endCall = "پایان تماس";
+  static const returnToChat = "بازگشت به گفتگو";
+  static const muteCall = "قطع میکروفون";
+  static const unmuteCall = "وصل میکروفون";
+  static const speakerOn = "روشن کردن بلندگو";
+  static const speakerOff = "خاموش کردن بلندگو";
+  static const turnCameraOff = "خاموش کردن دوربین";
+  static const turnCameraOn = "روشن کردن دوربین";
+  static const switchCamera = "تغییر دوربین";
+  static const frontCamera = "دوربین جلو";
+  static const rearCamera = "دوربین عقب";
+  static const cameraOff = "دوربین خاموش است";
+  static const you = "شما";
+  static const showCallOptions = "نمایش گزینه‌های تماس";
+  static const hideCallOptions = "پنهان کردن گزینه‌های تماس";
   static String selectedMessages(int count) =>
-      '${persianDigits(count)} messages selected';
+      '${persianDigits(count)} پیام انتخاب شد';
   static String deleteMessageQuestion(int count) =>
-      'Delete ${persianDigits(count)} messages?';
+      '${persianDigits(count)} پیام حذف شود؟';
   static String unreadMessageCount(int count) =>
-      '${persianDigits(count)} unread messages';
+      '${persianDigits(count)} پیام خوانده‌نشده';
   static String chatTime(Duration value) => persianDigits(
     '${value.inMinutes.toString().padLeft(2, '0')}:${(value.inSeconds % 60).toString().padLeft(2, '0')}',
   );
 
-  static String inStock(int count) => '${persianDigits(count)} in stock';
+  static String inStock(int count) => '${persianDigits(count)} عدد موجود';
 
   static String persianDigits(Object value) {
     const persian = '۰۱۲۳۴۵۶۷۸۹';

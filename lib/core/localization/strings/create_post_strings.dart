@@ -1,184 +1,185 @@
 import 'package:hywork/core/localization/app_string/app_string.dart';
 
 abstract final class CreatePostStrings {
-  static const cancel = "Cancel";
-  static const done = "Done";
-  static const add = "Add";
-  static const close = "Close";
-  static const next = "Next";
-  static const retry = "Retry";
-  static const tryAgain = "Try again";
-  static const createPost = "Create Post";
-  static const typePost = "Type post";
-  static const backToGallery = "Back to gallery";
-  static const publish = "Publish";
-  static const publishing = "Publishing…";
-  static const postType = "Post type";
-  static const selectCategory = 'Select a category';
+  static const cancel = "انصراف";
+  static const done = "تأیید";
+  static const add = "افزودن";
+  static const close = "بستن";
+  static const next = "بعدی";
+  static const retry = "تلاش دوباره";
+  static const tryAgain = "تلاش دوباره";
+  static const createPost = "ایجاد پست";
+  static const typePost = "نوع پست";
+  static const backToGallery = "بازگشت به گالری";
+  static const publish = "انتشار";
+  static const publishing = "در حال انتشار…";
+  static const postType = "نوع پست";
+  static const selectCategory = 'یک دسته‌بندی انتخاب کنید';
   static const categoryRequired =
-      'Select a predefined post category before publishing.';
-  static const choosePredefinedCategory = 'Select predefined category';
-  static const noProfileCategory = 'No profile category';
+      'قبل از انتشار، یک دسته‌بندی از پیش تعریف‌شده انتخاب کنید.';
+  static const choosePredefinedCategory = 'انتخاب دسته‌بندی';
+  static const noProfileCategory = 'بدون دسته‌بندی پروفایل';
   static const profileCategoriesLoading =
-      'Your profile categories are still loading. Try again.';
+      'دسته‌بندی‌های پروفایل هنوز در حال بارگذاری است. دوباره تلاش کنید.';
   static const profileCategoryUnavailable =
-      'The selected profile category is unavailable. Choose an available category in Manage categories.';
-  static const categoriesEmpty = 'No categories are available. Try again.';
-  static const categoriesLoadFailed = 'Could not load categories. Try again.';
-  static const categoriesTimeout = 'Loading categories timed out. Try again.';
+      'دسته‌بندی انتخاب‌شده در دسترس نیست. از بخش مدیریت دسته‌بندی‌ها یک دسته‌بندی دیگر انتخاب کنید.';
+  static const categoriesEmpty = 'دسته‌بندی‌ای موجود نیست. دوباره تلاش کنید.';
+  static const categoriesLoadFailed =
+      'بارگذاری دسته‌بندی‌ها ممکن نشد. دوباره تلاش کنید.';
+  static const categoriesTimeout =
+      'زمان بارگذاری دسته‌بندی‌ها به پایان رسید. دوباره تلاش کنید.';
   static const categoriesConnectionFailed =
-      'Could not connect to load categories. Try again.';
+      'اتصال برای بارگذاری دسته‌بندی‌ها برقرار نشد. دوباره تلاش کنید.';
   static const categoriesInvalid =
-      'The category response could not be read. Try again.';
-  static const product = "Product";
-  static const services = "Services";
-  static const productServiceTitle = "Product or service title";
-  static const productServiceLabel = "Product/Service";
-  static const titleLabel = "Title";
-  static const enterPostTitle = "Enter the post title";
-  static const postCaption = "Caption";
-  static const undo = "Undo";
-  static const redo = "Redo";
-  static const writeCaption = "Write a caption…";
-  static const altText = "Alt text";
+      'پاسخ دسته‌بندی‌ها خوانده نشد. دوباره تلاش کنید.';
+  static const product = "محصول";
+  static const services = "خدمات";
+  static const productServiceTitle = "عنوان محصول یا خدمت";
+  static const productServiceLabel = "محصول/خدمت";
+  static const titleLabel = "عنوان";
+  static const enterPostTitle = "عنوان پست را وارد کنید";
+  static const postCaption = "توضیحات";
+  static const undo = "بازگردانی";
+  static const redo = "انجام دوباره";
+  static const writeCaption = "توضیحات بنویسید…";
+  static const altText = "متن جایگزین";
   static const altTextHelp =
-      "Describe each attachment so screen reader users can understand its content.";
-  static const noAttachments = "No attachments selected.";
-  static const describeAttachment = "Describe this attachment…";
-  static const price = "Price";
-  static const enterPrice = "Price";
-  static const discount = "discount";
+      "هر پیوست را توضیح دهید تا کاربران صفحه‌خوان محتوای آن را متوجه شوند.";
+  static const noAttachments = "پیوستی انتخاب نشده است.";
+  static const describeAttachment = "این پیوست را توضیح دهید…";
+  static const price = "قیمت";
+  static const enterPrice = "قیمت";
+  static const discount = "تخفیف";
   static const zeroPercent = "0%";
-  static const inventoryStatus = "Inventory Status";
-  static const inventoryHelp =
-      "Choose the current availability status of this item.";
-  static const warehouseStock = "warehouse stock";
-  static const enterStock = "warehouse stock";
-  static const stockAvailable = "In stock";
-  static const stockUnavailable = "Out of stock";
-  static const preOrder = "Pre-order";
-  static const preparationTime = "Preparation time";
-  static const unit = "Unit";
-  static const scheduledPosts = "Scheduled posts";
-  static const time = "Time";
-  static const calendar = "Calendar";
-  static const timeFrom = "From";
-  static const timeTo = "To";
-  static const removeSchedule = "Remove schedule";
+  static const inventoryStatus = "وضعیت موجودی";
+  static const inventoryHelp = "وضعیت فعلی موجودی این کالا را انتخاب کنید.";
+  static const warehouseStock = "موجودی انبار";
+  static const enterStock = "موجودی انبار";
+  static const stockAvailable = "موجود";
+  static const stockUnavailable = "ناموجود";
+  static const preOrder = "پیش‌سفارش";
+  static const preparationTime = "زمان آماده‌سازی";
+  static const unit = "واحد";
+  static const scheduledPosts = "پست‌های زمان‌بندی‌شده";
+  static const time = "زمان";
+  static const calendar = "تقویم";
+  static const timeFrom = "از";
+  static const timeTo = "تا";
+  static const removeSchedule = "حذف زمان‌بندی";
   static const scheduleHelp =
-      "Times use the device clock. If the end time is earlier, it ends the following day.";
-  static const differentTimesRequired =
-      "Start and end times must be different.";
-  static const futureTimeRequired = "Choose a future start date and time.";
+      "زمان‌ها بر اساس ساعت دستگاه است. اگر زمان پایان زودتر باشد، روز بعد پایان می‌یابد.";
+  static const differentTimesRequired = "زمان شروع و پایان باید متفاوت باشند.";
+  static const futureTimeRequired = "تاریخ و زمان شروعی در آینده انتخاب کنید.";
   static const schedulePassed =
-      "The scheduled time has passed. Choose a future time.";
-  static const location = "Location";
-  static const address = "Address";
-  static const enterFullAddress = "Enter the full address";
-  static const addAddress = "Add address";
-  static const enterAddressManually = "Enter address manually";
-  static const city = "City";
-  static const province = "Province";
-  static const postalCode = "Postal code";
-  static const addressFieldRequired = "This field is required.";
-  static const buildingNumber = "Number";
-  static const searchCities = "Search cities";
+      "زمان انتخاب‌شده گذشته است. زمانی در آینده انتخاب کنید.";
+  static const location = "موقعیت";
+  static const address = "آدرس";
+  static const enterFullAddress = "آدرس کامل را وارد کنید";
+  static const addAddress = "افزودن آدرس";
+  static const enterAddressManually = "واردکردن دستی آدرس";
+  static const city = "شهر";
+  static const province = "استان";
+  static const postalCode = "کد پستی";
+  static const addressFieldRequired = "این فیلد الزامی است.";
+  static const buildingNumber = "عدد";
+  static const searchCities = "جستجوی شهر";
 
-  static const titleHint = "e.g. Handmade leather bag";
-  static const postTypeHint = "Product or service";
-  static const altTextHint = "Describe your images";
-  static const inventoryStatusHint = "Select inventory status";
-  static const preparationTimeHint = "Select preparation time";
-  static const unitPickerHint = "Select a unit";
-  static const scheduleHint = "Pick a date and time";
-  static const locationHint = "Choose a location";
-  static const featuresHint = "Add features like color or size";
-  static const tagsHint = "Add tags and keywords";
+  static const titleHint = "مثلاً کیف چرمی دست‌دوز";
+  static const postTypeHint = "محصول یا خدمت";
+  static const altTextHint = "تصاویر خود را توضیح دهید";
+  static const inventoryStatusHint = "وضعیت موجودی را انتخاب کنید";
+  static const preparationTimeHint = "زمان آماده‌سازی را انتخاب کنید";
+  static const unitPickerHint = "واحد را انتخاب کنید";
+  static const scheduleHint = "تاریخ و زمان را انتخاب کنید";
+  static const locationHint = "موقعیت را انتخاب کنید";
+  static const featuresHint = "ویژگی‌هایی مثل رنگ یا اندازه اضافه کنید";
+  static const tagsHint = "برچسب و کلیدواژه اضافه کنید";
   static const priceHint = "e.g. 250000";
   static const discountHint = "e.g. 10";
   static const warehouseStockHint = "e.g. 50";
-  static const altTextTitle = "Image description";
-  static const featureHint = "e.g. Color";
-  static const featureValueHint = "e.g. Black";
-  static const cityHint = "Select a city";
-  static const provinceHint = "Select a province";
-  static const streetAddressHint = "Street, alley, landmark";
+  static const altTextTitle = "توضیح تصویر";
+  static const featureHint = "مثلاً رنگ";
+  static const featureValueHint = "مثلاً مشکی";
+  static const cityHint = "شهر را انتخاب کنید";
+  static const provinceHint = "استان را انتخاب کنید";
+  static const streetAddressHint = "خیابان، کوچه، نشانی";
   static const buildingNumberHint = "e.g. 12";
   static const unitHint = "e.g. 3";
-  static const postalCodeHint = "10-digit postal code";
-  static const searchProvinces = "Search provinces";
-  static const noLocationsFound = "No locations found.";
-  static const addressRequired = "Enter the full address.";
-  static const findingAddress = "Finding the address for this location…";
+  static const postalCodeHint = "کد پستی ۱۰ رقمی";
+  static const searchProvinces = "جستجوی استان";
+  static const noLocationsFound = "موقعیتی پیدا نشد.";
+  static const addressRequired = "آدرس کامل را وارد کنید.";
+  static const findingAddress = "در حال یافتن آدرس این موقعیت…";
   static const addressLookupFailed =
-      "Could not find an address for this pin. Type the address manually or select another location.";
+      "آدرسی برای این نقطه پیدا نشد. آدرس را دستی وارد کنید یا موقعیت دیگری انتخاب کنید.";
   static const addressPinRequired =
-      "Your address is entered. Tap the map above to place its location pin, then tap Done.";
+      "آدرس شما وارد شد. روی نقشه بزنید تا موقعیت آن مشخص شود، سپس تأیید را بزنید.";
   static const chooseMapLocation =
-      "Tap the map to fill the address automatically. You can also type or edit the address. The initial map is centered on Tehran.";
+      "روی نقشه بزنید تا آدرس خودکار پر شود. می‌توانید آدرس را تایپ یا ویرایش کنید. نقشه در ابتدا روی تهران است.";
   static const mapUnavailable =
-      "Map unavailable. Check your internet connection.";
+      "نقشه در دسترس نیست. اتصال اینترنت را بررسی کنید.";
   static const mapAttribution = "© OpenStreetMap contributors";
-  static const feature = "Feature";
-  static const featureValue = "Value";
-  static const addFeature = "Add feature";
-  static const saveFeature = "Save feature";
-  static const featureAndValueRequired = "Enter a feature name and value.";
-  static const featureExists = "This feature already exists. Tap it to edit.";
-  static const firstFeatureHelp = "Add your first feature above.";
-  static const featuresHeading = "Features";
-  static const tagsKeywords = "Tag & Keyword";
-  static const keywords = "Keywords";
-  static const separateTags = "Separate tags with commas";
-  static const addTags = "Add tags";
-  static const galleryAccessRequired = "Allow access to your photo library.";
+  static const feature = "ویژگی";
+  static const featureValue = "مقدار";
+  static const addFeature = "افزودن ویژگی";
+  static const saveFeature = "ذخیره ویژگی";
+  static const featureAndValueRequired = "نام و مقدار ویژگی را وارد کنید.";
+  static const featureExists =
+      "این ویژگی از قبل وجود دارد. برای ویرایش روی آن بزنید.";
+  static const firstFeatureHelp = "اولین ویژگی را از بالا اضافه کنید.";
+  static const featuresHeading = "ویژگی‌ها";
+  static const tagsKeywords = "برچسب و کلیدواژه";
+  static const keywords = "کلیدواژه‌ها";
+  static const separateTags = "برچسب‌ها را با ویرگول جدا کنید";
+  static const addTags = "افزودن برچسب";
+  static const galleryAccessRequired = "به گالری عکس‌ها دسترسی بدهید.";
   static const limitedGalleryAccess =
-      "Only permitted photos and videos are shown.";
-  static const selectMoreMedia = "Select more media";
-  static const fullGalleryAccess = "Full access in Settings";
-  static const refreshGallery = "Refresh gallery";
+      "فقط عکس‌ها و ویدیوهای مجاز نمایش داده می‌شوند.";
+  static const selectMoreMedia = "انتخاب رسانه بیشتر";
+  static const fullGalleryAccess = "دسترسی کامل در تنظیمات";
+  static const refreshGallery = "بازخوانی گالری";
   static const filesPickerHelp =
-      "Tap Add files to browse and select files on your device.";
-  static const openSettings = "Open Settings";
-  static const galleryLoadFailed = "Could not load the gallery.";
-  static const yourGalleryLoadFailed = "Could not load your gallery.";
-  static const filesSelectionFailed = "Could not select files.";
-  static const noVideos = "No videos found.";
-  static const noPhotos = "No photos found.";
-  static const addFiles = "Add files";
-  static const photo = "Photo";
-  static const video = "Video";
-  static const file = "File";
-  static const genericFile = "File";
-  static const selectItemRequired = "Select at least one item.";
-  static const selectAttachmentRequired = "Select at least one attachment.";
-  static const selectPostTypeRequired = "Select a post type.";
-  static const titleRequired = "Enter a title.";
-  static const captionRequired = "Enter a caption.";
-  static const publishFailed = "Could not publish. Please try again.";
-  static const invalidPrice = "Enter a valid price.";
-  static const invalidDiscount = "Discount must be between 0 and 100.";
+      "برای انتخاب فایل از دستگاه، روی افزودن فایل بزنید.";
+  static const openSettings = "باز کردن تنظیمات";
+  static const galleryLoadFailed = "بارگذاری گالری ممکن نشد.";
+  static const yourGalleryLoadFailed = "بارگذاری گالری شما ممکن نشد.";
+  static const filesSelectionFailed = "انتخاب فایل ممکن نشد.";
+  static const noVideos = "ویدیویی پیدا نشد.";
+  static const noPhotos = "عکسی پیدا نشد.";
+  static const addFiles = "افزودن فایل";
+  static const photo = "عکس";
+  static const video = "ویدیو";
+  static const file = "فایل";
+  static const genericFile = "فایل";
+  static const selectItemRequired = "حداقل یک مورد انتخاب کنید.";
+  static const selectAttachmentRequired = "حداقل یک پیوست انتخاب کنید.";
+  static const selectPostTypeRequired = "نوع پست را انتخاب کنید.";
+  static const titleRequired = "عنوان را وارد کنید.";
+  static const captionRequired = "توضیحات را وارد کنید.";
+  static const publishFailed = "انتشار ممکن نشد. دوباره تلاش کنید.";
+  static const invalidPrice = "قیمت معتبر وارد کنید.";
+  static const invalidDiscount = "تخفیف باید بین ۰ تا ۱۰۰ باشد.";
   static const invalidStock =
-      "Stock must be a whole number greater than or equal to zero.";
+      "موجودی باید عددی صحیح و بزرگ‌تر یا مساوی صفر باشد.";
   static const publishDetailsRequired =
-      "Add media, post type, title, and caption before publishing.";
+      "قبل از انتشار، رسانه، نوع پست، عنوان و توضیحات را اضافه کنید.";
   static const mediaUnavailable =
-      "A selected photo or video is unavailable. Select it again.";
+      "یکی از عکس‌ها یا ویدیوهای انتخاب‌شده در دسترس نیست. دوباره انتخاب کنید.";
   static const storagePluginUnavailable =
-      "Storage or gallery is not ready. Restart the app; rebuild if needed. Your draft is preserved.";
+      "حافظه یا گالری آماده نیست. برنامه را دوباره باز کنید. پیش‌نویس شما حفظ شده است.";
   static const mediaExportFailed =
-      "Could not retrieve the selected media. Open it in Photos to download it, then try again. Your draft is preserved.";
+      "دریافت رسانه انتخاب‌شده ممکن نشد. آن را در گالری باز کنید تا دانلود شود و دوباره تلاش کنید. پیش‌نویس شما حفظ شده است.";
   static const savePostFailed =
-      "Could not save the post. Your draft is preserved. Please try again.";
+      "ذخیره پست ممکن نشد. پیش‌نویس شما حفظ شده است. دوباره تلاش کنید.";
 
-  static String descriptionCount(int count) => '$count descriptions';
-  static String featureCount(int count) => '$count features';
-  static String removeFeature(String name) => 'Remove $name';
+  static String descriptionCount(int count) => '$count توضیح';
+  static String featureCount(int count) => '$count ویژگی';
+  static String removeFeature(String name) => 'حذف $name';
   static String mapPin(double latitude, double longitude) =>
-      'Coordinates: ${latitude.toStringAsFixed(5)}, ${longitude.toStringAsFixed(5)}';
+      'مختصات: ${latitude.toStringAsFixed(5)}، ${longitude.toStringAsFixed(5)}';
   static String fileTypeLabel(String extension) =>
       switch (extension.toUpperCase()) {
-        'PDF' || 'DOC' || 'DOCX' || 'TXT' || 'RTF' || 'ODT' => 'Document',
+        'PDF' || 'DOC' || 'DOCX' || 'TXT' || 'RTF' || 'ODT' => 'سند',
         'JPG' ||
         'JPEG' ||
         'PNG' ||
@@ -187,39 +188,39 @@ abstract final class CreatePostStrings {
         'HEIF' ||
         'WEBP' ||
         'BMP' ||
-        'SVG' => 'Photo',
-        'MP4' || 'MKV' || 'MOV' || 'AVI' || 'WEBM' || 'M4V' => 'Video',
-        'M4A' || 'AAC' || 'MP3' || 'WAV' || 'OGG' || 'FLAC' => 'Audio',
-        'ZIP' || 'RAR' || '7Z' || 'TAR' || 'GZ' => 'Archive',
-        'XLS' || 'XLSX' || 'CSV' || 'ODS' => 'Spreadsheet',
-        'PPT' || 'PPTX' || 'ODP' => 'Slides',
-        _ => 'File',
+        'SVG' => 'عکس',
+        'MP4' || 'MKV' || 'MOV' || 'AVI' || 'WEBM' || 'M4V' => 'ویدیو',
+        'M4A' || 'AAC' || 'MP3' || 'WAV' || 'OGG' || 'FLAC' => 'صوت',
+        'ZIP' || 'RAR' || '7Z' || 'TAR' || 'GZ' => 'فایل فشرده',
+        'XLS' || 'XLSX' || 'CSV' || 'ODS' => 'صفحه‌گسترده',
+        'PPT' || 'PPTX' || 'ODP' => 'اسلاید',
+        _ => 'فایل',
       };
 
   static String optionLabel(Enum value) => switch (value.name) {
-    'none' => 'No preparation',
-    'sameDay' => 'Same day',
-    'oneDay' => '1 day',
-    'twoDays' => '2 days',
-    'threeDays' => '3 days',
-    'fiveDays' => '5 days',
-    'sevenDays' => '7 days',
-    'tenDays' => '10 days',
-    'fourteenDays' => '14 days',
-    'thirtyDays' => '30 days',
+    'none' => 'بدون آماده‌سازی',
+    'sameDay' => 'همان روز',
+    'oneDay' => '۱ روز',
+    'twoDays' => '۲ روز',
+    'threeDays' => '۳ روز',
+    'fiveDays' => '۵ روز',
+    'sevenDays' => '۷ روز',
+    'tenDays' => '۱۰ روز',
+    'fourteenDays' => '۱۴ روز',
+    'thirtyDays' => '۳۰ روز',
     'inStock' => stockAvailable,
     'outOfStock' => stockUnavailable,
     'preOrder' => preOrder,
-    'piece' => 'Piece',
-    'item' => 'Item',
-    'hour' => 'Hour',
-    'day' => 'Day',
-    'session' => 'Session',
-    'project' => 'Project',
-    'meter' => 'Meter',
-    'centimeter' => 'Centimeter',
-    'kilogram' => 'Kilogram',
-    'set' => 'Set',
+    'piece' => 'عدد',
+    'item' => 'قلم',
+    'hour' => 'ساعت',
+    'day' => 'روز',
+    'session' => 'جلسه',
+    'project' => 'پروژه',
+    'meter' => 'متر',
+    'centimeter' => 'سانتی‌متر',
+    'kilogram' => 'کیلوگرم',
+    'set' => 'دست',
     _ => value.name,
   };
 

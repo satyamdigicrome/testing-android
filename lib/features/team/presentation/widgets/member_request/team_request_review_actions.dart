@@ -35,7 +35,7 @@ class TeamRequestReviewActions extends StatelessWidget {
         AppButton(label: 'Add payment / Checkout', onPressed: onCheckout)
       else if (request.status == TeamRequestStatus.declined ||
           request.status == TeamRequestStatus.cancelled)
-        AppButton(label: 'Edit request', onPressed: onEdit),
+        AppButton(label: 'ویرایش درخواست', onPressed: onEdit),
     ],
   );
 }

@@ -163,22 +163,20 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
         error.response?.headers.value('retry-after') ?? '',
       );
       return switch (error.response?.statusCode) {
-        400 =>
-          'The server rejected the post or image. Check the entered details.',
-        401 => 'Your session has expired.',
-        403 => 'Your account cannot submit posts right now.',
-        404 => 'The requested upload or post service is unavailable.',
-        413 => 'An image exceeds the server size limit.',
-        415 => 'The server rejected the image format.',
+        400 => 'سرور پست یا تصویر را نپذیرفت. اطلاعات واردشده را بررسی کنید.',
+        401 => 'نشست شما منقضی شده است.',
+        403 => 'حساب شما در حال حاضر نمی‌تواند پست ارسال کند.',
+        404 => 'سرویس بارگذاری یا پست در دسترس نیست.',
+        413 => 'حجم یکی از تصاویر بیشتر از حد مجاز است.',
+        415 => 'سرور قالب تصویر را نپذیرفت.',
         429 =>
           retrySeconds != null && retrySeconds > 0
-              ? 'Too many requests. Wait $retrySeconds seconds before trying again.'
-              : 'Too many requests. Wait before trying again.',
-        _ =>
-          'The request could not be confirmed. Check My Posts before retrying if submission may have started.',
+              ? 'درخواست‌ها زیاد است. $retrySeconds ثانیه صبر کنید و دوباره تلاش کنید.'
+              : 'درخواست‌ها زیاد است. کمی صبر کنید و دوباره تلاش کنید.',
+        _ => 'درخواست تأیید نشد. قبل از تلاش دوباره، پست‌های من را بررسی کنید.',
       };
     }
-    return 'The request could not be confirmed. Check My Posts before retrying if submission may have started.';
+    return 'درخواست تأیید نشد. قبل از تلاش دوباره، پست‌های من را بررسی کنید.';
   }
 
   Future<void> _onPrimaryAction() async {
@@ -350,7 +348,7 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
     if (hasRichFormatting) {
       AppToast.warning(
         context,
-        'The server saves the caption as plain text; formatting will not be saved.',
+        'توضیحات به‌صورت متن ساده ذخیره می‌شود و قالب‌بندی حفظ نمی‌شود.',
       );
     }
     _operation.beginSave();
@@ -358,7 +356,7 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
       await posts.submit(draft, _attachments);
       if (!mounted) return;
       _operation.retry();
-      AppToast.success(context, 'Post uploaded successfully.');
+      AppToast.success(context, 'پست با موفقیت بارگذاری شد.');
       Navigator.of(context).pop<bool>(true);
     } catch (error) {
       if (!mounted) return;
@@ -419,7 +417,10 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
                       ? ProfilePostStrings.back
                       : CreatePostStrings.backToGallery,
                   onPressed: _operation.state.saving ? null : _goBack,
-                  icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
+                  icon: const AppIcon(
+                    AppIcons.backRight,
+                    size: AppIcons.backSize,
+                  ),
                 ),
               ],
               bottom: PreferredSize(
@@ -444,87 +445,88 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
                           widget.isEditing && previous != current,
                       listener: (_, _) => _markDirty(),
                       child: SingleChildScrollView(
-                      key: PageStorageKey(
-                        widget.isEditing
-                            ? 'edit-post-details'
-                            : 'create-post-details',
-                      ),
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      child: BlocBuilder<CreatePostCubit, PostDraft>(
-                        builder: (context, draft) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Container(
-                              key: _mediaKey,
-                              decoration:
-                                  _showValidation && _attachments.isEmpty
-                                  ? BoxDecoration(
-                                      border: Border.all(color: colors.error),
-                                    )
-                                  : null,
-                              child: SelectedMediaGrid(
-                                attachments: _attachments,
+                        key: PageStorageKey(
+                          widget.isEditing
+                              ? 'edit-post-details'
+                              : 'create-post-details',
+                        ),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        child: BlocBuilder<CreatePostCubit, PostDraft>(
+                          builder: (context, draft) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Container(
+                                key: _mediaKey,
+                                decoration:
+                                    _showValidation && _attachments.isEmpty
+                                    ? BoxDecoration(
+                                        border: Border.all(color: colors.error),
+                                      )
+                                    : null,
+                                child: SelectedMediaGrid(
+                                  attachments: _attachments,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 22),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
+                              const SizedBox(height: 22),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    PostBasicDetailsSection(
+                                      key: _basicKey,
+                                      titleController: _titleController,
+                                      captionController: _captionController,
+                                      attachments: _attachments,
+                                      lockPostType: widget.backendPost != null,
+                                      categoryError:
+                                          _showValidation &&
+                                          draft.categoryKey != null &&
+                                          !context
+                                              .read<PostCategoriesCubit>()
+                                              .state
+                                              .loading &&
+                                          context
+                                                  .read<PostCategoriesCubit>()
+                                                  .state
+                                                  .error ==
+                                              null &&
+                                          context
+                                                  .read<PostCategoriesCubit>()
+                                                  .state
+                                                  .find(draft.categoryKey) ==
+                                              null,
+                                      typeError:
+                                          _showValidation &&
+                                          draft.postType == null,
+                                      titleError:
+                                          _showValidation &&
+                                          draft.title.trim().isEmpty,
+                                      captionError:
+                                          _showValidation &&
+                                          draft.caption.trim().isEmpty,
+                                    ),
+                                    PostPricingInventorySection(
+                                      key: _priceKey,
+                                      priceController: _priceController,
+                                      discountController: _discountController,
+                                      stockController: _stockController,
+                                      priceError:
+                                          _showValidation &&
+                                          draft.price.trim().isEmpty,
+                                    ),
+                                    const PostOptionsSection(),
+                                  ],
+                                ),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  PostBasicDetailsSection(
-                                    key: _basicKey,
-                                    titleController: _titleController,
-                                    captionController: _captionController,
-                                    attachments: _attachments,
-                                    lockPostType: widget.backendPost != null,
-                                    categoryError:
-                                        _showValidation &&
-                                        draft.categoryKey != null &&
-                                        !context
-                                            .read<PostCategoriesCubit>()
-                                            .state
-                                            .loading &&
-                                        context
-                                                .read<PostCategoriesCubit>()
-                                                .state
-                                                .error ==
-                                            null &&
-                                        context
-                                                .read<PostCategoriesCubit>()
-                                                .state
-                                                .find(draft.categoryKey) ==
-                                            null,
-                                    typeError:
-                                        _showValidation &&
-                                        draft.postType == null,
-                                    titleError:
-                                        _showValidation &&
-                                        draft.title.trim().isEmpty,
-                                    captionError:
-                                        _showValidation &&
-                                        draft.caption.trim().isEmpty,
-                                  ),
-                                  PostPricingInventorySection(
-                                    key: _priceKey,
-                                    priceController: _priceController,
-                                    discountController: _discountController,
-                                    stockController: _stockController,
-                                    priceError:
-                                        _showValidation &&
-                                        draft.price.trim().isEmpty,
-                                  ),
-                                  const PostOptionsSection(),
-                                ],
-                              ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
-                    ),
                     ),
                   ),
                 ),

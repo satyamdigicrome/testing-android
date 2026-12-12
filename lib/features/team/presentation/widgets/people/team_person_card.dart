@@ -41,7 +41,7 @@ class TeamPersonCard extends StatelessWidget {
           textDirection: TextDirection.ltr,
         ),
         Text(
-          service?.post.title ?? 'Organizer',
+          service?.post.title ?? 'برگزارکننده',
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.right,

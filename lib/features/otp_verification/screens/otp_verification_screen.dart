@@ -89,15 +89,15 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       if (!mounted) return false;
 
       final message = error.response?.statusCode == 429
-          ? 'Too many requests. Please try again later.'
-          : 'Could not resend OTP. Please try again.';
+          ? 'درخواست‌ها زیاد است. بعداً دوباره تلاش کنید.'
+          : 'ارسال دوباره کد ممکن نشد. دوباره تلاش کنید.';
 
       _showError(message);
       return false;
     } catch (_) {
       if (!mounted) return false;
 
-      _showError('Could not resend OTP. Please try again.');
+      _showError('ارسال دوباره کد ممکن نشد. دوباره تلاش کنید.');
       return false;
     }
   }

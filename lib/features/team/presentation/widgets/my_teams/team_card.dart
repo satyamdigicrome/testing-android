@@ -47,7 +47,7 @@ class TeamCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   IconButton(
-                    tooltip: "Team options",
+                    tooltip: "گزینه‌های تیم",
                     onPressed: onMore,
                     icon: const AppIcon(AppIcons.more, size: 18),
                   ),

@@ -1,44 +1,43 @@
 abstract final class ProviderOrderStrings {
-  static const accept = 'Accept';
-  static const reject = 'Reject';
-  static const accepted = 'Order accepted.';
-  static const messageBuyer = 'Message buyer';
-  static const messageProvider = 'Message provider';
-  static const unavailable = 'This order is not available for your profile.';
-  static const cancellation = 'Cancel order';
-  static const cancellationHeading = 'Why are you canceling this order?';
-  static const cancellationHint = 'Describe the reason for cancellation.';
-  static const reasonRequired = 'Enter a cancellation reason.';
-  static const cancelOrder = 'Submit cancellation';
-  static const cancelled = 'Order canceled. The reason was saved locally.';
-  static const cancellationReason = 'Provider cancellation';
+  static const accept = 'پذیرفتن';
+  static const reject = 'رد کردن';
+  static const accepted = 'سفارش پذیرفته شد.';
+  static const messageBuyer = 'پیام به خریدار';
+  static const messageProvider = 'پیام به فروشنده';
+  static const unavailable = 'این سفارش برای پروفایل شما در دسترس نیست.';
+  static const cancellation = 'لغو سفارش';
+  static const cancellationHeading = 'چرا این سفارش را لغو می‌کنید؟';
+  static const cancellationHint = 'دلیل لغو را توضیح دهید.';
+  static const reasonRequired = 'دلیل لغو را وارد کنید.';
+  static const cancelOrder = 'ثبت لغو';
+  static const cancelled = 'سفارش لغو شد. دلیل روی دستگاه ذخیره شد.';
+  static const cancellationReason = 'لغو توسط فروشنده';
   static const localNotice =
-      'Saved on this device. No automatic refund or remote notification is sent.';
-  static const startPreparing = 'Start preparing';
-  static const markShipped = 'Mark shipped';
-  static const markDelivered = 'Mark delivered';
-  static const markWorkDone = 'Mark work done';
-  static const schedule = 'Mark scheduled';
-  static const startService = 'Start service';
-  static const updated = 'Order status updated.';
-  static const shippedNotice = 'Order marked as shipped.';
-  static const cancelledRemote = 'Order canceled.';
-  static const awaitingProvider =
-      'Waiting for the provider to accept your order.';
+      'روی این دستگاه ذخیره شد. بازپرداخت یا اعلان خودکاری ارسال نمی‌شود.';
+  static const startPreparing = 'شروع آماده‌سازی';
+  static const markShipped = 'ثبت ارسال';
+  static const markDelivered = 'ثبت تحویل';
+  static const markWorkDone = 'ثبت انجام کار';
+  static const schedule = 'ثبت زمان‌بندی';
+  static const startService = 'شروع خدمت';
+  static const updated = 'وضعیت سفارش به‌روز شد.';
+  static const shippedNotice = 'سفارش ارسال‌شده ثبت شد.';
+  static const cancelledRemote = 'سفارش لغو شد.';
+  static const awaitingProvider = 'در انتظار پذیرش سفارش توسط فروشنده.';
   static const awaitingFulfillment =
-      'Confirm completion becomes available after the provider ships the products or starts the service.';
+      'پس از ارسال محصول یا شروع خدمت توسط فروشنده، تأیید تکمیل فعال می‌شود.';
   static const awaitingDelivery =
-      'Confirm completion after receiving the products or service.';
-  static const buyerDispute = 'The buyer reported a problem with this order.';
-  static const acceptedNotice = 'Your order was accepted.';
-  static const placedNotice = 'Your order was placed. Payment was successful.';
-  static const completedNotice = 'Your order is completed.';
-  static const buyerCompletedNotice = 'The buyer confirmed order completion.';
-  static const manageSale = 'Manage sale';
-  static const buyerInvoice = 'View buyer invoice';
-  static const viewFullOrderDetails = 'View full order details';
+      'پس از دریافت محصول یا خدمت، تکمیل سفارش را تأیید کنید.';
+  static const buyerDispute = 'خریدار مشکلی در این سفارش گزارش کرده است.';
+  static const acceptedNotice = 'سفارش شما پذیرفته شد.';
+  static const placedNotice = 'سفارش شما ثبت شد. پرداخت موفق بود.';
+  static const completedNotice = 'سفارش شما تکمیل شد.';
+  static const buyerCompletedNotice = 'خریدار تکمیل سفارش را تأیید کرد.';
+  static const manageSale = 'مدیریت فروش';
+  static const buyerInvoice = 'مشاهده فاکتور خریدار';
+  static const viewFullOrderDetails = 'مشاهده جزئیات کامل سفارش';
   static const awaitingBuyerConfirm =
-      'Awaiting buyer confirmation. The buyer must confirm completion.';
-  static const canceledNotice = 'The provider canceled your order.';
-  static String statusNotice(String status) => 'Order status: $status';
+      'در انتظار تأیید خریدار. خریدار باید تکمیل را تأیید کند.';
+  static const canceledNotice = 'فروشنده سفارش شما را لغو کرد.';
+  static String statusNotice(String status) => 'وضعیت سفارش: $status';
 }

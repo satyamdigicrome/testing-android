@@ -24,7 +24,7 @@ class TeamGeneralSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(
-          'General',
+          'عمومی',
           textAlign: TextAlign.right,
           style: AppTextStyles.caption.copyWith(color: foreground),
           textDirection: TextDirection.ltr,

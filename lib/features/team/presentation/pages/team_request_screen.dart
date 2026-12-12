@@ -44,7 +44,7 @@ class TeamRequestScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Please enter a work title, description and start date.',
+            'عنوان کار، توضیحات و تاریخ شروع را وارد کنید.',
             textAlign: TextAlign.right,
             textDirection: TextDirection.ltr,
           ),
@@ -90,8 +90,8 @@ class TeamRequestScreen extends StatelessWidget {
                         alignment: Alignment.centerRight,
                         child: Text(
                           editing
-                              ? 'Request selected providers'
-                              : 'Team request',
+                              ? 'درخواست از فروشندگان انتخاب‌شده'
+                              : 'درخواست تیم',
                           textAlign: TextAlign.right,
                           style: AppTextStyles.pageTitle,
                           textDirection: TextDirection.ltr,
@@ -101,8 +101,11 @@ class TeamRequestScreen extends StatelessWidget {
                       actions: [
                         IconButton(
                           onPressed: close,
-                          tooltip: 'Back',
-                          icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
+                          tooltip: 'بازگشت',
+                          icon: const AppIcon(
+                            AppIcons.backRight,
+                            size: AppIcons.backSize,
+                          ),
                         ),
                       ],
                     ),

@@ -1,46 +1,44 @@
 abstract final class SearchStrings {
-  static const hint = "Search people, posts and services";
+  static const hint = "جستجوی افراد، پست‌ها و خدمات";
   static const initialQuery = 'لوله‌کش';
-  static const chooseCity = "Choose city";
-  static const closeSearch = "Back to results";
-  static const clearQuery = "Clear search";
-  static const noResults = "No matching posts";
-  static const noAccounts = "No matching accounts";
-  static const noTags = "No matching tags";
-  static const accountsSearchTitle = 'Search accounts';
+  static const chooseCity = "انتخاب شهر";
+  static const closeSearch = "بازگشت به نتایج";
+  static const clearQuery = "پاک کردن جستجو";
+  static const noResults = "پستی پیدا نشد";
+  static const noAccounts = "حسابی پیدا نشد";
+  static const noTags = "برچسبی پیدا نشد";
+  static const accountsSearchTitle = 'جستجوی حساب‌ها';
   static const accountsSearchSubtitle =
-      'Search by name, username or business type.';
-  static const tagsPrompt = 'Type a hashtag to find tags.';
-  static const postsPrompt = 'Type to find products and services.';
-  static const noSuggestions = 'No suggestions yet.';
-  static const providerUnavailable = 'Provider information is unavailable.';
-  static const profileUnavailable = 'This profile is unavailable.';
+      'جستجو بر اساس نام، نام کاربری یا نوع کسب‌وکار.';
+  static const tagsPrompt = 'برای یافتن برچسب، هشتگ را تایپ کنید.';
+  static const postsPrompt = 'برای یافتن محصولات و خدمات تایپ کنید.';
+  static const noSuggestions = 'هنوز پیشنهادی نیست.';
+  static const providerUnavailable = 'اطلاعات فروشنده در دسترس نیست.';
+  static const profileUnavailable = 'این پروفایل در دسترس نیست.';
   static const tryAnotherQuery =
-      "Try a different keyword or choose another city.";
-  static const showAll = "Browse all posts";
-  static const allServices = 'All services';
-  static const peopleSection = 'People';
-  static const postsSection = 'Posts';
-  static const tabLocation = 'Location';
-  static const tabTags = 'Tags';
-  static const tabAccounts = 'Accounts';
-  static const tabPosts = 'Posts';
-  static const locationUnavailable =
-      'Location search is not available yet. The server does not provide geographic search results.';
+      "کلیدواژه دیگری امتحان کنید یا شهر دیگری انتخاب کنید.";
+  static const showAll = "مشاهده همه پست‌ها";
+  static const allServices = 'همه خدمات';
+  static const peopleSection = 'افراد';
+  static const postsSection = 'پست‌ها';
+  static const tabLocation = 'موقعیت';
+  static const tabTags = 'برچسب‌ها';
+  static const tabAccounts = 'حساب‌ها';
+  static const tabPosts = 'پست‌ها';
+  static const locationUnavailable = 'جستجوی موقعیت هنوز در دسترس نیست.';
   static const locationEmptyPrompt =
-      'Browse listings with a public map location, or type to search.';
-  static const locationNoMatches =
-      'No matching listings with a public map location.';
+      'آگهی‌های دارای موقعیت عمومی روی نقشه را ببینید یا برای جستجو تایپ کنید.';
+  static const locationNoMatches = 'آگهی‌ای با موقعیت عمومی روی نقشه پیدا نشد.';
   static const locationNoCoordinates =
-      'Matching listings were found, but none publish map coordinates yet.';
-  static const loadLocationFailed = 'Could not load locations. Retry';
-  static const loadAccountsFailed = 'Could not load accounts. Retry';
-  static const loadMoreAccounts = 'More accounts';
-  static const popularSearches = 'Popular searches';
-  static const trendingSearches = 'Trending searches';
+      'آگهی‌هایی پیدا شد، اما هیچ‌کدام موقعیت روی نقشه ندارند.';
+  static const loadLocationFailed = 'بارگذاری موقعیت‌ها ممکن نشد. تلاش دوباره';
+  static const loadAccountsFailed = 'بارگذاری حساب‌ها ممکن نشد. تلاش دوباره';
+  static const loadMoreAccounts = 'حساب‌های بیشتر';
+  static const popularSearches = 'جستجوهای محبوب';
+  static const trendingSearches = 'جستجوهای پرطرفدار';
 
   static const service = 'خدمات لوله‌کشی';
-  static const currency = "toman";
+  static const currency = "تومان";
   static const tehran = 'تهران';
   static const cities = [
     tehran,

@@ -1,39 +1,39 @@
 import '../app_string/app_string.dart';
 
 abstract final class TeamStrings {
-  static const teamName = 'Team name';
-  static const teamNameHint = 'e.g. Design team';
-  static const description = 'Description';
-  static const teamDescriptionHint = 'What does this team work on?';
-  static const requestTitle = 'Title';
-  static const requestTitleHint = 'e.g. Need a product photographer';
-  static const requestDescriptionHint = 'Describe the work and who you need';
-  static const projectLocation = 'Project location';
-  static const projectLocationHint = 'Select the project location';
-  static const projectTimeFrame = 'Project time frame';
-  static const projectTimeFrameHint = 'Select start and end dates';
-  static const filesAndPictures = 'Files & pictures';
-  static const uploadHint = 'Upload File & Picture';
-  static const teamMembers = 'Team members';
-  static const startDate = 'Start date';
-  static const startDateHint = 'Select a start date';
+  static const teamName = 'نام تیم';
+  static const teamNameHint = 'مثلاً تیم طراحی';
+  static const description = 'توضیحات';
+  static const teamDescriptionHint = 'این تیم روی چه کاری کار می‌کند؟';
+  static const requestTitle = 'عنوان';
+  static const requestTitleHint = 'مثلاً به عکاس محصول نیاز دارم';
+  static const requestDescriptionHint = 'کار و افراد مورد نیاز را توضیح دهید';
+  static const projectLocation = 'محل پروژه';
+  static const projectLocationHint = 'محل پروژه را انتخاب کنید';
+  static const projectTimeFrame = 'بازه زمانی پروژه';
+  static const projectTimeFrameHint = 'تاریخ شروع و پایان را انتخاب کنید';
+  static const filesAndPictures = 'فایل‌ها و تصاویر';
+  static const uploadHint = 'بارگذاری فایل و تصویر';
+  static const teamMembers = 'اعضای تیم';
+  static const startDate = 'تاریخ شروع';
+  static const startDateHint = 'تاریخ شروع را انتخاب کنید';
 
   static String requestProviders(int count) =>
-      'Request selected providers (${AppStrings.persianDigits(count)})';
+      'درخواست از فروشندگان انتخاب‌شده (${AppStrings.persianDigits(count)})';
   static String peopleCount(int count) =>
-      'People (${AppStrings.persianDigits(count)})';
+      'افراد (${AppStrings.persianDigits(count)})';
   static String duration(Duration value) => value.inDays > 0
-      ? '${AppStrings.persianDigits(value.inDays)} days'
-      : '${AppStrings.persianDigits(value.inHours)} hours';
+      ? '${AppStrings.persianDigits(value.inDays)} روز'
+      : '${AppStrings.persianDigits(value.inHours)} ساعت';
   static String selectedFileSize(int? bytes) => bytes == null
-      ? 'Selected'
-      : 'Selected · ${AppStrings.persianDigits((bytes / 1024).toStringAsFixed(1))} KB';
+      ? 'انتخاب‌شده'
+      : 'انتخاب‌شده · ${AppStrings.persianDigits((bytes / 1024).toStringAsFixed(1))} کیلوبایت';
 
-  static const selectMembers = 'Select team members';
+  static const selectMembers = 'اعضای تیم را انتخاب کنید';
 
   static const messagingUnavailable = 'هنوز در دسترس نیست';
 
   static String done(int count) => '${AppStrings.done} ($count)';
-  static String addMember(String name) => 'Add $name to team';
-  static String removeMember(String name) => 'Remove $name from team';
+  static String addMember(String name) => 'افزودن $name به تیم';
+  static String removeMember(String name) => 'حذف $name از تیم';
 }

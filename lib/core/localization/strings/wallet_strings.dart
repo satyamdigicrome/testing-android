@@ -1,44 +1,44 @@
 abstract final class WalletStrings {
-  static const wallet = "Wallet";
-  static const withdraw = "Withdraw";
-  static const balance = "Balance";
-  static const topUp = "Top Up";
+  static const wallet = "کیف پول";
+  static const withdraw = "برداشت";
+  static const balance = "موجودی";
+  static const topUp = "افزایش موجودی";
   static const topUpTitle = topUp;
-  static const chargeAmount = "Top-up amount";
-  static const paymentMethod = "Payment method";
-  static const transfer = "Transfer";
-  static const request = "Request";
-  static const payment = "Payment";
-  static const transactions = "Transactions";
-  static const today = "Today";
-  static const yesterday = "Yesterday";
-  static const withdrawalAmount = "Withdrawal amount";
-  static const pendingAmount = "Amount pending withdrawal";
-  static const accountNumber = "Account number";
+  static const chargeAmount = "مبلغ افزایش موجودی";
+  static const paymentMethod = "روش پرداخت";
+  static const transfer = "انتقال";
+  static const request = "درخواست";
+  static const payment = "پرداخت";
+  static const transactions = "تراکنش‌ها";
+  static const today = "امروز";
+  static const yesterday = "دیروز";
+  static const withdrawalAmount = "مبلغ برداشت";
+  static const pendingAmount = "مبلغ در انتظار برداشت";
+  static const accountNumber = "شماره حساب";
   static const accountHint = '1234-5678-9012-3456';
-  static const password = "One-time password";
-  static const otp = "OTP";
+  static const password = "رمز یک‌بارمصرف";
+  static const otp = "رمز پویا";
 
   static const amountHint = "e.g. 500000";
-  static const passwordHint = "Enter your one-time password";
-  static const verificationCode = "Verification code";
-  static const verificationCodeHint = "Enter the code sent to you";
-  static const securityHelp =
-      "For your security, we need to verify this withdrawal.";
-  static const withdrawAmountHint = "Enter the amount you want to withdraw.";
-  static const reviewCarefully = "Please review carefully";
+  static const passwordHint = "رمز یک‌بارمصرف را وارد کنید";
+  static const verificationCode = "کد تأیید";
+  static const verificationCodeHint = "کد ارسال‌شده را وارد کنید";
+  static const securityHelp = "برای امنیت شما، این برداشت باید تأیید شود.";
+  static const withdrawAmountHint =
+      "مبلغی که می‌خواهید برداشت کنید را وارد کنید.";
+  static const reviewCarefully = "لطفاً با دقت بررسی کنید";
   static const withdrawalReview =
-      "After you request a withdrawal, the amount is reserved from your available balance. You may not be able to cancel once processing begins.";
-  static const withdrawalComplete = "Withdrawal completed successfully.";
-  static const previewOnly = "Demo preview only";
-  static const enterValidAmount = "Enter a valid amount greater than zero.";
-  static const done = "Done";
-  static const illustration = "Withdrawal illustration";
+      "پس از درخواست برداشت، مبلغ از موجودی شما رزرو می‌شود. پس از شروع پردازش ممکن است امکان لغو نباشد.";
+  static const withdrawalComplete = "برداشت با موفقیت انجام شد.";
+  static const previewOnly = "فقط پیش‌نمایش آزمایشی";
+  static const enterValidAmount = "مبلغی معتبر و بیشتر از صفر وارد کنید.";
+  static const done = "تأیید";
+  static const illustration = "تصویر برداشت";
 
   static String bankName(String bank) => switch (bank) {
-    'melli' => 'Bank Melli',
-    'mellat' => 'Bank Mellat',
-    'saman' => 'Saman Bank',
+    'melli' => 'بانک ملی',
+    'mellat' => 'بانک ملت',
+    'saman' => 'بانک سامان',
     _ => bank,
   };
   static String transactionTitle(String title) =>

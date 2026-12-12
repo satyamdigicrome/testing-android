@@ -44,7 +44,7 @@ class ReportCubit extends Cubit<ReportState> {
               : status == 401
               ? ReportStrings.signInRequired
               : status == 429
-              ? 'Too many reports. Try again later.'
+              ? 'گزارش‌ها زیاد بود. بعداً دوباره تلاش کنید.'
               : ReportStrings.failed,
         ),
       );

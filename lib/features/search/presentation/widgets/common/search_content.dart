@@ -159,7 +159,7 @@ class SearchContent extends StatelessWidget {
       return Center(
         child: TextButton(
           onPressed: backend.loadMore,
-          child: const Text('Could not load search results. Retry'),
+          child: const Text('بارگذاری نتایج ممکن نشد. تلاش دوباره'),
         ),
       );
     }
@@ -174,7 +174,7 @@ class SearchContent extends StatelessWidget {
         if (result.error)
           TextButton(
             onPressed: backend.loadMore,
-            child: const Text('Could not load more. Retry'),
+            child: const Text('بارگذاری بیشتر ممکن نشد. تلاش دوباره'),
           ),
         Expanded(
           child: SearchResultsGrid(

@@ -20,12 +20,12 @@ class TeamRequestStatusSheet extends StatelessWidget {
   final VoidCallback onCheckout;
 
   static String label(TeamRequestStatus status) => switch (status) {
-    TeamRequestStatus.draft => 'Draft request',
-    TeamRequestStatus.awaiting => 'Awaiting Acceptance',
-    TeamRequestStatus.accepted => 'Your request has been accepted.',
-    TeamRequestStatus.declined => 'Your request has been declined.',
-    TeamRequestStatus.cancelled => 'Request cancelled.',
-    TeamRequestStatus.paid => 'Demo payment completed.',
+    TeamRequestStatus.draft => 'پیش‌نویس درخواست',
+    TeamRequestStatus.awaiting => 'در انتظار پذیرش',
+    TeamRequestStatus.accepted => 'درخواست شما پذیرفته شد.',
+    TeamRequestStatus.declined => 'درخواست شما رد شد.',
+    TeamRequestStatus.cancelled => 'درخواست لغو شد.',
+    TeamRequestStatus.paid => 'پرداخت آزمایشی انجام شد.',
   };
 
   @override
@@ -48,7 +48,7 @@ class TeamRequestStatusSheet extends StatelessWidget {
               ),
               const SizedBox(height: 14),
               const Text(
-                'UI preview',
+                'پیش‌نمایش',
                 style: AppTextStyles.smallPrint,
                 textAlign: TextAlign.right,
                 textDirection: TextDirection.ltr,
@@ -75,7 +75,7 @@ class TeamRequestStatusSheet extends StatelessWidget {
                                 onPressed: () =>
                                     cubit.previewResponse(accepted: true),
                                 child: const Text(
-                                  'Preview acceptance',
+                                  'پیش‌نمایش پذیرش',
                                   textDirection: TextDirection.ltr,
                                   textAlign: TextAlign.right,
                                 ),
@@ -84,7 +84,7 @@ class TeamRequestStatusSheet extends StatelessWidget {
                                 onPressed: () =>
                                     cubit.previewResponse(accepted: false),
                                 child: const Text(
-                                  'Preview decline',
+                                  'پیش‌نمایش رد',
                                   textDirection: TextDirection.ltr,
                                   textAlign: TextAlign.right,
                                 ),
@@ -102,7 +102,7 @@ class TeamRequestStatusSheet extends StatelessWidget {
                   children: [
                     Expanded(
                       child: AppButton(
-                        label: 'Cancel',
+                        label: 'انصراف',
                         variant: AppButtonVariant.outlined,
                         onPressed: () {
                           cubit.cancelRequest();
@@ -113,7 +113,7 @@ class TeamRequestStatusSheet extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: AppButton(
-                        label: 'Checkout',
+                        label: 'پرداخت',
                         onPressed: () {
                           Navigator.of(context).pop();
                           onCheckout();
@@ -132,7 +132,7 @@ class TeamRequestStatusSheet extends StatelessWidget {
                     },
                     icon: const AppIcon(AppIcons.close, size: 20),
                     label: const Text(
-                      'Cancel Request',
+                      'لغو درخواست',
                       textDirection: TextDirection.ltr,
                       textAlign: TextAlign.right,
                     ),
@@ -141,8 +141,8 @@ class TeamRequestStatusSheet extends StatelessWidget {
               else
                 AppButton(
                   label: request.status == TeamRequestStatus.paid
-                      ? 'Done'
-                      : 'Edit request',
+                      ? 'تأیید'
+                      : 'ویرایش درخواست',
                   onPressed: () {
                     if (request.status != TeamRequestStatus.paid) cubit.edit();
                     Navigator.of(context).pop();

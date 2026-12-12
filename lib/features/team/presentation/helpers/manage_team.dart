@@ -30,12 +30,12 @@ Future<void> manageTeam(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text(
-            'Delete team?',
+            'تیم حذف شود؟',
             textAlign: TextAlign.right,
             textDirection: TextDirection.ltr,
           ),
           content: const Text(
-            'Remove this team from your current session?',
+            'این تیم حذف شود؟',
             textAlign: TextAlign.right,
             textDirection: TextDirection.ltr,
           ),
@@ -43,7 +43,7 @@ Future<void> manageTeam(
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
               child: const Text(
-                'Cancel',
+                'انصراف',
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.right,
               ),
@@ -51,7 +51,7 @@ Future<void> manageTeam(
             TextButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: const Text(
-                'Delete',
+                'حذف',
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.right,
               ),

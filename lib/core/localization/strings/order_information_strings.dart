@@ -1,46 +1,46 @@
 abstract final class OrderInformationStrings {
-  static const title = 'Order information';
-  static const amountPayable = 'Amount payable';
-  static const personalInformation = 'Personal Information';
-  static const name = 'Name';
-  static const surname = 'Surname';
-  static const mobile = 'Mobile Number';
-  static const city = 'City';
-  static const province = 'Province';
-  static const address = 'Address';
-  static const postalCode = 'Postal Code';
-  static const chooseAddress = 'Choose address on the map';
+  static const title = 'اطلاعات سفارش';
+  static const amountPayable = 'مبلغ قابل پرداخت';
+  static const personalInformation = 'اطلاعات شخصی';
+  static const name = 'نام';
+  static const surname = 'نام خانوادگی';
+  static const mobile = 'شماره موبایل';
+  static const city = 'شهر';
+  static const province = 'استان';
+  static const address = 'آدرس';
+  static const postalCode = 'کد پستی';
+  static const chooseAddress = 'انتخاب آدرس روی نقشه';
 
-  static const nameHint = 'Enter your first name';
-  static const surnameHint = 'Enter your last name';
+  static const nameHint = 'نام خود را وارد کنید';
+  static const surnameHint = 'نام خانوادگی خود را وارد کنید';
   static const mobileHint = 'e.g. 09121234567';
-  static const cityHint = 'e.g. Tehran';
-  static const provinceHint = 'e.g. Tehran';
-  static const addressHint = 'Street, alley, building, unit';
-  static const postalCodeHint = '10-digit postal code';
-  static const invalidMobile = 'Enter a valid mobile number.';
-  static const invalidPostalCode = 'Enter a valid postal code.';
+  static const cityHint = 'مثلاً تهران';
+  static const provinceHint = 'مثلاً تهران';
+  static const addressHint = 'خیابان، کوچه، ساختمان، واحد';
+  static const postalCodeHint = 'کد پستی ۱۰ رقمی';
+  static const invalidMobile = 'شماره موبایل معتبر وارد کنید.';
+  static const invalidPostalCode = 'کد پستی معتبر وارد کنید.';
   static const cartChanged =
-      'Your Cart changed. Return to order information and review the total.';
-  static const emptyCheckout = 'No items are selected for checkout.';
-  static const shippingMethod = 'Shipping method';
-  static const selectShipping = 'Select shipping';
+      'سبد خرید شما تغییر کرد. به اطلاعات سفارش برگردید و مبلغ کل را بررسی کنید.';
+  static const emptyCheckout = 'موردی برای پرداخت انتخاب نشده است.';
+  static const shippingMethod = 'روش ارسال';
+  static const selectShipping = 'انتخاب روش ارسال';
   static const checkoutBlockedPartial =
-      'Individual cart lines cannot be checked out until the backend supports line selection. Select a full seller group or the whole cart.';
+      'فعلاً امکان پرداخت تک‌تک اقلام نیست. همه اقلام یک فروشنده یا کل سبد را انتخاب کنید.';
   static const checkoutBlockedShipping =
-      'Choose a shipping method from settings before placing a product order.';
+      'قبل از ثبت سفارش محصول، روش ارسال را انتخاب کنید.';
   static const checkoutBlockedCod =
-      'Select Cash on delivery to place this order.';
+      'برای ثبت این سفارش، پرداخت در محل را انتخاب کنید.';
   static const checkoutBlockedPayment =
-      'Cash on delivery is not available in app settings.';
+      'پرداخت در محل در تنظیمات برنامه فعال نیست.';
   static const checkoutBlockedSettings =
-      'Could not load checkout settings. Try again.';
+      'بارگذاری تنظیمات پرداخت ممکن نشد. دوباره تلاش کنید.';
   static const checkoutBlockedUnresolved =
-      'A previous order submission is still unresolved. Review Order history before trying again.';
+      'ثبت سفارش قبلی هنوز مشخص نشده است. قبل از تلاش دوباره، تاریخچه سفارش‌ها را بررسی کنید.';
   static const checkoutBlockedProblems =
-      'Remove unavailable cart items before checkout.';
+      'قبل از پرداخت، اقلام ناموجود را از سبد حذف کنید.';
   static const checkoutPriceChanged =
-      'Cart prices changed. Review the new totals before confirming.';
-  static const orderPlaced = 'Order placed.';
-  static String requiredField(String label) => 'Enter ${label.toLowerCase()}.';
+      'قیمت‌های سبد تغییر کرد. قبل از تأیید، مبلغ جدید را بررسی کنید.';
+  static const orderPlaced = 'سفارش ثبت شد.';
+  static String requiredField(String label) => '${label} را وارد کنید.';
 }

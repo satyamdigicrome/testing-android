@@ -21,7 +21,7 @@ class TeamRequestQuantity extends StatelessWidget {
     final result = await showCartAmountDialog(
       context,
       value: quantity,
-      title: 'Amount',
+      title: 'تعداد',
     );
     if (context.mounted && result != null) onChanged(result);
   }

@@ -20,7 +20,7 @@ class PaymentActions extends StatelessWidget {
       children: [
         Expanded(
           child: AppButton(
-            label: 'Cancel',
+            label: 'انصراف',
             variant: AppButtonVariant.outlined,
             onPressed: isProcessing ? null : () => Navigator.of(context).pop(),
           ),

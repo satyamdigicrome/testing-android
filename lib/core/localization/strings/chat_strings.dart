@@ -1,43 +1,43 @@
 import '../app_string/app_string.dart';
 
 abstract final class ChatStrings {
-  static const loadFailed = 'Could not load chats. Please try again.';
+  static const loadFailed = 'بارگذاری گفتگوها ممکن نشد. دوباره تلاش کنید.';
   static const messagesLoadFailed =
-      'Could not load messages. Please try again.';
-  static const sendFailed = 'Could not send the message. Try again.';
-  static const deleteFailed = 'Could not delete the message. Try again.';
-  static const openFailed = 'Could not open this chat. Try again.';
-  static const markReadFailed = 'Could not mark the chat as read.';
+      'بارگذاری پیام‌ها ممکن نشد. دوباره تلاش کنید.';
+  static const sendFailed = 'ارسال پیام ممکن نشد. دوباره تلاش کنید.';
+  static const deleteFailed = 'حذف پیام ممکن نشد. دوباره تلاش کنید.';
+  static const openFailed = 'باز کردن این گفتگو ممکن نشد. دوباره تلاش کنید.';
+  static const markReadFailed =
+      'علامت‌گذاری گفتگو به‌عنوان خوانده‌شده ممکن نشد.';
   static const markAllReadPartial =
-      'Some chats could not be marked as read. Pull to refresh.';
-  static const signInRequired = 'Sign in to view chats.';
-  static const typing = 'Typing…';
+      'برخی گفتگوها خوانده‌شده علامت نخوردند. برای بازخوانی صفحه را پایین بکشید.';
+  static const signInRequired = 'برای مشاهده گفتگوها وارد شوید.';
+  static const typing = 'در حال نوشتن…';
   static const typingFa = 'در حال نوشتن…';
   static const unsupportedAttachment =
-      'Only JPG, PNG or WebP photos up to 5 MB can be sent.';
+      'فقط عکس‌های JPG، PNG یا WebP تا ۵ مگابایت قابل ارسال هستند.';
 
   static String typingLabel({required bool english}) =>
       english ? typing : typingFa;
-  static const clearUnavailable =
-      'Clearing a conversation is not available yet.';
+  static const clearUnavailable = 'پاک کردن گفتگو هنوز در دسترس نیست.';
 
   static const deleteChatFailed = 'حذف گفتگو ممکن نشد. دوباره تلاش کنید.';
-  static const deleteChatsTitle = 'Delete chats';
+  static const deleteChatsTitle = 'حذف گفتگوها';
   static String deleteChats(int count) =>
-      'Remove ${AppStrings.persianDigits(count)} chats from your list?';
+      '${AppStrings.persianDigits(count)} گفتگو از فهرست شما حذف شود؟';
   static String selectedCount(int count) =>
-      '${AppStrings.persianDigits(count)} selected';
+      '${AppStrings.persianDigits(count)} مورد انتخاب شد';
 
-  static const deleteMyMessageHelp = 'This removes your message from the chat.';
+  static const deleteMyMessageHelp = 'پیام شما از گفتگو حذف می‌شود.';
   static const cannotSendBlockedByHywork =
-      'Messaging is temporarily restricted by HyWork.';
+      'ارسال پیام به‌طور موقت توسط های‌ورک محدود شده است.';
   static const cannotSendYouBlocked =
-      'You blocked this user. Unblock to send messages.';
+      'شما این کاربر را مسدود کرده‌اید. برای ارسال پیام، او را از مسدودی خارج کنید.';
   static const cannotSendUserBlockedYou =
-      'You cannot message this user right now.';
+      'در حال حاضر نمی‌توانید به این کاربر پیام دهید.';
   static const cannotSendUserUnavailable =
-      'This user is unavailable for messaging.';
-  static const cannotSendGeneric = 'You cannot send messages in this chat.';
+      'این کاربر برای پیام‌رسانی در دسترس نیست.';
+  static const cannotSendGeneric = 'نمی‌توانید در این گفتگو پیام ارسال کنید.';
 
   static String cannotSendReason(String? reason) {
     switch (reason) {

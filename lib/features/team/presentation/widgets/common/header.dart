@@ -23,14 +23,14 @@ class TeamHeader extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: foreground,
       elevation: 0,
       leading: IconButton(
-        tooltip: 'CreateTeam',
+        tooltip: 'ایجاد تیم',
         icon: const Icon(Icons.check),
         onPressed: onSave,
       ),
       title: Align(
         alignment: Alignment.centerRight,
         child: Text(
-          'CreateTeam',
+          'ایجاد تیم',
           textAlign: TextAlign.right,
           style: AppTextStyles.bodyText.copyWith(
             color: foreground,
@@ -41,7 +41,7 @@ class TeamHeader extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         IconButton(
-          tooltip: 'Back',
+          tooltip: 'بازگشت',
           icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
           onPressed: onBack,
         ),

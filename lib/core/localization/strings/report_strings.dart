@@ -1,27 +1,27 @@
 import 'package:hywork/features/reports/data/api_reports_repository.dart';
 
 abstract final class ReportStrings {
-  static const report = 'Report';
-  static const reportUser = 'Report user';
-  static const reportPost = 'Report post';
-  static const chooseReason = 'Select a reason';
-  static const noteOptional = 'Additional details (optional)';
-  static const noteHint = 'Add more information…';
-  static const submit = 'Submit report';
-  static const submitting = 'Submitting…';
-  static const success = 'Report submitted.';
-  static const failed = 'Could not submit the report. Try again.';
-  static const signInRequired = 'Please sign in to report.';
-  static const ownAccount = 'You cannot report your own account.';
-  static const ownPost = 'You cannot report your own post.';
-  static const reasonRequired = 'Select a reason before submitting.';
+  static const report = 'گزارش';
+  static const reportUser = 'گزارش کاربر';
+  static const reportPost = 'گزارش پست';
+  static const chooseReason = 'دلیل را انتخاب کنید';
+  static const noteOptional = 'توضیحات بیشتر (اختیاری)';
+  static const noteHint = 'اطلاعات بیشتری اضافه کنید…';
+  static const submit = 'ثبت گزارش';
+  static const submitting = 'در حال ثبت…';
+  static const success = 'گزارش ثبت شد.';
+  static const failed = 'ثبت گزارش ممکن نشد. دوباره تلاش کنید.';
+  static const signInRequired = 'برای گزارش دادن وارد شوید.';
+  static const ownAccount = 'نمی‌توانید حساب خودتان را گزارش کنید.';
+  static const ownPost = 'نمی‌توانید پست خودتان را گزارش کنید.';
+  static const reasonRequired = 'قبل از ثبت، دلیل را انتخاب کنید.';
 
   static const reasons = <String, String>{
-    ReportReason.spam: 'Spam',
-    ReportReason.abusive: 'Abusive',
-    ReportReason.inappropriateContent: 'Inappropriate content',
-    ReportReason.fraud: 'Fraud',
-    ReportReason.prohibitedItem: 'Prohibited item',
-    ReportReason.other: 'Other',
+    ReportReason.spam: 'هرزنامه',
+    ReportReason.abusive: 'توهین‌آمیز',
+    ReportReason.inappropriateContent: 'محتوای نامناسب',
+    ReportReason.fraud: 'کلاهبرداری',
+    ReportReason.prohibitedItem: 'کالای ممنوع',
+    ReportReason.other: 'سایر',
   };
 }

@@ -36,7 +36,7 @@ class _TeamEditSheetState extends State<TeamEditSheet> {
 
   @override
   Widget build(BuildContext context) => PostDialog(
-    title: 'Edit team',
+    title: 'ویرایش تیم',
     actions: PostDialogActions(onDone: _save),
     child: Form(
       key: _form,
@@ -47,8 +47,9 @@ class _TeamEditSheetState extends State<TeamEditSheet> {
             controller: _name,
             title: TeamStrings.teamName,
             hint: TeamStrings.teamNameHint,
-            validator: (value) =>
-                value?.trim().isNotEmpty == true ? null : 'Enter a team name.',
+            validator: (value) => value?.trim().isNotEmpty == true
+                ? null
+                : 'نام تیم را وارد کنید.',
           ),
           const SizedBox(height: 12),
           AppTextField(

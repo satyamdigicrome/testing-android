@@ -46,7 +46,7 @@ class TeamPickerCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                "Team",
+                "تیم",
                 textAlign: TextAlign.right,
                 style: AppTextStyles.bodyText.copyWith(color: colors.onSurface),
                 textDirection: TextDirection.ltr,
@@ -74,7 +74,7 @@ class TeamPickerCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       memberCount == 0
-                          ? "Add members"
+                          ? "افزودن اعضا"
                           : AppStrings.persianDigits(memberCount),
                       textAlign: TextAlign.right,
                       style: AppTextStyles.bodyText.copyWith(

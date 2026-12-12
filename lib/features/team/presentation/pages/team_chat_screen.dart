@@ -41,7 +41,7 @@ class TeamChatScreen extends StatelessWidget {
             ),
             body: const Center(
               child: Text(
-                'Team unavailable',
+                'تیم در دسترس نیست',
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.right,
               ),

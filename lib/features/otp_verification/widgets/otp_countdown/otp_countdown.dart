@@ -75,8 +75,8 @@ class _OtpCountdownState extends State<OtpCountdown> {
                 children: [
                   Text(
                     expiryState.seconds == 0
-                        ? 'Code expired'
-                        : 'Code expires in: ${_formatTime(expiryState.seconds)}',
+                        ? 'کد منقضی شد'
+                        : 'انقضای کد: ${_formatTime(expiryState.seconds)}',
                     textDirection: TextDirection.ltr,
                     style: AppTextStyles.label,
                     textAlign: TextAlign.right,

@@ -11,7 +11,7 @@ class MyTeamsHeader extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) => AppBar(
     leading: IconButton(
-      tooltip: 'Create team',
+      tooltip: 'ایجاد تیم',
       onPressed: onCreate,
       icon: const AppIcon(AppIcons.add, size: 26),
     ),
@@ -26,7 +26,7 @@ class MyTeamsHeader extends StatelessWidget implements PreferredSizeWidget {
     ),
     actions: [
       IconButton(
-        tooltip: 'Back',
+        tooltip: 'بازگشت',
         onPressed: () => Navigator.of(context).maybePop(),
         icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
       ),

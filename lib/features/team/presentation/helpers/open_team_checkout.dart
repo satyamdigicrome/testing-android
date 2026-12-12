@@ -22,7 +22,7 @@ Future<String?> openTeamCheckout(
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text(
-          'A selected service has no valid price or quantity.',
+          'یکی از خدمات انتخاب‌شده قیمت یا تعداد معتبری ندارد.',
           textAlign: TextAlign.right,
           textDirection: TextDirection.ltr,
         ),

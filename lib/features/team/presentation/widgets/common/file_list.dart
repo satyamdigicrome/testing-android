@@ -33,7 +33,7 @@ class TeamFileList extends StatelessWidget {
                 child: Row(
                   children: [
                     IconButton(
-                      tooltip: "Remove file",
+                      tooltip: "حذف فایل",
                       onPressed: () => onRemove(attachment.id),
                       icon: const Icon(Icons.delete_outline),
                     ),

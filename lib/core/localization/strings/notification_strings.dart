@@ -1,28 +1,29 @@
 import '../app_string/app_string.dart';
 
 abstract final class NotificationStrings {
-  static const title = "Notifications";
-  static const search = "Search notifications";
-  static const clearSearch = "Clear search";
-  static const noResults = "No notifications match your search.";
-  static const empty = "No notifications yet.";
-  static const now = "Now";
+  static const title = "اعلان‌ها";
+  static const search = "جستجوی اعلان‌ها";
+  static const clearSearch = "پاک کردن جستجو";
+  static const noResults = "اعلانی با جستجوی شما پیدا نشد.";
+  static const empty = "هنوز اعلانی ندارید.";
+  static const now = "اکنون";
   static String minutesAgo(int count) =>
-      '${AppStrings.persianDigits(count)} minutes ago';
+      '${AppStrings.persianDigits(count)} دقیقه پیش';
   static String hoursAgo(int count) =>
-      '${AppStrings.persianDigits(count)} hours ago';
+      '${AppStrings.persianDigits(count)} ساعت پیش';
   static String daysAgo(int count) =>
-      '${AppStrings.persianDigits(count)} days ago';
-  static const loadFailed = "Could not load notifications. Please try again.";
-  static const markReadFailed = "Could not mark the notification as read.";
-  static const signInRequired = "Sign in to view notifications.";
-  static const openFailed = "This notification destination is unavailable.";
-  static const openUnsupported = "This notification type cannot be opened yet.";
-  static const deleteTitle = "Delete notification";
-  static const deleteMessagesTitle = "Delete notifications";
-  static const deleteMessage = "Remove this notification from your inbox?";
+      '${AppStrings.persianDigits(count)} روز پیش';
+  static const loadFailed = "بارگذاری اعلان‌ها ممکن نشد. دوباره تلاش کنید.";
+  static const markReadFailed =
+      "علامت‌گذاری اعلان به‌عنوان خوانده‌شده ممکن نشد.";
+  static const signInRequired = "برای مشاهده اعلان‌ها وارد شوید.";
+  static const openFailed = "مقصد این اعلان در دسترس نیست.";
+  static const openUnsupported = "این نوع اعلان هنوز قابل باز شدن نیست.";
+  static const deleteTitle = "حذف اعلان";
+  static const deleteMessagesTitle = "حذف اعلان‌ها";
+  static const deleteMessage = "این اعلان حذف شود؟";
   static String deleteMessages(int count) =>
-      'Remove ${AppStrings.persianDigits(count)} notifications from your inbox?';
+      '${AppStrings.persianDigits(count)} اعلان حذف شود؟';
   static String selectedCount(int count) =>
-      '${AppStrings.persianDigits(count)} selected';
+      '${AppStrings.persianDigits(count)} مورد انتخاب شد';
 }

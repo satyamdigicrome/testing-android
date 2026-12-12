@@ -29,8 +29,7 @@ abstract final class ReviewStrings {
   static const sortLowest = 'کمترین امتیاز';
   static const reviewed = 'نظر ثبت شد';
 
-  static String count(int value) =>
-      '${AppStrings.persianDigits(value)} نظر';
+  static String count(int value) => '${AppStrings.persianDigits(value)} نظر';
 
   static String average(double value) =>
       AppStrings.persianDigits(value.toStringAsFixed(1));

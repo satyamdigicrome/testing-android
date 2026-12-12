@@ -63,7 +63,7 @@ class _BackendEditPostScreenState extends State<BackendEditPostScreen> {
         return Scaffold(
           appBar: _editPostAppBar(context),
           body: const Center(
-            child: Text('Unable to load this post for editing.'),
+            child: Text('بارگذاری این پست برای ویرایش ممکن نشد.'),
           ),
         );
       }
@@ -75,7 +75,7 @@ class _BackendEditPostScreenState extends State<BackendEditPostScreen> {
         return Scaffold(
           appBar: _editPostAppBar(context),
           body: const Center(
-            child: Text('Unable to load this post for editing.'),
+            child: Text('بارگذاری این پست برای ویرایش ممکن نشد.'),
           ),
         );
       }
@@ -99,9 +99,7 @@ class EditPostScreen extends StatelessWidget {
         BlocProvider(create: (_) => CreatePostCubit(initial: draft)),
         BlocProvider(
           create: (context) => PostCategoriesCubit(
-            ApiCategoriesRepository(
-              context.read<ApiPostsRepository>().client,
-            ),
+            ApiCategoriesRepository(context.read<ApiPostsRepository>().client),
           )..load(),
         ),
       ],

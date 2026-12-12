@@ -46,7 +46,7 @@ class PostOwnerActionsSheet extends StatelessWidget {
           ),
           if (allowResubmit)
             PostOwnerActionTile(
-              label: 'Resubmit',
+              label: 'ارسال دوباره',
               icon: Icons.send_outlined,
               onTap: () => Navigator.of(context).pop(PostOwnerAction.resubmit),
             ),

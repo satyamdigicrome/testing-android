@@ -221,7 +221,7 @@ class HomePublishedPostCard extends StatelessWidget {
                 if (!success && context.mounted) {
                   AppToast.error(
                     context,
-                    'Unable to update like. Please try again.',
+                    'به‌روزرسانی پسند ممکن نشد. دوباره تلاش کنید.',
                   );
                 }
               },

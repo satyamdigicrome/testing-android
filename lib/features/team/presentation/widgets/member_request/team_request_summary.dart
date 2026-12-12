@@ -29,7 +29,7 @@ class TeamRequestSummary extends StatelessWidget {
       padding: EdgeInsets.all(padding),
       children: [
         const Text(
-          'Order Details',
+          'جزئیات سفارش',
           textAlign: TextAlign.right,
           style: AppTextStyles.sectionTitle,
           textDirection: TextDirection.ltr,
@@ -101,7 +101,7 @@ class TeamRequestSummary extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Selected attachment',
+                                  'پیوست انتخاب‌شده',
                                   textAlign: TextAlign.right,
                                   style: AppTextStyles.smallPrint,
                                   textDirection: TextDirection.ltr,

@@ -99,7 +99,7 @@ class _ServerPostsState extends State<_ServerPosts> {
         if (feed != null) unawaited(feed.refreshFromServer());
         if (own != null) unawaited(own.refresh());
         _load(_page);
-        AppToast.success(context, 'Post deleted.');
+        AppToast.success(context, 'پست حذف شد.');
       case PostOwnerAction.resubmit:
         if (_operation.state.saving) return;
         _operation.beginSave();
@@ -107,14 +107,14 @@ class _ServerPostsState extends State<_ServerPosts> {
           await repository.resubmitOwnedPost(post);
           if (!mounted) return;
           _load(_page);
-          AppToast.success(context, 'Post updated successfully.');
+          AppToast.success(context, 'پست با موفقیت به‌روز شد.');
         } catch (error) {
           if (mounted)
             AppToast.error(
               context,
               error is PostApiException
                   ? error.message
-                  : 'Could not resubmit the post.',
+                  : 'ارسال دوباره پست ممکن نشد.',
             );
         } finally {
           if (!_operation.isClosed) _operation.retry();
@@ -160,7 +160,9 @@ class _ServerPostsState extends State<_ServerPosts> {
         return Center(
           child: TextButton(
             onPressed: () => _load(_page),
-            child: const Text('Unable to load My Posts. Tap to retry.'),
+            child: const Text(
+              'بارگذاری پست‌های من ممکن نشد. برای تلاش دوباره بزنید.',
+            ),
           ),
         );
       }
@@ -180,7 +182,7 @@ class _ServerPostsState extends State<_ServerPosts> {
                 const LinearProgressIndicator(minHeight: 2),
               Expanded(
                 child: posts.isEmpty
-                    ? const Center(child: Text('No posts on this page.'))
+                    ? const Center(child: Text('در این صفحه پستی نیست.'))
                     : AppResponsiveBuilder(
                         builder: (context, responsive) {
                           final textScale =
@@ -302,14 +304,14 @@ class _ServerPostsState extends State<_ServerPosts> {
                     onPressed: result.page > 1
                         ? () => _load(result.page - 1)
                         : null,
-                    child: const Text('Previous'),
+                    child: const Text('قبلی'),
                   ),
                   Text('Page ${result.page}'),
                   TextButton(
                     onPressed: result.page * result.limit < result.total
                         ? () => _load(result.page + 1)
                         : null,
-                    child: const Text('Next'),
+                    child: const Text('بعدی'),
                   ),
                 ],
               ),

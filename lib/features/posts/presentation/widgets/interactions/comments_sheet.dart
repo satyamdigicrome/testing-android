@@ -92,7 +92,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
       if (!success) {
         AppToast.error(
           context,
-          cubit?.state.commentMutationError ?? 'Unable to post comment.',
+          cubit?.state.commentMutationError ?? 'ثبت نظر ممکن نشد.',
         );
         return;
       }
@@ -253,7 +253,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                 ),
                 child: AppTextField(
                   controller: _commentController,
-                  hint: 'Add a comment...',
+                  hint: 'نظری بنویسید...',
                   textStyle: AppTextStyles.bodyText.copyWith(color: foreground),
                   textAlign: TextAlign.right,
                   textDirection: TextDirection.ltr,
@@ -261,7 +261,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   onSubmitted: (_) => _addComment(),
                   suffixIcon: IconButton(
                     onPressed: _addComment,
-                    tooltip: 'Add comment',
+                    tooltip: 'افزودن نظر',
                     icon: Icon(Icons.send_rounded, color: foreground),
                   ),
                 ),
@@ -276,7 +276,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
   Widget _backendComments(Color foreground) {
     final cubit = widget.cubit;
     if (cubit == null) {
-      return const Center(child: Text('Comments unavailable.'));
+      return const Center(child: Text('نظرات در دسترس نیست.'));
     }
     return BlocBuilder<PostDetailCubit, PostDetailState>(
       bloc: cubit,
@@ -288,14 +288,16 @@ class _CommentsSheetState extends State<CommentsSheet> {
           return Center(
             child: TextButton(
               onPressed: cubit.loadComments,
-              child: const Text('Unable to load comments. Tap to retry.'),
+              child: const Text(
+                'بارگذاری نظرات ممکن نشد. برای تلاش دوباره بزنید.',
+              ),
             ),
           );
         }
         if (state.comments.isEmpty) {
           return Center(
             child: Text(
-              'No comments yet.',
+              'هنوز نظری نیست.',
               style: AppTextStyles.bodyText.copyWith(color: foreground),
             ),
           );
@@ -319,7 +321,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
               if (index == state.comments.length) {
                 return TextButton(
                   onPressed: () => cubit.loadComments(next: true),
-                  child: const Text('Retry'),
+                  child: const Text('تلاش دوباره'),
                 );
               }
               final comment = state.comments[index];

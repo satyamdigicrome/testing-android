@@ -18,7 +18,7 @@ class PushNotifications {
       AndroidNotificationChannel(
         'hywork_default',
         'HYWORK',
-        description: 'HYWORK alerts and messages',
+        description: 'هشدارها و پیام‌های های‌ورک',
         importance: Importance.high,
       );
 
@@ -282,5 +282,4 @@ class PushNotifications {
 }
 
 @pragma('vm:entry-point')
-Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-}
+Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {}
