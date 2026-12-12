@@ -304,7 +304,6 @@ class _ConversationViewState extends State<_ConversationView>
   Future<void> _sendText() async {
     final text = _messageController.text;
     _conversation.setComposerTyping(false);
-    // Set before await so the message listener cannot miss a successful send.
     _scrollToNewestAfterSend = true;
     final sent = await _conversation.sendMessage(text);
     if (!mounted) return;
@@ -454,7 +453,6 @@ class _ConversationViewState extends State<_ConversationView>
     await _playback.pause();
     if (!mounted) return;
     await _conversation.deleteSelected();
-    // Preview updates via the visible-tail BlocListener — no duplicate callback.
   }
 
   Future<void> _action(ConversationAction action) async {

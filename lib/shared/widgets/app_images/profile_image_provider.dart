@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 
-/// Supports backend avatars, durable local photos and bundled seller images.
 ImageProvider? profileImageProvider(String? path) {
   final value = path?.trim() ?? '';
   if (value.isEmpty) return null;

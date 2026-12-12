@@ -29,7 +29,6 @@ class InvoiceScreen extends StatefulWidget {
   const InvoiceScreen({super.key, required this.orderId, this.backend = false});
   final String orderId;
 
-  /// When true, load `GET /orders/{id}` via [OrderDetailCubit].
   final bool backend;
 
   @override

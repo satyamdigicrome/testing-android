@@ -54,8 +54,6 @@ class HomePostMediaIndicator extends StatelessWidget {
     final foreground = theme.colorScheme.onSurface;
     final page = currentPage.clamp(0.0, count - 1.0);
     final visibleCount = count > 5 ? 5 : count;
-    // Keep the first three pages fixed. Let the strip follow slightly behind
-    // the swipe so the selected dot moves too, then gently recentres.
     final targetFirstDot = (page - 2).clamp(
       0.0,
       (count - visibleCount).toDouble(),
@@ -100,8 +98,6 @@ class HomePostMediaIndicator extends StatelessWidget {
                             ),
                           ),
                         ),
-                        // One highlight follows the finger while the strip catches
-                        // up, rather than remaining pinned in the centre.
                         Positioned(
                           key: const ValueKey('carousel-active-dot'),
                           left:
@@ -146,8 +142,6 @@ class _CarouselDotsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint();
-    // Paint only the visible dots and their neighbours, retaining each dot's
-    // absolute image index as it enters or leaves the clipped viewport.
     final first = (firstDot.floor() - 1).clamp(0, count - 1);
     final last = (firstDot + size.width / 12).ceil().clamp(0, count - 1);
     for (var index = first; index <= last; index++) {

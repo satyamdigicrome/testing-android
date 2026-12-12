@@ -4,8 +4,6 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/features/create_post/widgets/caption_editor/client_caption_toolbar.dart';
 
-/// A real rich-text editor. Its controller stores Quill Delta, so formatting is
-/// retained when leaving the screen; toolbar actions affect the selection.
 class CaptionEditor extends StatefulWidget {
   const CaptionEditor({
     super.key,

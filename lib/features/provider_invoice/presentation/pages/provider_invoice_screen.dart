@@ -31,7 +31,6 @@ import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 class ProviderInvoiceScreen extends StatefulWidget {
   const ProviderInvoiceScreen({super.key, this.orderId, this.backend = false});
 
-  /// Local CartCubit lookup when [backend] is false.
   final String? orderId;
   final bool backend;
 

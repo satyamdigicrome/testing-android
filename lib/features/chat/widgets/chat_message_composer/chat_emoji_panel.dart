@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import 'package:hywork/core/localization/app_string/app_string.dart';
 
-/// The picker uses the device's emoji glyphs; the OS keyboard remains available.
 class ChatEmojiPanel extends StatelessWidget {
   const ChatEmojiPanel({
     super.key,

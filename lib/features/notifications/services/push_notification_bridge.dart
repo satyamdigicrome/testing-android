@@ -12,11 +12,6 @@ import 'package:hywork/features/notifications/utils/open_notifications.dart';
 import 'package:hywork/features/notifications/utils/push_open_target.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
-/// Wires authenticated FCM foreground refresh and tap handling.
-///
-/// Swagger 0.20.0 documents FCM `data`: `type`, `targetType`, `targetId`,
-/// `notificationId`, and for chat `conversationId` / `messageId`. Taps open
-/// that destination when possible; otherwise the notifications inbox.
 class PushNotificationBridge extends StatefulWidget {
   const PushNotificationBridge({
     super.key,
@@ -65,7 +60,6 @@ class _PushNotificationBridgeState extends State<PushNotificationBridge>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Background FCM delivery does not hit onMessage; refresh badges on resume.
     if (state == AppLifecycleState.resumed) _scheduleRefresh();
   }
 

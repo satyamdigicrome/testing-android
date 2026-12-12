@@ -9,7 +9,6 @@ Color _bone(BuildContext context, double opacity) {
   );
 }
 
-/// Bottom carousel card skeleton matching the location result card layout.
 class SearchLocationCardSkeleton extends StatelessWidget {
   const SearchLocationCardSkeleton({super.key});
 
@@ -106,7 +105,6 @@ class SearchLocationCardSkeleton extends StatelessWidget {
   }
 }
 
-/// Neutral placeholder covering the map area while tiles initialize.
 class SearchLocationMapSkeleton extends StatelessWidget {
   const SearchLocationMapSkeleton({super.key});
 

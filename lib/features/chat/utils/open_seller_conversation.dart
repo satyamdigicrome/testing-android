@@ -12,7 +12,6 @@ import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 final Set<String> _openingUserIds = {};
 final Set<String> _openingChatIds = {};
 
-/// Opens the single backend conversation for [seller.id] via `POST /chats`.
 Future<void> openSellerConversation(
   BuildContext context,
   PostSeller seller,
@@ -44,7 +43,6 @@ Future<void> openSellerConversation(
   }
 }
 
-/// Opens an existing backend conversation by chat id (`GET /chats/{id}`).
 Future<void> openChatById(
   BuildContext context,
   String chatId, {

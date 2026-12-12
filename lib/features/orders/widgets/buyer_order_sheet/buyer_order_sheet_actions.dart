@@ -4,7 +4,6 @@ import 'package:hywork/core/localization/strings/receipt_strings.dart';
 import 'package:hywork/features/orders/cubit/order_detail_state.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 
-/// Buyer actions for an order notification. Seller mutations are not shown.
 class BuyerOrderSheetActions extends StatelessWidget {
   const BuyerOrderSheetActions({
     super.key,

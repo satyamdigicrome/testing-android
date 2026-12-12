@@ -28,14 +28,11 @@ class CreatePostGalleryScreen extends StatelessWidget {
   final GalleryTab initialTab;
   final String nextLabel;
 
-  /// Displays the real gallery layout during a dashboard swipe without
-  /// requesting media access before the user opens the route.
   final bool previewOnly;
   final bool prepareForPost;
 
   final VoidCallback? onClose;
 
-  // Supports selected photos, videos, and files.
   final ValueChanged<List<GalleryAttachment>>? onNext;
 
   @override
@@ -50,7 +47,6 @@ class CreatePostGalleryScreen extends StatelessWidget {
           },
         ),
 
-        // Holds post form data throughout this flow.
         BlocProvider<CreatePostCubit>(create: (_) => CreatePostCubit()),
         BlocProvider<PostCategoriesCubit>(
           create: (context) =>
@@ -113,13 +109,11 @@ class _CreatePostGalleryView extends StatelessWidget {
     );
     if (!context.mounted || attachments == null) return;
 
-    // Preserve the existing optional callback.
     if (onNext != null) {
       onNext!(attachments);
       return;
     }
 
-    // Reuse the same draft Cubit on the details route.
     final createPostCubit = context.read<CreatePostCubit>();
     final categoriesCubit = context.read<PostCategoriesCubit>();
 
@@ -166,7 +160,6 @@ class _CreatePostGalleryView extends StatelessWidget {
               body: SafeArea(
                 child: Column(
                   children: [
-                    // Close and Next header
                     ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 68),
                       child: Padding(

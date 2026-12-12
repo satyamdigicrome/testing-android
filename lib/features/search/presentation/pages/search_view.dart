@@ -13,7 +13,6 @@ import 'package:hywork/features/search/presentation/widgets/results/search_tabs.
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
 import 'package:hywork/features/posts/presentation/cubit/backend_posts_cubit.dart';
 
-/// Browsing grid by default; taps into the tabbed active-search experience.
 class SearchView extends StatefulWidget {
   const SearchView({
     super.key,
@@ -134,7 +133,6 @@ class _SearchViewState extends State<SearchView> {
     _focusNode.requestFocus();
   }
 
-  /// Empty-query content for the selected tab (never shared chips + feed).
   void _prepareEmptyTab(SearchTab tab) {
     switch (tab) {
       case SearchTab.posts:
@@ -144,7 +142,6 @@ class _SearchViewState extends State<SearchView> {
       case SearchTab.tags:
         unawaited(_search.loadTagDiscovery());
       case SearchTab.location:
-        // Explore page enriched with PublicPost coordinates (not nearby search).
         unawaited(_search.refreshLocation(''));
     }
   }
@@ -166,7 +163,6 @@ class _SearchViewState extends State<SearchView> {
       _prepareEmptyTab(tab);
       return;
     }
-    // selectTab resets showPostResults — load live tab content for the query.
     _runForTab(tab, query, committed: false);
   }
 
@@ -207,7 +203,6 @@ class _SearchViewState extends State<SearchView> {
 
     if (query.trim().isEmpty) {
       _search.clearQueryResults();
-      // Keep feed snapshot warm for browsing restore, but show tab content.
       _restoreFeed();
       _prepareEmptyTab(_search.state.tab);
       return;
@@ -272,7 +267,6 @@ class _SearchViewState extends State<SearchView> {
       text: cleaned,
       selection: TextSelection.collapsed(offset: cleaned.length),
     );
-    // Exact filter via GET /explore?tag=… (verified), not keyword search.
     _search.submit(cleaned, showPostResults: true, tag: cleaned);
     _loadPosts(cleaned, tag: cleaned);
     _focusNode.unfocus();
@@ -292,7 +286,6 @@ class _SearchViewState extends State<SearchView> {
     _controller.clear();
     _search.clearQueryResults();
     _requestedKey = null;
-    // Restore browsing feed data; active UI uses tab-specific empty content.
     _restoreFeed();
     if (_search.state.isActive) {
       _prepareEmptyTab(_search.state.tab);

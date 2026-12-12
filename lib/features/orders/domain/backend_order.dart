@@ -1,14 +1,5 @@
 import 'package:hywork/features/cart/domain/backend_cart.dart';
 
-/// Checkout body for `POST /orders`.
-///
-/// Omit [sellerIds] to order the whole cart. An empty list is rejected by the
-/// repository — the server has no cart-line selection field, only sellers.
-///
-/// [shippingMethod] and [address] are required by the server when the cart
-/// still has products. Service-only carts need neither.
-///
-/// [acceptPriceChanges] must stay false until the buyer explicitly confirms.
 class PlaceOrdersRequest {
   const PlaceOrdersRequest({
     this.sellerIds,
@@ -24,7 +15,6 @@ class PlaceOrdersRequest {
   final BackendDeliveryAddress? address;
   final String? buyerNote;
 
-  /// Request enum currently allows only cash on delivery.
   final BackendOrderPaymentMethod paymentMethod;
   final bool acceptPriceChanges;
 
@@ -46,7 +36,6 @@ class PlaceOrdersRequest {
   }
 }
 
-/// Delivery address for checkout and order detail.
 class BackendDeliveryAddress {
   const BackendDeliveryAddress({
     required this.fullName,
@@ -122,7 +111,6 @@ class BackendDeliveryAddress {
   }
 }
 
-/// Result of `POST /orders`. Amounts are whole rial.
 class PlaceOrdersResult {
   const PlaceOrdersResult({
     required this.orders,
@@ -134,10 +122,8 @@ class PlaceOrdersResult {
   final List<BackendOrderListItem> orders;
   final int ordersCount;
 
-  /// Sum of created order totals in rial.
   final int grandTotal;
 
-  /// Remaining cart after ordered lines were removed.
   final BackendCart cart;
 
   factory PlaceOrdersResult.fromJson(Map<String, dynamic> json) {
@@ -161,7 +147,6 @@ class PlaceOrdersResult {
   }
 }
 
-/// Paginated buyer or seller list from `GET /orders` or `GET /orders/sales`.
 class BackendOrderListPage {
   const BackendOrderListPage({
     required this.orders,
@@ -178,8 +163,6 @@ class BackendOrderListPage {
   final BackendOrderListCounts counts;
 
   factory BackendOrderListPage.fromJson(Map<String, dynamic> json) {
-    // GET /orders and GET /orders/sales return `items`. `orders` is only the
-    // POST /orders placement payload, parsed by [PlaceOrdersResult].
     final orders = json['items'] ?? json['orders'];
     final counts = json['counts'];
     if (orders is! List || counts is! Map) {
@@ -203,7 +186,6 @@ class BackendOrderListPage {
   }
 }
 
-/// Tab and status badge counts. Ignores tab/status filters; respects postType.
 class BackendOrderListCounts {
   const BackendOrderListCounts({
     required this.all,
@@ -251,7 +233,6 @@ class BackendOrderListCounts {
   }
 }
 
-/// Card summary for list and place-order responses. Amounts are whole rial.
 class BackendOrderListItem {
   const BackendOrderListItem({
     required this.id,
@@ -286,13 +267,10 @@ class BackendOrderListItem {
   final String? unknownStatus;
   final BackendCartListingType postType;
 
-  /// Present on buyer lists and place-order results.
   final BackendOrderParty? seller;
 
-  /// Present on seller sales lists.
   final BackendOrderParty? buyer;
 
-  /// Up to three preview rows; [itemsCount] is the full count.
   final List<BackendOrderListPreviewItem> items;
   final int itemsCount;
   final int quantity;
@@ -376,7 +354,6 @@ class BackendOrderListPreviewItem {
   final String? image;
   final int quantity;
 
-  /// Snapshot unit price in rial.
   final int unitPrice;
 
   factory BackendOrderListPreviewItem.fromJson(Map<String, dynamic> json) {
@@ -398,7 +375,6 @@ class BackendOrderListPreviewItem {
   }
 }
 
-/// Full order from detail and mutation responses. Amounts are whole rial.
 class BackendOrderDetail {
   const BackendOrderDetail({
     required this.id,
@@ -446,7 +422,6 @@ class BackendOrderDetail {
   final BackendOrderParty buyer;
   final BackendOrderParty seller;
 
-  /// Historical line snapshots. Do not replace with live catalog prices.
   final List<BackendOrderDetailItem> items;
   final int itemsCount;
   final int quantity;
@@ -583,11 +558,9 @@ class BackendOrderDetailItem {
   final String? image;
   final String? unit;
 
-  /// Snapshot unit price in rial.
   final int unitPrice;
   final int quantity;
 
-  /// Snapshot line total in rial.
   final int lineTotal;
   final BackendOrderItemReview? review;
   final bool canReview;
@@ -650,7 +623,6 @@ class BackendOrderCommission {
 
   final num rate;
 
-  /// Commission amount in rial. Seller-only.
   final int amount;
   final String status;
 
@@ -668,7 +640,6 @@ class BackendOrderCommission {
   }
 }
 
-/// Permissions from order detail. Unknown future flags are ignored.
 class BackendOrderActions {
   const BackendOrderActions({
     required this.canShip,
@@ -683,8 +654,6 @@ class BackendOrderActions {
   final bool canConfirm;
   final bool canCancel;
 
-  /// Present in the Disputes tag description; not yet in the OrderDetail schema.
-  /// Null means the server omitted it — do not treat that as permission.
   final bool? canDispute;
 
   factory BackendOrderActions.fromJson(Map<String, dynamic> json) {
@@ -856,7 +825,6 @@ enum BackendOrderActor {
   String get wire => name;
 }
 
-/// Values accepted by place-order today. List/detail may also return `online`.
 enum BackendOrderPaymentMethod {
   cashOnDelivery,
   online;

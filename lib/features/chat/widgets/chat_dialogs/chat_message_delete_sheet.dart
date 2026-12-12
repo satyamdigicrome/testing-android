@@ -5,8 +5,6 @@ import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart
 
 enum ChatMessageDeleteAction { deleteMyMessage }
 
-/// Confirms Swagger `DELETE /chats/{id}/messages/{messageId}` (“Delete my
-/// message”: soft `deleted: true`; peers get `chat:message_deleted`).
 Future<ChatMessageDeleteAction?> showChatMessageDeleteSheet(
   BuildContext context,
 ) {

@@ -6,7 +6,6 @@ import 'post_editor_media_state.dart';
 
 export 'post_editor_media_state.dart';
 
-/// Keeps unsaved media selections independent of platform storage and the draft.
 class PostEditorMediaCubit extends Cubit<PostEditorMediaState> {
   PostEditorMediaCubit(List<PostMedia> media)
     : super(PostEditorMediaState(retained: media));

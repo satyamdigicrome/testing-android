@@ -3,8 +3,6 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-/// Notifications removed on this device. The API has no delete route, so the
-/// inbox hides these ids after refresh instead of asking the server to drop them.
 class DismissedNotificationsStore {
   DismissedNotificationsStore(this._directory);
 

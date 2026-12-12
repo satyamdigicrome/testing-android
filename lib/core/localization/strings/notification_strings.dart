@@ -1,6 +1,5 @@
 import '../app_string/app_string.dart';
 
-/// English interface text for the notification preview and its accessibility labels.
 abstract final class NotificationStrings {
   static const title = "Notifications";
   static const search = "Search notifications";

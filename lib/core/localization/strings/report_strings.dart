@@ -1,6 +1,5 @@
 import 'package:hywork/features/reports/data/api_reports_repository.dart';
 
-/// Copy for the shared report sheet (Swagger reason enums only).
 abstract final class ReportStrings {
   static const report = 'Report';
   static const reportUser = 'Report user';

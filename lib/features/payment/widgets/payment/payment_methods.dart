@@ -15,7 +15,6 @@ class PaymentMethods extends StatelessWidget {
 
   final PaymentMethod selected;
 
-  /// When set, only these methods are listed. Defaults to bank options.
   final List<PaymentMethod>? methods;
   final String Function(PaymentMethod)? labelBuilder;
   final ValueChanged<PaymentMethod> onSelected;

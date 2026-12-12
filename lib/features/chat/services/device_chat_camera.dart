@@ -18,7 +18,6 @@ class DeviceChatCamera {
   }
 }
 
-/// Bridges a camera capture to the gallery's existing streaming file pipeline.
 final class CameraPhotoFile extends PlatformFile {
   CameraPhotoFile(this.xFile);
   @override

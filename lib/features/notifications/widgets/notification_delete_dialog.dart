@@ -4,7 +4,6 @@ import 'package:hywork/core/localization/strings/notification_strings.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 
-/// Confirms removal of one or more inbox notifications.
 Future<bool> showNotificationDeleteDialog(
   BuildContext context, {
   int count = 1,

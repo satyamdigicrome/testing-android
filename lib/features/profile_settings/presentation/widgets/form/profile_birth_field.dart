@@ -83,7 +83,6 @@ class _ProfileBirthFieldState extends State<ProfileBirthField> {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Title above the field (it used to be only a placeholder inside).
         const AppFieldTitle(ProfileEditStrings.birth),
         _field(context),
       ],
@@ -116,7 +115,6 @@ class _ProfileBirthFieldState extends State<ProfileBirthField> {
     decoration: InputDecoration(
       hintText: ProfileEditStrings.birthHint,
       hintTextDirection: TextDirection.ltr,
-      // Lighter than typed text so a placeholder never looks like a value.
       hintStyle: AppTextStyles.caption.copyWith(
         color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .4),
       ),

@@ -10,7 +10,6 @@ enum OrderCustomerField {
   postalCode,
 }
 
-/// Customer-entered checkout details; retained by the form and payment route.
 class OrderCustomerDetails {
   const OrderCustomerDetails({
     required this.name,

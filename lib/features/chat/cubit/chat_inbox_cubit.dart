@@ -70,7 +70,6 @@ class ChatInboxState {
   }
 }
 
-/// Inbox backed by `ApiChatsRepository` (`GET /chats` with `q` / page / limit).
 class ChatInboxCubit extends Cubit<ChatInboxState> {
   ChatInboxCubit(
     this._repository, {
@@ -209,7 +208,6 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
       (conversation) => conversation.id == conversationId,
     );
     if (index < 0) {
-      // Do not fabricate conversation metadata — refresh authoritative list.
       unawaited(_coalescedRefresh());
       return;
     }
@@ -248,7 +246,6 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
       unawaited(_coalescedRefresh());
       return;
     }
-    // Preview text is not keyed by message id — refresh metadata via REST.
     unawaited(_coalescedRefresh());
   }
 
@@ -306,11 +303,6 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     emit(state.copyWith(unreadOnly: !state.unreadOnly));
   }
 
-  /// Marks each **currently loaded** unread chat via `POST /chats/{id}/read`.
-  ///
-  /// There is no bulk mark-all chats endpoint in API 0.20.0. Never reports full
-  /// success when unloaded unread chats may remain (`hasMore`) or when
-  /// `GET /chats/unread-count` still reports unread after the attempt.
   Future<bool> markAllAsRead() async {
     if (isClosed || !isCurrentAccount()) return false;
     final coverageIncomplete = state.hasMore;
@@ -348,8 +340,6 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     return ok && failures == 0 && !stillLoadedUnread;
   }
 
-  /// Uses authoritative unread-count when available; never claims success while
-  /// more inbox pages (or a positive badge) indicate remaining unread chats.
   Future<bool> _confirmMarkAllComplete({
     required bool coverageIncomplete,
   }) async {
@@ -396,9 +386,6 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     emit(state.copyWith(conversations: updated));
   }
 
-  /// Deletes the selected chats on the server (`DELETE /chats/{id}`, for this
-  /// user only) and removes them from the inbox. Returns how many failed;
-  /// failed chats stay in the list.
   Future<int> dismissAll(Iterable<String> ids) async {
     if (isClosed || !isCurrentAccount()) return 0;
     final wanted = ids.toSet();
@@ -489,11 +476,8 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
         q: query.isEmpty ? null : query,
       );
       if (isClosed || revision != _listRevision || !isCurrentAccount()) return;
-      // Drop stale search responses when the query changed mid-flight.
       if (query != state.query.trim()) return;
 
-      // A page made only of hidden chats would blank the inbox. Skip ahead
-      // while the server still has older conversations.
       var skips = 0;
       while (skips < 4 &&
           result.items.isNotEmpty &&

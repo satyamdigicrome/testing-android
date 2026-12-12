@@ -1,6 +1,5 @@
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
-/// Swagger `ChatMessage.type`.
 abstract final class BackendChatMessageType {
   static const text = 'text';
   static const image = 'image';
@@ -8,7 +7,6 @@ abstract final class BackendChatMessageType {
   static const known = {text, image, system};
 }
 
-/// Swagger `ChatDetail.cannotSendReason` documented values.
 abstract final class ChatCannotSendReason {
   static const blockedByHywork = 'blocked_by_hywork';
   static const youBlockedUser = 'you_blocked_user';
@@ -22,14 +20,12 @@ abstract final class ChatCannotSendReason {
   };
 }
 
-/// Swagger `ChatMessage.deletedBy`.
 abstract final class ChatMessageDeletedBy {
   static const sender = 'sender';
   static const admin = 'admin';
   static const known = {sender, admin};
 }
 
-/// Other participant on a chat list/detail payload.
 class BackendChatUser {
   const BackendChatUser({
     required this.id,
@@ -69,7 +65,6 @@ class BackendChatUser {
   }
 }
 
-/// Swagger `ChatMessage`.
 class BackendChatMessage {
   const BackendChatMessage({
     required this.id,
@@ -161,7 +156,6 @@ class BackendChatMessage {
   }
 }
 
-/// Admin warning shown at the top of a chat.
 class BackendChatWarning {
   const BackendChatWarning({
     required this.id,
@@ -192,7 +186,6 @@ class BackendChatWarning {
   }
 }
 
-/// Temporary HyWork chat block metadata on `ChatDetail`.
 class BackendChatHyworkBlock {
   const BackendChatHyworkBlock({this.until, this.reason});
 
@@ -217,7 +210,6 @@ class BackendChatHyworkBlock {
   }
 }
 
-/// Swagger chat list row (subset of detail + last message).
 class BackendChatListItem {
   const BackendChatListItem({
     required this.id,
@@ -285,7 +277,6 @@ class BackendChatListItem {
   }
 }
 
-/// Swagger `ChatDetail`.
 class BackendChatDetail {
   const BackendChatDetail({
     required this.id,
@@ -379,7 +370,6 @@ class BackendChatDetail {
   }
 }
 
-/// Paginated `GET /chats` payload.
 class BackendChatsPage {
   const BackendChatsPage({
     required this.items,
@@ -429,7 +419,6 @@ class BackendChatsPage {
   }
 }
 
-/// Cursor page for `GET /chats/{id}/messages` (newest first).
 class BackendChatMessagesPage {
   const BackendChatMessagesPage({
     required this.items,
@@ -476,7 +465,6 @@ class BackendChatMessagesPage {
   }
 }
 
-/// `GET /chats/unread-count` — unread chats and messages.
 class BackendChatUnreadCount {
   const BackendChatUnreadCount({required this.chats, required this.messages});
 
@@ -493,7 +481,6 @@ class BackendChatUnreadCount {
   }
 }
 
-/// Confirmed `POST /chats/{id}/read` result.
 class MarkChatReadResult {
   const MarkChatReadResult({required this.read});
 
@@ -508,7 +495,6 @@ class MarkChatReadResult {
   }
 }
 
-/// Confirmed `POST /uploads?purpose=chat` result.
 class BackendChatUpload {
   const BackendChatUpload({
     required this.url,

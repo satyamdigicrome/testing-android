@@ -68,7 +68,6 @@ class TeamAttachmentsSection extends StatelessWidget {
 
         SizedBox(height: spacing),
 
-        // Existing image/video preview grid.
         SelectedMediaGrid(attachments: media),
 
         if (files.isNotEmpty) ...[

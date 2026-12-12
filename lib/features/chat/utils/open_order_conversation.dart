@@ -4,7 +4,6 @@ import 'package:hywork/shared/models/post/post_seller.dart';
 
 import 'open_seller_conversation.dart';
 
-/// Uses participant IDs, never a name or avatar comparison.
 PostSeller? orderChatContact(
   CartOrder order, {
   required String currentUserId,

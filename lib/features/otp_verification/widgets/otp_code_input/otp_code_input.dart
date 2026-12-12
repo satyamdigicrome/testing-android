@@ -1,4 +1,3 @@
-
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -22,7 +21,6 @@ class OtpCodeInput extends StatelessWidget {
     builder: (context, constraints) {
       final colors = Theme.of(context).colorScheme;
 
-      // Fit six OTP fields on smaller screens.
       final width = math.min(
         64.0,
         math.max(24.0, (constraints.maxWidth - 40) / 6),

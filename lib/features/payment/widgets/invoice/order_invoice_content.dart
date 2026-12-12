@@ -12,7 +12,6 @@ import 'package:hywork/features/payment/widgets/payment/payment_summary.dart';
 
 import 'invoice_metadata.dart';
 
-/// Both invoice views display the same immutable order snapshot.
 class OrderInvoiceContent extends StatelessWidget {
   const OrderInvoiceContent({super.key, required this.order, this.statusHint});
   final CartOrder order;

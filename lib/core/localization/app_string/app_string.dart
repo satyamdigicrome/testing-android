@@ -1,4 +1,3 @@
-/// English copy shared by screens, tooltips, and accessibility labels.
 abstract final class AppStrings {
   static const appName = 'HYWORK';
   static const appearance = "Appearance";
@@ -93,7 +92,6 @@ abstract final class AppStrings {
     ('Dimensions', '146.6 × 70.6 × 7.8 mm'),
   ];
 
-  // Creation flow, dialogs and post analytics.
   static const cancel = "Cancel";
   static const done = "Done";
   static const add = "Add";
@@ -292,7 +290,6 @@ abstract final class AppStrings {
   static String chartHelp(bool area) =>
       '${area ? totalViews : interactions} chart. Tap or drag to view values.';
 
-  /// Old locally saved posts can still contain the original English category.
   static String postCategory(String category) => switch (category) {
     'Product' || 'محصول' => product,
     'Services' || 'خدمات' => services,
@@ -303,7 +300,6 @@ abstract final class AppStrings {
       ? '${persianDigits((bytes / 1048576).toStringAsFixed(1))} MB'
       : '${persianDigits((bytes / 1024).ceil())} KB';
 
-  /// Display-only file labels; extensions and original filenames stay intact.
   static String fileTypeLabel(String extension) =>
       switch (extension.toUpperCase()) {
         'PDF' || 'DOC' || 'DOCX' || 'TXT' || 'RTF' || 'ODT' => document,
@@ -324,7 +320,6 @@ abstract final class AppStrings {
         _ => genericFile,
       };
 
-  // Chat controls and messages.
   static const chat = "Chats";
   static const chatOptions = "Chat options";
   static const showAllChats = "Show all chats";
@@ -382,7 +377,6 @@ abstract final class AppStrings {
   static const deleteChatHelp =
       "This will remove the conversation from your chat list.";
 
-  /// Swagger `DELETE …/messages/{messageId}` — “Delete my message”.
   static const deleteMyMessage = "Delete my message";
   static const deleteMyMessageQuestion = "Delete this message?";
   static const clearConversation = "Clear conversation";
@@ -401,7 +395,6 @@ abstract final class AppStrings {
   static const copyMessage = "Copy message";
   static const audioCall = "Audio call";
   static const videoCall = "Video call";
-  // Call screen previews; no media is captured or transmitted.
   static const callPreview = "Call preview";
   static const incomingCall = "Incoming call…";
   static const outgoingCall = "Calling…";
@@ -439,10 +432,8 @@ abstract final class AppStrings {
 
   static String inStock(int count) => '${persianDigits(count)} in stock';
 
-  /// English display formatting; keep the existing call sites compatible.
   static String persianDigits(Object value) => latinDigits(value);
 
-  /// Normalize user input without localizing API or storage values.
   static String latinDigits(Object value) {
     const persian = '۰۱۲۳۴۵۶۷۸۹';
     const arabic = '٠١٢٣٤٥٦٧٨٩';

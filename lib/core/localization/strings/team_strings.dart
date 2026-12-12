@@ -1,7 +1,6 @@
 import '../app_string/app_string.dart';
 
 abstract final class TeamStrings {
-  // Field titles and placeholders for the team forms.
   static const teamName = 'Team name';
   static const teamNameHint = 'e.g. Design team';
   static const description = 'Description';
@@ -32,7 +31,6 @@ abstract final class TeamStrings {
 
   static const selectMembers = 'Select team members';
 
-  /// Shown until backend group/team messaging is available.
   static const messagingUnavailable = 'هنوز در دسترس نیست';
 
   static String done(int count) => '${AppStrings.done} ($count)';

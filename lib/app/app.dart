@@ -25,10 +25,8 @@ import 'package:hywork/features/login/screens/login_screen.dart';
 import 'package:hywork/core/network/realtime/realtime_socket_binder.dart';
 import 'package:hywork/features/notifications/services/push_notification_bridge.dart';
 
-/// Root navigator key for authenticated push tap navigation.
 final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 
-/// Configures the app and connects it to its shared state.
 class MyApp extends StatelessWidget {
   const MyApp({
     super.key,
@@ -80,8 +78,6 @@ class _ThemedApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Logout (and 401-driven session clear) must leave the authenticated stack.
-    // MaterialApp.home is not rebuilt on SessionCubit changes, so navigate here.
     return BlocListener<SessionCubit, SessionState>(
       listenWhen: (previous, current) =>
           current.status == SessionStatus.unauthenticated &&
@@ -106,7 +102,6 @@ class _ThemedApp extends StatelessWidget {
             FlutterQuillLocalizations.delegate,
           ],
           navigatorObservers: [entranceRouteObserver],
-          // English testing locale with the existing control positions.
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
             value: Theme.of(context).appBarTheme.systemOverlayStyle!,
             child: Directionality(

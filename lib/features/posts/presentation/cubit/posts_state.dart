@@ -18,14 +18,9 @@ class PostsState {
   bool get isBusy => isPublishing || deletingPostId != null;
   PostItem? find(String id) => posts.where((item) => item.id == id).firstOrNull;
 
-  /// Records in the local profile dataset can be managed on this device.
-  /// Publication time is not an ownership flag. A remote adapter must enforce
-  /// owner identity when returning and mutating the profile's records.
   bool canManage(PostItem post) =>
       !isLoading && !loadFailed && find(post.id) != null;
 
-  /// Analytics belong to uploaded records in the current local profile.
-  /// Bundled examples and another seller's feed records do not qualify.
   bool canViewAnalytics(PostItem post) =>
       canManage(post) && find(post.id)?.isPublished == true;
 

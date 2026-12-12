@@ -12,7 +12,6 @@ import '../pages/edit_post_screen.dart';
 import '../widgets/actions/post_delete_sheet.dart';
 import '../widgets/actions/post_owner_actions_sheet.dart';
 
-/// Coordinates menu routes. Widgets display state; repositories own mutations.
 Future<void> managePostActions(
   BuildContext context,
   PostItem post, {
@@ -24,7 +23,6 @@ Future<void> managePostActions(
   }
 
   final posts = context.read<PostsCubit>();
-  // Refresh cards left in memory by hot reload from the old read-only dataset.
   final visible = posts.state.find(post.id);
   if (visible != null &&
       visible.media.isEmpty &&
@@ -92,8 +90,6 @@ Future<void> _manageBackendPost(
       if (updated != null) {
         final feed = context.read<FeedCubit?>();
         final own = context.read<OwnPostsCubit?>();
-        // Repo already withdrew non-published posts from public lists;
-        // review toast is shown on the edit screen after save.
         if (feed != null) unawaited(feed.refreshFromServer());
         if (own != null) unawaited(own.refresh());
         Navigator.of(context).pop(updated);

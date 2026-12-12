@@ -4,7 +4,6 @@ import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Shared header for the profile and location settings previews.
 class SettingsDetailHeader extends StatelessWidget
     implements PreferredSizeWidget {
   const SettingsDetailHeader({

@@ -4,12 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
 
-/// Displays vector icons, legacy PNGs, or cached network icons.
-///
-/// Inherits the current icon theme (black in light mode, white in dark mode).
-/// [selected] adds a subtle background without changing the foreground color.
-/// Buttons should provide their own tooltip/semantic label;
-/// use [semanticLabel] for standalone meaningful icons.
 class AppIcon extends StatelessWidget {
   const AppIcon(
     this.asset, {
@@ -27,7 +21,6 @@ class AppIcon extends StatelessWidget {
   final String? semanticLabel;
   final bool selected;
 
-  /// Local asset shown while a network [asset] loads / if it fails.
   final String? networkFallback;
 
   static bool _isNetwork(String value) {

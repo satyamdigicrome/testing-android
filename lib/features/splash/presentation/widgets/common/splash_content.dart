@@ -8,7 +8,6 @@ import 'package:hywork/shared/widgets/app_loader/app_loader.dart';
 
 import 'splash_brand.dart';
 
-/// Fit the reference on phones and larger displays; short windows can scroll.
 class SplashContent extends StatelessWidget {
   const SplashContent({super.key, this.status});
 

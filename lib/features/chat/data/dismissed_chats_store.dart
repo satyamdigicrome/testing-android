@@ -3,11 +3,6 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-/// Chats removed from this device's inbox.
-///
-/// Chats are deleted on the server with `DELETE /chats/{id}`; this store also
-/// keeps their ids so a list refresh that races the delete cannot bring them
-/// back. A later message for the same chat restores it.
 class DismissedChatsStore {
   DismissedChatsStore(this._directory);
 
@@ -25,8 +20,6 @@ class DismissedChatsStore {
 
   Future<({Set<String> ids, Set<String> unreadIds})> read() => _locked(_read);
 
-  /// Adds [unreadById] to the hidden set. The value is whether that chat was
-  /// unread, so the inbox badge can drop without a delete route.
   Future<({Set<String> ids, Set<String> unreadIds})> dismiss(
     Map<String, bool> unreadById,
   ) {
@@ -48,7 +41,6 @@ class DismissedChatsStore {
     });
   }
 
-  /// Puts [id] back in the inbox. No-op when it was not hidden.
   Future<({Set<String> ids, Set<String> unreadIds})> restore(String id) {
     return _locked(() async {
       final current = await _read();

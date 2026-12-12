@@ -30,7 +30,6 @@ class SellerOrderSheet extends StatelessWidget {
 
   final String orderId;
 
-  /// Context that opened the sheet — used after the sheet closes.
   final BuildContext hostContext;
   final bool Function() isCurrentAccount;
 
@@ -62,7 +61,6 @@ class SellerOrderSheet extends StatelessWidget {
     }
   }
 
-  /// Ship succeeds → completed dialog → auto-dismiss → close sheet.
   Future<void> _runShip(BuildContext context) async {
     final cubit = context.read<OrderDetailCubit>();
     final saved = await cubit.ship();

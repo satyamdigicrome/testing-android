@@ -141,8 +141,6 @@ class _ChatInboxViewState extends State<_ChatInboxView>
   @override
   void didPopNext() {
     _inboxVisible = true;
-    // Single refresh path when returning from a conversation (replaces a
-    // duplicate Navigator.then refresh that used to race this callback).
     _refreshOnFocus();
   }
 
@@ -190,7 +188,6 @@ class _ChatInboxViewState extends State<_ChatInboxView>
         inboxCubit.updateConversationPreview(conversation.id, message);
       },
     );
-    // Refresh is handled by didPopNext when the conversation route is popped.
   }
 
   @override

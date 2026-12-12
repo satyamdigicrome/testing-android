@@ -12,11 +12,6 @@ import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/widgets/app_back_button/app_back_button.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
-/// Team conversation shell.
-///
-/// Backend peer Chat APIs are one-to-one only. Group/team messaging has no
-/// supported contract yet, so this screen keeps the existing Team chat chrome
-/// and blocks simulated local sends.
 class TeamChatScreen extends StatelessWidget {
   const TeamChatScreen({
     super.key,

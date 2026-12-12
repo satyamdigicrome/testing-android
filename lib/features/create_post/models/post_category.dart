@@ -1,4 +1,3 @@
-/// A backend post category, separate from user-managed profile tabs.
 class PostCategory {
   const PostCategory({required this.key, required this.label, this.labelFa});
 

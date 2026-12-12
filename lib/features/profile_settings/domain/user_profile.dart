@@ -86,8 +86,6 @@ class UserProfile {
       gender: json['gender'] as String? ?? '',
       bio: json['bio'] as String? ?? '',
       businessType: json['businessType'] as String? ?? '',
-      // Older local profiles stored the bundled placeholder as their photo.
-      // Real uploaded images are durable file paths and stay unchanged.
       avatarPath: avatar.startsWith('assets/') ? defaultAvatar : avatar,
     );
   }

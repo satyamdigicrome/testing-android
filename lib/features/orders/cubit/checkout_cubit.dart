@@ -10,10 +10,6 @@ import 'package:hywork/features/orders/domain/backend_order.dart';
 import 'package:hywork/features/payment/models/payment_method.dart';
 import 'package:hywork/features/settings/data/api_settings_repository.dart';
 
-/// Checkout submission for `POST /orders`. Independent of CartCubit mutations.
-///
-/// Does not auto-retry place-orders. Unresolved outcomes block further submits
-/// for this account (memory + optional account-scoped flag file).
 class CheckoutCubit extends Cubit<CheckoutState> {
   CheckoutCubit(
     this._orders,
@@ -113,7 +109,6 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     emit(state.copyWith(selectedShippingKey: key));
   }
 
-  /// Snapshot the buyer-reviewed cart scope before navigating to payment.
   void rememberReviewedScope({required Set<String> checkoutIds}) {
     if (!isCurrentAccount()) return;
     _reviewedCheckoutIds = Set.unmodifiable(checkoutIds);
@@ -165,9 +160,6 @@ class CheckoutCubit extends Cubit<CheckoutState> {
     return blockers;
   }
 
-  /// Places COD orders when every safety gate passes.
-  ///
-  /// [acceptPriceChanges] must stay false until the buyer confirms new prices.
   Future<PlaceOrdersResult?> place({
     required List<CartItem> items,
     required Set<String> checkoutIds,

@@ -37,7 +37,6 @@ class PostDetailState {
   final bool isBookmarked;
   final int bookmarkAction;
 
-  /// Hundredths of a unit, matching the Cart quantity format.
   final int quantity;
   final PostItem? backendPost;
   final bool loadingDetail, detailError;
@@ -369,7 +368,6 @@ class PostDetailCubit extends Cubit<PostDetailState> {
     try {
       await repo.refreshCommentCount(id);
     } catch (_) {
-      /* Retain the last confirmed count. */
     }
   }
 

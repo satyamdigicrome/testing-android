@@ -41,7 +41,6 @@ class _PostEditorScheduleFieldState extends State<PostEditorScheduleField> {
     if (_fields.state.startsAt == null && _fields.state.endsAt == null) {
       return null;
     }
-    // Existing historical schedules may be retained when editing another field.
     if (_fields.state.startsAt == _original?.startsAt &&
         _fields.state.endsAt == _original?.endsAt) {
       return null;

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'app_shimmer.dart';
 
-/// The feed card uses a 43px author avatar followed by a full-width square image.
 class PostCardSkeleton extends StatelessWidget {
   const PostCardSkeleton({super.key});
 

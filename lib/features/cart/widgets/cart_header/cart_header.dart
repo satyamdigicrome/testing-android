@@ -53,7 +53,6 @@ class CartTabs extends StatelessWidget {
         children: [
           IntrinsicHeight(
             child: Row(
-              // Physical order is fixed. Do not reverse this list for RTL.
               textDirection: TextDirection.ltr,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -99,7 +98,6 @@ class CartTabs extends StatelessWidget {
   }
 }
 
-/// Left to right: Order history, Sales, Cart. Cart stays the default selection.
 const _physicalOrder = [CartTab.history, CartTab.sales, CartTab.cart];
 
 String _label(CartTab tab) => switch (tab) {

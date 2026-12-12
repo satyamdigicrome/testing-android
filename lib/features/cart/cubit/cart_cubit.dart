@@ -26,7 +26,6 @@ class CartCubit extends Cubit<CartState> {
       remote = true,
       super(CartState(currentUserId: localUser.id));
 
-  /// Memory cart for the team checkout preview. It never calls the cart API.
   CartCubit.preview(CartRepository source, {this.localUser = localPostSeller})
     : cartApi = null,
       orders = source,
@@ -37,13 +36,9 @@ class CartCubit extends Cubit<CartState> {
   final ApiCartRepository? cartApi;
   final bool remote;
 
-  /// Buyer and seller history until the orders API exists. Cart lines in this
-  /// file are not shown and are never uploaded.
   final CartRepository orders;
   static const undoDuration = Duration(seconds: 15);
 
-  /// Exact ids from the removed demo seed. Seller id alone is not used,
-  /// so a different line is kept even if it once pointed at that seller.
   static const _retiredDemoItemIds = {
     'training-1',
     'custom-2',
@@ -156,7 +151,6 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-  /// Real checkout is not available yet. This never writes a paid receipt.
   Future<CartOrder?> completeDemoPayment(PaymentDetails details, PaymentMethod method) async {
     return null;
   }
@@ -335,7 +329,6 @@ class CartCubit extends Cubit<CartState> {
     });
   }
 
-  /// Cart-list deletion offers undo; Home and Details bag toggles stay unchanged.
   Future<void> removeWithUndo(String id) async {
     if (remote) {
       final item = _item(id);
@@ -356,7 +349,6 @@ class CartCubit extends Cubit<CartState> {
     final index = state.items.indexWhere((item) => item.id == id);
     if (index < 0) return;
     final originalItems = [...state.items];
-    // Include earlier deletions so undoing several items preserves their order.
     for (final removal in state.removals.reversed) {
       _insertRestoredItem(originalItems, removal);
     }
@@ -516,7 +508,6 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-  // Called only by a verified payment result; demo completion never calls this.
   void confirmProductPayment(String id) =>
       _transitionOrder(id, CartOrderStatus.pendingPay, CartOrderStatus.accepted);
   void prepareProductOrder(String id) =>
@@ -541,7 +532,6 @@ class CartCubit extends Cubit<CartState> {
     _persist();
   }
 
-  /// Whole backend units only. 100 hundredths is 1. Fractions are rejected.
   int? _wholeUnits(int hundredths, {int? stock}) {
     if (hundredths <= 0 || hundredths % 100 != 0) return null;
     final units = hundredths ~/ 100;
@@ -590,10 +580,6 @@ class CartCubit extends Cubit<CartState> {
     }
   }
 
-  /// Apply a server cart returned from order placement.
-  ///
-  /// Waits for in-flight cart mutations so a stale checkout snapshot cannot
-  /// overwrite fresher line state.
   Future<void> applyServerCart(BackendCart cart) async {
     if (!remote || isClosed) return;
     await _mutations;

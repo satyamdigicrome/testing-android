@@ -81,8 +81,6 @@ class CartItemsList extends StatelessWidget {
   }
 }
 
-/// Reveals the delete action on a physical right-to-left swipe. The swipe
-/// itself does not remove the cart line.
 class CartSwipeTile extends StatefulWidget {
   const CartSwipeTile({
     super.key,

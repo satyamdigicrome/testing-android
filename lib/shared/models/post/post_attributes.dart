@@ -8,7 +8,6 @@ class PostFeature {
   final String name;
   final String value;
 
-  /// Explicit backend value, when its type is known; the display value stays text.
   final Object? apiValue;
   final String? unit;
   Map<String, dynamic> toJson() => {

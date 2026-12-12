@@ -8,7 +8,6 @@ import 'search_location_map.dart';
 import 'search_location_result_carousel.dart';
 import 'search_location_skeleton.dart';
 
-/// Location tab: map of verified public coordinates + swipeable result cards.
 class SearchLocationView extends StatelessWidget {
   const SearchLocationView({
     super.key,

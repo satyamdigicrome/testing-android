@@ -54,8 +54,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   String _networkError(DioException error, {required bool useEmail}) {
     final status = error.response?.statusCode;
-    // 503: phone login needs the backend SMS service. 429: wait time.
-    // Show the server's own message so testers see the real reason.
     if (status == 503 || status == 429) {
       final body = error.response?.data;
       final message = body is Map ? body['message'] : null;

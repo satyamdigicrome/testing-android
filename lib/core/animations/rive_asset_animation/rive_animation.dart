@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:rive/rive.dart' as rive;
 
-/// Reusable player for bundled .riv artwork, with a quiet loading/error fallback.
-/// Add the artwork to pubspec.yaml, then provide its asset path here.
 class RiveAssetAnimation extends StatefulWidget {
   const RiveAssetAnimation({
     super.key,

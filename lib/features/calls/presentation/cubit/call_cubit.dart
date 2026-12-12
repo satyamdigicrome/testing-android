@@ -167,7 +167,6 @@ class CallCubit extends Cubit<CallState> {
     try {
       await service.end();
     } catch (_) {
-      /* Still close the local call. */
     }
   }
 

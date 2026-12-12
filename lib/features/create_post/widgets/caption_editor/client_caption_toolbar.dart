@@ -5,14 +5,10 @@ import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Client artwork with Quill's existing selection, formatting, undo and redo
-/// callbacks. The document/Delta and the other toolbar controls are unchanged.
 QuillSimpleToolbarButtonOptions clientCaptionButtons(BuildContext context) {
   final labels = FlutterQuillLocalizations.of(context)!;
   QuillToolbarToggleStyleButtonOptions toggle(String asset, String tooltip) =>
       QuillToolbarToggleStyleButtonOptions(
-        // Quill resolves builders through a raw generic; accept dynamic at
-        // that boundary, then restore the concrete option type immediately.
         childBuilder: (dynamic _, dynamic value) {
           final extra = value as QuillToolbarToggleStyleButtonExtraOptions;
           return _CaptionIconButton(

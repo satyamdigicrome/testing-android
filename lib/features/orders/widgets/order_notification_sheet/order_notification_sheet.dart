@@ -10,7 +10,6 @@ import 'package:hywork/features/orders/domain/backend_order.dart';
 import 'package:hywork/features/orders/widgets/buyer_order_sheet/buyer_order_sheet.dart';
 import 'package:hywork/features/orders/widgets/seller_order_sheet/seller_order_sheet.dart';
 
-/// Chooses the buyer or seller sheet from `GET /orders/{id}` role.
 class OrderNotificationSheet extends StatelessWidget {
   const OrderNotificationSheet({
     super.key,

@@ -35,7 +35,6 @@ Future<List<GalleryAttachment>?> pickChatGallery(
   ),
 );
 
-/// Routes picker UI and returns values; the conversation owns all send guards.
 Future<ChatAttachmentSelection?> pickChatAttachment(
   BuildContext context, {
   GalleryCubit Function()? galleryFactory,

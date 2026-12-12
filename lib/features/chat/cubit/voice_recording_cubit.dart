@@ -130,7 +130,6 @@ class VoiceRecordingCubit extends Cubit<VoiceRecordingState> {
       await recorder.cancel();
       if (path != null) await recorder.discard(path);
     } catch (_) {
-      /* Leave the draft unsent even if a native cancellation fails. */
     }
     if (_valid(operation)) emit(const VoiceRecordingState());
   }

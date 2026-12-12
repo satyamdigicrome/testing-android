@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// English testing locale with the existing feature wrapper API.
 class PersianFeature extends StatelessWidget {
   const PersianFeature({super.key, required this.child});
   final Widget child;

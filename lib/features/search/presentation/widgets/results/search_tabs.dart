@@ -3,7 +3,6 @@ import 'package:hywork/core/localization/strings/search_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/search/presentation/cubit/search_state.dart';
 
-/// Underline-style Location | Tags | Accounts | Posts tabs.
 class SearchTabs extends StatelessWidget {
   const SearchTabs({
     super.key,

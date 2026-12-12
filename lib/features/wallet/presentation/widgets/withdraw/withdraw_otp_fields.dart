@@ -9,7 +9,6 @@ import 'package:hywork/core/localization/strings/wallet_strings.dart';
 
 import 'wallet_text_field.dart';
 
-/// Local countdown preview only. No OTP is generated, sent, or verified.
 class WithdrawOtpFields extends StatefulWidget {
   const WithdrawOtpFields({super.key});
   @override

@@ -1,5 +1,3 @@
-/// A user-managed profile tab. IDs never change when a tab is renamed.
-/// "All" is a virtual filter, so it is never stored as a category.
 class ProfileCategory {
   const ProfileCategory({
     required this.id,
@@ -43,7 +41,6 @@ class ProfileCategory {
   }
 }
 
-/// Counts describe server posts, independently of the device's local post grid.
 class ProfileCategoryList {
   const ProfileCategoryList({
     this.items = const [],

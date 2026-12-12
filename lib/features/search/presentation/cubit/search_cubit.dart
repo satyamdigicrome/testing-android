@@ -6,7 +6,6 @@ import 'search_state.dart';
 
 export 'search_state.dart';
 
-/// Search query, presentation mode, tabs, suggestions, and people results.
 class SearchCubit extends Cubit<SearchState> {
   SearchCubit([this.repository]) : super(const SearchState());
   final ApiPostsRepository? repository;
@@ -82,7 +81,6 @@ class SearchCubit extends Cubit<SearchState> {
     );
   }
 
-  /// Posts tab live suggestions (post/product/service only — not accounts).
   Future<void> loadSuggestions(String query) async {
     final repo = repository;
     final trimmed = query.trim();
@@ -116,7 +114,6 @@ class SearchCubit extends Cubit<SearchState> {
     }
   }
 
-  /// Empty Tags tab: tags from explore posts, then authoritative explore totals.
   Future<void> loadTagDiscovery() async {
     final repo = repository;
     if (repo == null) return;
@@ -154,8 +151,6 @@ class SearchCubit extends Cubit<SearchState> {
     }
   }
 
-  /// Tags tab: only backend-identified tags (suggestion `source=tag` and/or
-  /// tags on matching posts). Never promotes generic suggestion terms.
   Future<void> loadTagSuggestions(String query) async {
     final repo = repository;
     final trimmed = query.trim();
@@ -218,7 +213,6 @@ class SearchCubit extends Cubit<SearchState> {
     );
   }
 
-  /// Empty Posts tab: explore listing titles (not unclassified popular/trending).
   Future<void> loadPostDiscovery() async {
     final repo = repository;
     if (repo == null) return;
@@ -241,7 +235,6 @@ class SearchCubit extends Cubit<SearchState> {
             suggestions: [for (final item in items) item.text],
             suggestionsLoading: false,
             suggestionsError: false,
-            // Keep legacy flags so older UI paths stay coherent.
             popularLoaded: true,
             trendingLoaded: true,
             popularLoading: false,
@@ -267,7 +260,6 @@ class SearchCubit extends Cubit<SearchState> {
     }
   }
 
-  /// Posts empty-tab discovery entry point (explore titles).
   void loadDiscovery() {
     loadPostDiscovery();
   }
@@ -359,8 +351,6 @@ class SearchCubit extends Cubit<SearchState> {
     );
   }
 
-  /// Empty Accounts tab: request `GET /search?type=users` with an empty query.
-  /// A 400 means the server requires search text; other failures surface as retry.
   Future<void> loadAccountDiscovery() async {
     final repo = repository;
     if (repo == null) {
@@ -550,8 +540,6 @@ class SearchCubit extends Cubit<SearchState> {
     emit(state.copyWith(locationSelectedId: id));
   }
 
-  /// Loads explore (empty query) or keyword search posts, then keeps only those
-  /// with verified PublicPost coordinates. Not viewport/radius search.
   Future<void> refreshLocation(String query) async {
     final repo = repository;
     if (repo == null) {

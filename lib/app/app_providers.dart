@@ -49,7 +49,6 @@ import 'package:hywork/features/reports/data/api_reports_repository.dart';
 import 'package:hywork/features/profile_settings/domain/user_profile_repository.dart';
 import 'package:hywork/features/profile_settings/presentation/cubit/user_profile_cubit.dart';
 
-/// Creates and owns the Cubits shared across the app.
 class AppProviders extends StatelessWidget {
   const AppProviders({
     super.key,
@@ -134,7 +133,6 @@ class AppProviders extends StatelessWidget {
             InMemoryTeamsRepository.instance.useAccount(account);
           },
           child: BlocBuilder<SessionCubit, SessionState>(
-            // Dispose account state and the navigation stack only on logout.
             buildWhen: (previous, current) =>
                 previous.accountRevision != current.accountRevision,
             builder: (context, session) =>
@@ -330,7 +328,6 @@ class AppProviders extends StatelessWidget {
                                 child: MultiBlocProvider(
                                   key: ValueKey(session.accountRevision),
                                   providers: [
-                                    // Account data stays lazy until session validation opens Dashboard.
                                     BlocProvider(
                                       create: (context) => FeedCubit(
                                         context.read<ApiPostsRepository>(),

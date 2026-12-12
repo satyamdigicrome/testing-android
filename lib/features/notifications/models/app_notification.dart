@@ -1,10 +1,5 @@
 import 'package:flutter/widgets.dart';
 
-/// Notification display data for the inbox UI.
-///
-/// Backend records map [id] to the notification UUID. Navigation uses
-/// [targetType]/[targetId], never the record id. Cart-derived helpers may still
-/// populate [orderId]/[asProvider] when used outside the API inbox.
 class AppNotification {
   const AppNotification({
     required this.id,

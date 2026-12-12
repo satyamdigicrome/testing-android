@@ -10,8 +10,6 @@ import 'package:hywork/features/post_analytics/presentation/cubit/post_analytics
 import 'package:hywork/features/post_detail/presentation/cubit/post_detail_cubit.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 
-/// A view is one opening of a published post. Watch time excludes covered routes
-/// and background time, and segments share a session ID for accurate averages.
 class PostDetailActivityTracker extends StatefulWidget {
   const PostDetailActivityTracker({
     super.key,
@@ -119,7 +117,6 @@ class _PostDetailActivityTrackerState extends State<PostDetailActivityTracker>
             previous.isLiked != current.isLiked ||
             previous.bookmarkAction != current.bookmarkAction,
         listener: (context, state) {
-          // Count positive actions, rather than counting removal as another like/save.
           if (state.isLiked && !_liked) {
             _record(AnalyticsEventType.interaction, source: 'like');
           }
@@ -135,7 +132,6 @@ class _PostDetailActivityTrackerState extends State<PostDetailActivityTracker>
   int _bookmarkAction = 0;
 }
 
-/// An impression occurs when at least half a post card becomes visible.
 class PostImpressionTracker extends StatefulWidget {
   const PostImpressionTracker({
     super.key,

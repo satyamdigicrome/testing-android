@@ -7,15 +7,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
-/// Firebase Cloud Messaging bootstrap (traditional FCM registration token).
-///
-/// Swagger `POST /notifications/devices` requires `FirebaseMessaging.getToken()`.
-/// Do not mix this with FID `register()` / `onRegistered`.
-///
-/// Designed so push setup can never block or crash app launch:
-/// - [bindBackgroundHandler] is sync and cheap (call before [runApp])
-/// - [initialize] never throws; call it without awaiting after [runApp]
-/// - iOS remote push stays deferred until APNs / paid Apple team is ready
 class PushNotifications {
   PushNotifications._();
 
@@ -45,7 +36,6 @@ class PushNotifications {
   static void Function(RemoteMessage message)? onForegroundMessage;
   static void Function(RemoteMessage message)? onNotificationOpened;
 
-  /// Local tray tap with JSON payload of documented FCM `data` fields.
   static void Function(String payload)? onLocalPayloadOpened;
   static String? activeConversationId;
   static Future<void> Function()? refreshActiveConversation;
@@ -54,15 +44,12 @@ class PushNotifications {
   static String? get fcmToken => _fcmToken;
   static Stream<String> get onToken => _tokenController.stream;
 
-  /// Remote device registration is production-ready on Android only for now.
   static bool get remotePushSupported =>
       debugRemotePushSupported ?? (!kIsWeb && Platform.isAndroid);
 
-  /// Test-only override for [remotePushSupported].
   @visibleForTesting
   static bool? debugRemotePushSupported;
 
-  /// Test-only FCM token injection (never logs the value).
   @visibleForTesting
   static void debugSetToken(String? token) {
     final value = token?.trim();
@@ -73,15 +60,12 @@ class PushNotifications {
     _setToken(value);
   }
 
-  /// Must run before [runApp]. Safe to call more than once.
   static void bindBackgroundHandler() {
     if (kIsWeb || _backgroundBound) return;
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     _backgroundBound = true;
   }
 
-  /// Configures permissions, local notifications, and FCM token listeners.
-  /// Never throws. Safe to call without awaiting.
   static Future<void> initialize() async {
     if (kIsWeb || _ready || _initializing) return;
     _initializing = true;
@@ -91,7 +75,6 @@ class PushNotifications {
       await _setupLocalNotifications();
 
       if (!remotePushSupported) {
-        // iOS: keep Firebase Core + local notifications; skip APNs/FCM token.
         _ready = true;
         return;
       }
@@ -113,8 +96,6 @@ class PushNotifications {
         return;
       }
 
-      // Swagger 0.20.0 POST /notifications/devices requires the traditional FCM
-      // registration token from getToken(), not the FID from register().
       // ignore: deprecated_member_use
       _tokenRefreshSub ??= _messaging.onTokenRefresh.listen(_setToken);
       // ignore: deprecated_member_use
@@ -143,10 +124,8 @@ class PushNotifications {
     if (!_tokenController.isClosed) _tokenController.add(value);
   }
 
-  /// Status-bar / small icon: white alpha silhouette (required by Android).
   static const _androidSmallIcon = '@drawable/ic_stat_hywork';
 
-  /// Expanded notification app mark (full-color launcher is fine here).
   static const _androidLargeIcon = DrawableResourceAndroidBitmap(
     '@mipmap/ic_launcher',
   );
@@ -166,7 +145,6 @@ class PushNotifications {
           AndroidFlutterLocalNotificationsPlugin
         >();
     await android?.createNotificationChannel(_androidChannel);
-    // Android 13+ blocks tray/local alerts until POST_NOTIFICATIONS is granted.
     await android?.requestNotificationsPermission();
   }
 
@@ -258,7 +236,6 @@ class PushNotifications {
     }
   }
 
-  /// Delivers any cold-start / early taps once a navigation handler is ready.
   static void flushPendingOpens() {
     final handler = onNotificationOpened;
     if (handler == null || _pendingOpens.isEmpty) return;
@@ -273,7 +250,6 @@ class PushNotifications {
     }
   }
 
-  /// Encodes documented FCM `data` so local tray taps can deep-link.
   static String _localPayloadFor(RemoteMessage message) {
     if (message.data.isNotEmpty) {
       try {
@@ -294,8 +270,6 @@ class PushNotifications {
     return true;
   }
 
-  /// Only suppresses a local alert when the data map already contains the
-  /// active conversation id as a value. Does not invent field names.
   static bool _looksLikeActiveConversation(
     RemoteMessage message,
     String activeId,
@@ -309,6 +283,4 @@ class PushNotifications {
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  // Keep lightweight. Notification messages are displayed by the OS/FCM plugin.
-  // Do not touch Cubits, BuildContext, or chat polling from this isolate.
 }

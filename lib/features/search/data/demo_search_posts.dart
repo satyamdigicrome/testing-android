@@ -1,7 +1,6 @@
 import 'package:hywork/core/localization/strings/search_strings.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 
-/// One local example card. Every image path and price is written out below.
 class DemoSearchPost {
   const DemoSearchPost({
     required this.title,
@@ -25,7 +24,6 @@ class DemoSearchPost {
   final bool isPreOrder;
 }
 
-// Explicit frontend provider identities, keyed independently of post/city/name.
 const aryaSearchSeller = PostSeller(
   id: 'provider-plumbing-arya',
   name: 'Arya Plumbing',
@@ -42,8 +40,6 @@ const sepehrSearchSeller = PostSeller(
   avatarAsset: 'assets/img3.png',
 );
 
-// These images already exist in assets/. No images are downloaded or generated.
-// These are frontend examples, not real listings from a server.
 const demoSearchPosts = [
   DemoSearchPost(
     seller: aryaSearchSeller,

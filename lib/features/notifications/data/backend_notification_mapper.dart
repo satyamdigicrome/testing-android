@@ -2,7 +2,6 @@ import 'package:hywork/core/localization/strings/notification_strings.dart';
 import 'package:hywork/features/notifications/models/app_notification.dart';
 import 'package:hywork/features/notifications/models/backend_notification.dart';
 
-/// Maps Swagger notification records into existing inbox display models.
 AppNotification appNotificationFromBackend(BackendNotification notification) {
   return AppNotification(
     id: notification.id,

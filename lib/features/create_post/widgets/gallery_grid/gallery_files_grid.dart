@@ -44,7 +44,6 @@ class GalleryFilesGrid extends StatelessWidget {
               mainAxisExtent: 90 + MediaQuery.textScalerOf(context).scale(10),
             ),
             delegate: SliverChildBuilderDelegate((context, index) {
-              // First tile: add more documents.
               if (index == 0) {
                 return Material(
                   color: colors.surfaceContainerHighest,

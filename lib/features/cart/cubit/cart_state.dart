@@ -40,8 +40,6 @@ class CartState {
   final int charges;
   final bool loading, storageError;
 
-  /// Backend itemsTotal converted for [cartMoney]: rial × 10.
-  /// Null on the team preview, which has no server cart.
   final int? serverPayableHundredths;
   final CartOrderStatus? statusFilter;
   List<CartItem> get visibleItems =>
@@ -66,8 +64,6 @@ class CartState {
       serverPayableHundredths ??
       items.where((item) => item.payable).fold(0, (sum, item) => sum + item.total);
 
-  /// Full payable cart uses the server itemsTotal. A smaller selection uses
-  /// each selected line's server lineTotal.
   int _payableGoods(Iterable<CartItem> selected) {
     final payable = selected.where((item) => item.payable).toList();
     final payableCount = items.where((item) => item.payable).length;

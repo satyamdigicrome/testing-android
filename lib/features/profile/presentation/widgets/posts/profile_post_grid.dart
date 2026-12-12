@@ -176,8 +176,6 @@ class _ProfilePostGridState extends State<ProfilePostGrid> {
           builder: (context, responsive) {
             final width = responsive.width;
 
-            // Keep 3 columns as in Figma on normal phones.
-            // Use 2 only on exceptionally narrow displays.
             final textScale = (MediaQuery.textScalerOf(context).scale(14) / 14)
                 .clamp(1.0, double.infinity);
             final maxColumns = responsive.gridColumns.clamp(1, 3);

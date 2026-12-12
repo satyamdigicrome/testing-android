@@ -10,7 +10,6 @@ import '../document_compressor/document_compressor.dart';
 
 enum MediaCompressionKind { image, video, document }
 
-/// One policy for app-owned upload copies. Picker originals are never modified.
 class MediaCompressor {
   static Future<void> _videoQueue = Future.value();
   static const imageQuality = 82;
@@ -44,7 +43,6 @@ class MediaCompressor {
     return MediaCompressionKind.document;
   }
 
-  /// Replaces only an app-owned copy, and only with a smaller valid result.
   Future<File> compressOwnedFile(
     File source, {
     MediaCompressionKind? kind,
@@ -55,9 +53,7 @@ class MediaCompressor {
     }
     final type = kind ?? kindFor(source.path);
     var extension = p.extension(source.path).toLowerCase();
-    // Preserve animated images rather than flattening them to a still frame.
     if (extension == '.gif') return source;
-    // PNG encoding also preserves transparency in still WebP images.
     var png = extension == '.png' || extension == '.webp';
     if (type == MediaCompressionKind.image) {
       final header = await _imageHeader(source);
@@ -125,7 +121,6 @@ class MediaCompressor {
         }
       }
     } catch (error) {
-      // A failed or unsupported optimization must not lose a selected upload.
       debugPrint('Media compression kept original (${error.runtimeType}).');
     } finally {
       if (!accepted && await candidate.exists()) await candidate.delete();

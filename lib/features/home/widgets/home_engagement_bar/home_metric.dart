@@ -22,7 +22,6 @@ class HomeMetric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Display engagement counts with English digits, including legacy values.
     final displayedCount = PostDetailStrings.persianDigits(
       AppStrings.persianDigits(count),
     );

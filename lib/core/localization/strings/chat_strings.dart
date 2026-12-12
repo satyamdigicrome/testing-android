@@ -1,6 +1,5 @@
 import '../app_string/app_string.dart';
 
-/// English interface text for Chat Phase 2 REST integration.
 abstract final class ChatStrings {
   static const loadFailed = 'Could not load chats. Please try again.';
   static const messagesLoadFailed =
@@ -17,7 +16,6 @@ abstract final class ChatStrings {
   static const unsupportedAttachment =
       'Only JPG, PNG or WebP photos up to 5 MB can be sent.';
 
-  /// Localized typing status for the existing conversation header subtitle slot.
   static String typingLabel({required bool english}) =>
       english ? typing : typingFa;
   static const clearUnavailable =
@@ -30,8 +28,6 @@ abstract final class ChatStrings {
   static String selectedCount(int count) =>
       '${AppStrings.persianDigits(count)} selected';
 
-  /// Swagger soft-delete: own message stays as `deleted: true` with no text;
-  /// peers are notified via `chat:message_deleted`.
   static const deleteMyMessageHelp = 'This removes your message from the chat.';
   static const cannotSendBlockedByHywork =
       'Messaging is temporarily restricted by HyWork.';

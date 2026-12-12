@@ -15,7 +15,6 @@ import 'package:hywork/shared/widgets/app_button/app_button.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
-/// Explicit demo handoff. This never calls a bank or confirms a real payment.
 class PaymentGatewayScreen extends StatefulWidget {
   const PaymentGatewayScreen({
     super.key,

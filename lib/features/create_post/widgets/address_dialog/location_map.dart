@@ -21,7 +21,6 @@ class LocationMap extends StatefulWidget {
   final LatLng? point;
   final ValueChanged<LatLng> onPointSelected;
 
-  /// Allows local/offline tile sources as well as network tiles.
   final TileProvider? tileProvider;
   final double bottomOverlayHeight;
   static const defaultCenter = LatLng(35.6892, 51.3890);

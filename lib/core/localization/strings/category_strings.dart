@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import 'profile_post_strings.dart';
 
-/// Category copy shared by Create Post and Profile.
 class CategoryStrings {
   const CategoryStrings(this.english);
   factory CategoryStrings.of(BuildContext context) =>

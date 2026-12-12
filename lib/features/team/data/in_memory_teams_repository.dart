@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:hywork/features/team/domain/team_request.dart';
 import 'package:hywork/features/team/domain/team_workspace.dart';
 
-/// Session-only team previews. No disk or network operations.
 class InMemoryTeamsRepository {
   InMemoryTeamsRepository();
   static final instance = InMemoryTeamsRepository();

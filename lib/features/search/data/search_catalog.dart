@@ -2,10 +2,8 @@ import 'package:hywork/core/localization/strings/search_strings.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 
-/// Published account-owned posts until a backend catalogue is connected.
 abstract final class SearchCatalog {
   static String normalize(String value) {
-    // Accept Persian/Arabic keyboard variants and Persian half-spaces.
     return value
         .toLowerCase()
         .replaceAll('ي', 'ی')
@@ -30,8 +28,6 @@ abstract final class SearchCatalog {
     final words = normalize(query).split(' ');
     return posts.where((post) {
       if (!post.isPublished) return false;
-      // Local posts have a free-form address, not a structured city field.
-      // Keep them discoverable instead of assigning the demo catalogue's city.
       final text = normalize(
         '${post.title} ${SearchStrings.display(post.title)} ${SearchStrings.searchLabel(post.title)} '
         '${post.caption} ${post.category} ${post.details.tags.join(' ')}',

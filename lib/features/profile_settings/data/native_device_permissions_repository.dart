@@ -3,8 +3,6 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../domain/device_permissions_repository.dart';
 
-/// Reads access only. Changes are made by the user in OS settings, preserving
-/// the permission requests already owned by Gallery, Chat and location picking.
 class NativeDevicePermissionsRepository implements DevicePermissionsRepository {
   DeviceAccessStatus _status(PermissionStatus status) {
     if (status.isGranted) {

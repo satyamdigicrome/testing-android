@@ -205,7 +205,6 @@ class PostAnalyticsReport {
     );
   }
 
-  /// Reference fixtures are restricted to sample posts and marked in the UI.
   factory PostAnalyticsReport.sample(AnalyticsPeriod period) {
     const purple = [
       0,

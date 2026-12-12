@@ -2,7 +2,6 @@ import 'package:hywork/shared/models/local_identity.dart';
 
 import '../models/cart_order.dart';
 
-/// One profile can be the buyer on one order and provider on another.
 abstract final class OrderAccess {
   static const _activePurchaseStatuses = {
     CartOrderStatus.paid,

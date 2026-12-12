@@ -6,7 +6,6 @@ import 'package:hywork/features/orders/cubit/order_detail_state.dart';
 import 'package:hywork/features/orders/data/api_orders_repository.dart';
 import 'package:hywork/features/payment/screens/invoice/invoice_screen.dart';
 
-/// Opens the existing buyer invoice for a backend order id.
 Future<void> openBuyerOrder(BuildContext context, String orderId) async {
   final session = context.read<SessionCubit>();
   final api = context.read<ApiOrdersRepository>();

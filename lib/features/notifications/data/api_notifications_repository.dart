@@ -4,11 +4,6 @@ import 'package:hywork/core/security/secure_token/secure_token.dart';
 import 'package:hywork/features/notifications/models/backend_notification.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
-/// Authenticated notification REST client (Swagger Notifications).
-///
-/// Includes device registration (`POST`/`DELETE /notifications/devices`).
-/// Account-scoped via [isCurrentAccount]; stale responses after logout /
-/// switch are rejected.
 class ApiNotificationsRepository {
   ApiNotificationsRepository(
     this._apiClient,
@@ -58,7 +53,6 @@ class ApiNotificationsRepository {
     }
   }
 
-  /// `GET /notifications` — newest first; optional page `unreadCount`.
   Future<BackendNotificationsPage> list({
     int page = 1,
     int limit = 20,
@@ -84,7 +78,6 @@ class ApiNotificationsRepository {
     return BackendNotificationsPage.fromJson(data);
   }
 
-  /// `GET /notifications/unread-count` — never fabricates zero on failure.
   Future<int> unreadCount() async {
     final response = await _request(
       (token) => _apiClient.get('notifications/unread-count', token: token),
@@ -100,7 +93,6 @@ class ApiNotificationsRepository {
     return count;
   }
 
-  /// `POST /notifications/read` — send [ids] and/or [markAll].
   Future<MarkNotificationsReadResult> markRead({
     List<String>? ids,
     bool markAll = false,
@@ -145,7 +137,6 @@ class ApiNotificationsRepository {
     return MarkNotificationsReadResult.fromJson(data);
   }
 
-  /// `POST /notifications/devices` — traditional FCM registration token.
   Future<DeviceRegistrationResult> registerDevice({
     required String fcmToken,
     required String platform,
@@ -175,7 +166,6 @@ class ApiNotificationsRepository {
     return DeviceRegistrationResult.fromJson(data);
   }
 
-  /// `DELETE /notifications/devices` — stop push for this FCM token.
   Future<DeviceRemovalResult> unregisterDevice({
     required String fcmToken,
   }) async {

@@ -1,8 +1,5 @@
 import 'dart:io';
 
-/// Account-scoped flag that a place-orders outcome is still unresolved.
-///
-/// Stores only a boolean marker — no cart contents, address, or payment data.
 class CheckoutUnresolvedStore {
   CheckoutUnresolvedStore(this._directory);
 
@@ -28,7 +25,6 @@ class CheckoutUnresolvedStore {
         await file.delete();
       }
     } catch (_) {
-      // Best-effort only — in-memory unresolved still protects the session.
     }
   }
 }

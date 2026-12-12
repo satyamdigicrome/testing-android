@@ -4,35 +4,26 @@ import 'package:hywork/features/orders/domain/backend_order.dart';
 import 'package:hywork/features/settings/domain/backend_settings.dart';
 
 enum CheckoutBlocker {
-  /// Selected cart lines are not a whole cart or exact seller group.
   partialLineSelection,
 
-  /// Products need a shipping method and none is selected/available.
   shippingSelection,
 
-  /// Settings omit cash_on_delivery.
   paymentUnsupported,
 
-  /// Settings failed to load.
   settingsUnavailable,
 
-  /// A previous place-orders call has no confirmed outcome.
   unresolvedSubmission,
 
-  /// Checkout selection includes problem / unpaid lines.
   problematicItems,
 
-  /// Cart no longer matches the reviewed snapshot.
   scopeChanged,
 
-  /// Payment method is not cash on delivery.
   paymentMethod,
 }
 
 class CheckoutPlacementPlan {
   const CheckoutPlacementPlan({required this.items, this.sellerIds});
 
-  /// Null [sellerIds] means the whole cart (omit the field).
   final List<String>? sellerIds;
   final List<CartItem> items;
 

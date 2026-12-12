@@ -1,6 +1,5 @@
 import 'package:hywork/core/localization/app_string/app_string.dart';
 
-/// Persian labels shared by Profile Settings and its detail screens.
 abstract final class ProfileSettingsStrings {
   static const title = 'تنظیمات';
   static const logout = 'خروج';

@@ -69,7 +69,6 @@ class PostAnalyticsCubit extends Cubit<PostAnalyticsState> {
       emit(
         PostAnalyticsState(events: events, storageError: state.storageError),
       );
-      // Never overwrite an unreadable history with a new empty history.
       if (!_historyReadable) return;
       try {
         await repository.save(events);

@@ -16,11 +16,6 @@ import 'package:hywork/features/chat/utils/chat_account_scope.dart';
 import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/profile/data/api_public_profile_repository.dart';
 
-/// Route-scoped BLoC wiring for a peer conversation.
-///
-/// Reuses account-scoped [ApiChatsRepository], [ApiPublicProfileRepository] and
-/// [RealtimeSocketClient] from the tree. Creates conversation, recording and
-/// playback Cubits for this route only (disposed with the route).
 class ConversationBlocScope extends StatelessWidget {
   const ConversationBlocScope({
     super.key,

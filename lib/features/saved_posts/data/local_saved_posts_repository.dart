@@ -8,7 +8,6 @@ import 'package:path_provider/path_provider.dart';
 import '../domain/saved_post.dart';
 import '../domain/saved_posts_repository.dart';
 
-/// Device-local bookmarks for the app's existing local profile identity.
 class LocalSavedPostsRepository implements SavedPostsRepository {
   LocalSavedPostsRepository({
     Future<Directory> Function()? directoryProvider,

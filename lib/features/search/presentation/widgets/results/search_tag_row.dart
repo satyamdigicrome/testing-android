@@ -3,7 +3,6 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
 import 'package:hywork/features/search/presentation/helpers/format_compact_count.dart';
 
-/// Tags row: `#` on the far right, tag name + optional post count to its left.
 class SearchTagRow extends StatelessWidget {
   const SearchTagRow({super.key, required this.hit, required this.onTap});
 

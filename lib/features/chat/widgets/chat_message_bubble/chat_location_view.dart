@@ -28,7 +28,6 @@ class ChatLocationView extends StatelessWidget {
         return;
       }
     } catch (_) {
-      /* Show the same recoverable error as an unavailable viewer. */
     }
     if (context.mounted) AppToast.error(context, AppStrings.locationOpenFailed);
   }

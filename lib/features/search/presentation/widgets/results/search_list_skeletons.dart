@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/shared/widgets/skeleton/app_shimmer.dart';
 
-/// Skeleton matching SearchUserRow / Accounts design (avatar right, text left).
 class SearchAccountSkeleton extends StatelessWidget {
   const SearchAccountSkeleton({super.key});
 
@@ -39,7 +38,6 @@ class SearchAccountSkeleton extends StatelessWidget {
   }
 }
 
-/// Skeleton matching SearchTagRow (`#` + name + count).
 class SearchTagSkeleton extends StatelessWidget {
   const SearchTagSkeleton({super.key});
 
@@ -77,7 +75,6 @@ class SearchTagSkeleton extends StatelessWidget {
   }
 }
 
-/// Skeleton matching SearchPostSuggestionRow.
 class SearchSuggestionSkeleton extends StatelessWidget {
   const SearchSuggestionSkeleton({super.key});
 

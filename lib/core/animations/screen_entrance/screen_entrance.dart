@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Shared by the app navigator so entrances replay when a screen is revealed.
 final entranceRouteObserver = RouteObserver<PageRoute<dynamic>>();
 
-/// One controller per screen, shared by its staggered entrance widgets.
 class ScreenEntrance extends StatefulWidget {
   const ScreenEntrance({super.key, this.active = true, required this.child});
 

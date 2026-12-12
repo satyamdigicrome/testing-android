@@ -9,10 +9,6 @@ import 'package:hywork/features/orders/domain/backend_order.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 import 'package:path/path.dart' as p;
 
-/// Authenticated Orders API.
-///
-/// Callers must not retry [placeOrders] when the outcome is unknown. Dio has
-/// no automatic POST retry here. There is no documented idempotency key.
 class ApiOrdersRepository {
   ApiOrdersRepository(
     this.client,
@@ -39,8 +35,6 @@ class ApiOrdersRepository {
   static const noteMax = 500;
   static const buyerNoteMax = 500;
 
-  /// Places orders from the cart. Returns created order summaries and the
-  /// remaining cart. Never auto-retries.
   Future<PlaceOrdersResult> placeOrders(PlaceOrdersRequest request) async {
     final sellers = request.sellerIds;
     if (sellers != null) {
@@ -117,7 +111,6 @@ class ApiOrdersRepository {
     return _parseOrder(response);
   }
 
-  /// Seller: `placed` → `shipped` for products. Optional tracking update.
   Future<BackendOrderDetail> shipOrder(
     String orderId, {
     String? trackingCode,
@@ -153,7 +146,6 @@ class ApiOrdersRepository {
     return _parseOrder(response);
   }
 
-  /// Seller: mark product delivered or service work done.
   Future<BackendOrderDetail> markDelivered(
     String orderId, {
     String? note,
@@ -178,7 +170,6 @@ class ApiOrdersRepository {
     return _parseOrder(response);
   }
 
-  /// Buyer: confirm receipt / completion.
   Future<BackendOrderDetail> confirmOrder(String orderId) async {
     _uuid(orderId, 'order');
     final token = await _token();
@@ -191,8 +182,6 @@ class ApiOrdersRepository {
     return _parseOrder(response);
   }
 
-  /// Buyer or seller while the order is still `placed`. Stock restoration is
-  /// server-side.
   Future<BackendOrderDetail> cancelOrder(
     String orderId, {
     required String reason,
@@ -215,8 +204,6 @@ class ApiOrdersRepository {
     return _parseOrder(response);
   }
 
-  /// Opens a dispute. Photo URLs must already come from
-  /// `POST /uploads?purpose=dispute` (see [uploadDisputePhoto]).
   Future<BackendDisputeDetail> openDispute(
     String orderId, {
     required String reason,
@@ -253,7 +240,6 @@ class ApiOrdersRepository {
     return _parseDispute(response);
   }
 
-  /// `GET /disputes/{id}` — dispute detail with its message thread.
   Future<BackendDisputeDetail> getDispute(String disputeId) async {
     _uuid(disputeId, 'dispute');
     final token = await _token();
@@ -268,7 +254,6 @@ class ApiOrdersRepository {
 
   static const disputeMessageMax = 2000;
 
-  /// `POST /disputes/{id}/messages` — reply in the dispute thread.
   Future<BackendDisputeDetail> sendDisputeMessage(
     String disputeId, {
     required String message,
@@ -300,7 +285,6 @@ class ApiOrdersRepository {
     return _parseDispute(response);
   }
 
-  /// `POST /uploads?purpose=dispute` — returns the uploaded photo URL.
   Future<String> uploadDisputePhoto(File file) async {
     if (!await file.exists()) {
       throw const OrdersApiException('The photo file is missing.');
@@ -479,9 +463,6 @@ class OrdersApiException implements Exception {
   bool get isRateLimited => statusCode == 429;
   bool get isNetwork => statusCode == null;
 
-  /// Checkout must show new cart prices and only then resubmit with
-  /// `acceptPriceChanges: true`. The ErrorResponse does not include old/new
-  /// amounts — refresh the cart first.
   bool get isPriceChanged {
     if (!isConflict) return false;
     if (_isPriceChangedToken(message)) return true;
@@ -491,7 +472,6 @@ class OrdersApiException implements Exception {
     return false;
   }
 
-  /// Cart-line problems from 409 `errors[]` paths `items.<cartItemId>`.
   List<OrdersCartItemConflict> get cartItemConflicts {
     final conflicts = <OrdersCartItemConflict>[];
     for (final error in fieldErrors) {

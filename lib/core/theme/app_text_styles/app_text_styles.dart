@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 
-/// Semantic typography. Colors and text direction remain owned by the UI.
 abstract final class AppTextStyles {
   static const fontFamily = 'YekanBakh';
 
-  // Body text uses 16 logical pixels; supporting text uses at least 14.
-  // Compact badges and reference-card typography keep separate roles.
   static const heading = TextStyle(fontSize: 22, fontWeight: regular);
   static const body = TextStyle(fontSize: 16, fontWeight: regular);
   static const button = TextStyle(fontSize: 16, fontWeight: medium);
@@ -19,7 +16,6 @@ abstract final class AppTextStyles {
   static const statLabel = TextStyle(fontSize: 16, fontWeight: regular);
   static const category = TextStyle(fontSize: 16, fontWeight: regular);
 
-  // Readable profile-card roles. Keep these sizes independent of card width.
   static const postTitle = TextStyle(
     fontSize: 14,
     fontWeight: bold,
@@ -38,8 +34,6 @@ abstract final class AppTextStyles {
     fontWeight: heavy,
     height: 1.1,
   );
-  // Profile-grid type is the size shown on a phone. Narrow columns must not
-  // shrink it further. The rest of the app keeps its own text sizes.
   static const profileCardText = TextStyle(
     fontFamily: 'ProfileCard',
     fontFamilyFallback: [fontFamily],
@@ -78,7 +72,6 @@ abstract final class AppTextStyles {
     fontWeight: medium,
   );
 
-  // App-wide text roles. Emphasis, headings, and display sizes stay independent.
   static const inherit = TextStyle();
   static const badgeSmall = TextStyle(fontSize: 9);
   static const micro = TextStyle(fontSize: 10);
@@ -152,7 +145,6 @@ abstract final class AppTextStyles {
   );
   static const authTitle = TextStyle(fontSize: 24, fontWeight: semiBold);
   static const productPrice = TextStyle(fontSize: 24, fontWeight: bold);
-  // Home feed uses the bundled bold faces for the reference card typography.
   static const homePostTitle = TextStyle(
     fontFamily: 'ProfileCard',
     fontFamilyFallback: [fontFamily],

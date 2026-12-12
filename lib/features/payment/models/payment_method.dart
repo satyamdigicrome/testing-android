@@ -5,13 +5,10 @@ enum PaymentMethod {
   mellat('Bank Mellat'),
   saman('Saman Bank'),
 
-  /// Backend COD. Not a bank gateway option.
   cashOnDelivery('Cash on delivery'),
 
-  /// Backend `online`. No provider is integrated yet — display only.
   online('Online'),
 
-  /// Missing or unrecognized backend payment method.
   unknown('Payment method unavailable');
 
   const PaymentMethod(this.label);

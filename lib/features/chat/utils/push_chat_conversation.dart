@@ -10,11 +10,6 @@ import 'package:hywork/features/chat/utils/chat_account_scope.dart';
 import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/profile/data/api_public_profile_repository.dart';
 
-/// Pushes a production peer [ConversationScreen] with account-scoped DI.
-///
-/// Resolves account-scoped repositories from context when not overridden.
-/// Captures [ChatAccountScope] at push time so the conversation stays bound
-/// to the account that opened it.
 Future<T?> pushChatConversation<T extends Object?>(
   BuildContext context, {
   required ChatConversation conversation,

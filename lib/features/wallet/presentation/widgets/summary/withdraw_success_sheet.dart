@@ -5,7 +5,6 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'withdraw_illustration.dart';
 import 'withdraw_summary_row.dart';
 
-/// Presentation only. No bank transaction is submitted by this preview.
 class WithdrawSuccessSheet extends StatelessWidget {
   const WithdrawSuccessSheet({super.key, required this.amount});
   final String amount;

@@ -4,7 +4,6 @@ import 'package:hywork/core/responsiveness/app_responsiveness/app_responsiveness
 
 import 'wallet_header.dart';
 
-/// Keeps the card, form and bottom action aligned within the same content width.
 class WalletPage extends StatelessWidget {
   const WalletPage({
     super.key,

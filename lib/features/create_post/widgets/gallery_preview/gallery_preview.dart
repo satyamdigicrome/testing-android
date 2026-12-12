@@ -35,7 +35,6 @@ class GalleryPreview extends StatelessWidget {
       );
     }
 
-    // Show one photo or video in the large preview.
     if (selected.length == 1 && selected.first.asset != null) {
       final asset = selected.first.asset!;
 
@@ -63,7 +62,6 @@ class GalleryPreview extends StatelessWidget {
       );
     }
 
-    // Multiple selected items become a preview grid.
     return _SelectedMediaGrid(selected: selected);
   }
 }
@@ -77,7 +75,6 @@ class _SelectedMediaGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    // Figma shows 3 rows of 3 tiles by default.
     final itemCount = selected.length < 9 ? 9 : selected.length;
 
     return ColoredBox(
@@ -179,8 +176,6 @@ class _SelectedMediaTile extends StatelessWidget {
   }
 }
 
-/// Reusable file tile for both the selected-preview
-/// grid and the File tab's attachment list.
 class GalleryFileTile extends StatelessWidget {
   const GalleryFileTile({super.key, required this.file, this.showName = false});
 

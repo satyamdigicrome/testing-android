@@ -16,7 +16,6 @@ import 'package:hywork/features/payment/screens/order_information/order_informat
 import 'package:hywork/shared/models/post/post_unit.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
-/// Parse Persian, Arabic or Latin numbers without floating point rounding.
 int? parseCartAmount(String input) {
   var value = input.trim().replaceAll('٫', '.');
   const persian = '۰۱۲۳۴۵۶۷۸۹';
@@ -46,7 +45,6 @@ String cartMoney(int hundredths) {
 
 String cartQuantity(int hundredths) => AppStrings.persianDigits(cartAmountInput(hundredths));
 
-/// Resolve known sample IDs in the display language without rewriting stored data.
 const _demoIds = {'training-1', 'custom-2', 'training-3', 'training-4', 'custom-5'};
 
 String cartItemTitle(CartItem item) {
@@ -61,7 +59,6 @@ String cartItemCategory(CartItem item) {
 
 String cartUnit(PostUnit unit, int quantity) => unit.label;
 
-/// Unit text for a cart line. Backend lines show only the supplied unit.
 String cartItemUnit(CartItem item) {
   if (item.lineTotalRial != null) return item.backendUnit ?? '';
   final unit = item.unit;
@@ -121,8 +118,6 @@ Future<void> openCartCheckout(BuildContext context, {String? itemId}) async {
       checkoutIds: cart.state.checkoutIds,
       paymentMethod: PaymentMethod.cashOnDelivery,
     );
-    // Allow opening the information form for review, but surface hard scope /
-    // unresolved blockers immediately.
     final hard = blockers.where(
       (blocker) =>
           blocker == CheckoutBlocker.partialLineSelection ||

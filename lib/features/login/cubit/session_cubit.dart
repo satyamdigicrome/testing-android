@@ -33,7 +33,6 @@ class SessionState {
   final int accountRevision;
 }
 
-/// One startup check shared by phone and email authentication.
 class SessionCubit extends Cubit<SessionState> {
   SessionCubit(this._repository)
     : super(const SessionState(SessionStatus.initial));
@@ -62,14 +61,10 @@ class SessionCubit extends Cubit<SessionState> {
   }
 
   Future<void> _logout() async {
-    // Serialize startup validation and logout so a late /auth/me result cannot
-    // save a replacement credential or reopen Dashboard after logout.
     await _pending;
     if (isClosed) return;
     final previous = state;
 
-    // Remove this device association while isCurrentAccount is still true.
-    // Failures never block logout; the next register upserts the token.
     await PushDeviceSync.instance.unregisterBestEffort();
     if (isClosed) return;
 
@@ -94,8 +89,6 @@ class SessionCubit extends Cubit<SessionState> {
       );
     } catch (error) {
       if (isClosed) return;
-      // Unregister may have already cleared the device; resume push sync while
-      // the session remains authenticated.
       PushDeviceSync.instance.onLogoutAborted();
       final cleanupRequired = error is LogoutCleanupException;
       emit(
@@ -147,10 +140,6 @@ class SessionCubit extends Cubit<SessionState> {
         );
         return;
       }
-      // Bump revision when entering an authenticated account so account-scoped
-      // providers/cubits are recreated with this userId. Otherwise cubits built
-      // during splash (userId == null) keep an isCurrentAccount closure that
-      // never matches after login, and notifications/chat badges never load.
       emit(
         SessionState(
           SessionStatus.authenticated,

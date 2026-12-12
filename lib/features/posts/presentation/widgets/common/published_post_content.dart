@@ -31,7 +31,6 @@ class _PublishedPostContentState extends State<PublishedPostContent> {
       selection: const TextSelection.collapsed(offset: 0),
       readOnly: true,
     );
-    // This document is a display copy; stored caption content stays untouched.
     _caption.document.format(
       0,
       _caption.document.length,

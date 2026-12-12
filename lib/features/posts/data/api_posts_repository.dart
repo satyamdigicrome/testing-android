@@ -13,7 +13,6 @@ import 'package:hywork/features/posts/domain/models/post_media_changes.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:path/path.dart' as p;
 
-/// Account-owned server posts are deliberately separate from local posts.
 class ApiPostsRepository {
   ApiPostsRepository(
     this.client,
@@ -32,11 +31,9 @@ class ApiPostsRepository {
   final _feedCache = <(int, int), (BackendPostsPage, DateTime)>{};
   final _pendingFeed = <(int, int), (Future<BackendPostsPage>, int, bool)>{};
 
-  /// Detail-backed stock/unit overlays for feed PostCards that omit them.
   final _inventoryById = <String, PostItem>{};
   final _pendingInventory = <String, Future<PostItem>>{};
 
-  /// Account-scoped cache of `GET /explore?tag=&limit=1` `total` values.
   final _tagCountByKey = <String, int>{};
   final _pendingTagCounts = <String, Future<int?>>{};
   static const _feedFreshness = Duration(seconds: 25);
@@ -49,7 +46,6 @@ class ApiPostsRepository {
   final Set<String> _deletedPosts = {};
   final _deletedController = StreamController<String>.broadcast(sync: true);
 
-  /// Posts that left `published` (e.g. edit → pending review). Home/search drop them.
   final _withdrawnController = StreamController<String>.broadcast(sync: true);
   final _commentCounts =
       StreamController<({String postId, int count})>.broadcast(sync: true);
@@ -114,17 +110,14 @@ class ApiPostsRepository {
 
   static bool needsInventoryEnrichment(PostItem post) {
     if (post.metadata['backend'] != true) return false;
-    // Detail already merged once — do not refetch forever when stock is null.
     if (post.metadata['inventoryDetail'] == true) return false;
     final unit = post.metadata['unit'];
     final hasUnit = unit is String && unit.trim().isNotEmpty;
     if (!hasUnit) return true;
     if (post.isService) return false;
-    // List/mine cards often send inStock without a quantity. PublicPost has it.
     return post.stockCount == null;
   }
 
-  /// Merges PublicPost inventory fields onto a feed PostCard without inventing values.
   static PostItem mergeInventory(PostItem card, PostItem detail) {
     if (card.id != detail.id) return card;
     final meta = Map<String, dynamic>.from(card.metadata);
@@ -160,8 +153,6 @@ class ApiPostsRepository {
     );
   }
 
-  /// True when [post] carries finite public coordinates from PublicPost.
-  /// PostCard list envelopes omit `coordinates`; only detail enrichment supplies them.
   static bool hasValidPublicCoordinates(PostItem post) {
     final address = post.details.address;
     final lat = address?.latitude;
@@ -176,7 +167,6 @@ class ApiPostsRepository {
         lng <= 180;
   }
 
-  /// Merges PublicPost address/coordinates (and inventory) onto a list PostCard.
   static PostItem mergeLocationDetail(PostItem card, PostItem detail) {
     if (card.id != detail.id) return card;
     final merged = mergeInventory(card, detail);
@@ -242,10 +232,6 @@ class ApiPostsRepository {
     }
   }
 
-  /// Location tab: keyword search (or explore when empty) then PublicPost
-  /// coordinate enrichment. PostCard has no `coordinates`; only detail does.
-  /// No geographic radius/viewport filters exist in the API — results are the
-  /// current search/explore page filtered to posts with valid public coords.
   Future<BackendLocationPage> loadLocationSearchPage({
     String query = '',
     int page = 1,
@@ -323,7 +309,6 @@ class ApiPostsRepository {
     try {
       return mergeInventory(post, await request);
     } catch (_) {
-      // Feed must remain usable if a detail read fails.
       return post;
     } finally {
       _pendingInventory.remove(post.id);
@@ -345,7 +330,6 @@ class ApiPostsRepository {
     );
   }
 
-  /// Applies a cached PublicPost overlay instantly when available.
   PostItem applyCachedInventory(PostItem post) {
     final cached = _inventoryById[post.id];
     if (cached == null || !needsInventoryEnrichment(post)) return post;
@@ -358,8 +342,6 @@ class ApiPostsRepository {
     _pendingTagCounts.clear();
   }
 
-  /// Fills stock/unit after the feed is shown. Limited concurrency keeps the
-  /// first cards updating quickly without blocking the feed request.
   Future<void> enrichInventoryProgressive(
     List<PostItem> posts, {
     required void Function(PostItem post) onUpdated,
@@ -429,7 +411,6 @@ class ApiPostsRepository {
     }
   }
 
-  /// Inputs displayed elsewhere in the app use toman; the API accepts rial.
   static int _rial(String value) {
     final input = _digits(value).trim();
     if (!RegExp(r'^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d)?$').hasMatch(input)) {
@@ -937,7 +918,6 @@ class ApiPostsRepository {
           try {
             await loadOwnedPost(post.id);
           } catch (_) {
-            /* 404 is not proof of deletion. */
           }
           throw const PostApiException(
             'Deletion could not be confirmed. Check My Posts before trying again.',
@@ -1055,12 +1035,10 @@ class ApiPostsRepository {
         return post;
       }
     } catch (_) {
-      // An unavailable read cannot establish the outcome.
     }
     return null;
   }
 
-  /// Compare supported fields to canonical backend values; omit everything else.
   static Map<String, dynamic> editChangesFor(
     MyServerPost original,
     PostDraft draft, {
@@ -1497,7 +1475,6 @@ class ApiPostsRepository {
         return fresh;
       }
     } catch (_) {
-      // An unavailable read cannot establish the outcome.
     }
     return null;
   }
@@ -1810,7 +1787,6 @@ class ApiPostsRepository {
     return result;
   }
 
-  /// Home feed enrichment: PostCard omits stock/unit; PublicPost supplies them.
   Future<BackendPostsPage> loadFeedEnriched({
     int page = 1,
     int limit = 20,
@@ -1823,7 +1799,6 @@ class ApiPostsRepository {
     return _enrichInventory(feed);
   }
 
-  /// Post-only search. Preserved for existing callers (`type=posts`).
   Future<BackendPostsPage> search({
     required String query,
     int page = 1,
@@ -1835,7 +1810,6 @@ class ApiPostsRepository {
     'limit': '$limit',
   }, search: true);
 
-  /// Typed search per OpenAPI `GET /search` (`type`: `all` | `posts` | `users`).
   Future<BackendSearchPage> searchResults({
     required String query,
     String type = 'all',
@@ -1903,11 +1877,6 @@ class ApiPostsRepository {
     );
   }
 
-  /// Accounts tab with an empty field: `GET /search?q=&type=users`.
-  ///
-  /// Returns the user page when the server accepts it. Returns null only for
-  /// HTTP 400 validation (empty `q` rejected). Network, auth, and other
-  /// failures throw so the UI can offer retry.
   Future<BackendUsersPage?> discoverUsers({
     int page = 1,
     int limit = 20,
@@ -1965,7 +1934,6 @@ class ApiPostsRepository {
     );
   }
 
-  /// Explore uses the same public post envelope as the feed; prices are rial.
   Future<BackendPostsPage> explore({
     String? category,
     String? postType,
@@ -2028,7 +1996,6 @@ class ApiPostsRepository {
     for (final item in await searchSuggestionItems(query)) item.text,
   ];
 
-  /// Full suggestion rows from `GET /search/suggestions` (text + source).
   Future<List<SearchSuggestionItem>> searchSuggestionItems(String query) async {
     final token = await _token();
     final response = await _request(
@@ -2057,13 +2024,6 @@ class ApiPostsRepository {
     );
   }
 
-  /// Posts-tab suggestions only.
-  ///
-  /// Keeps documented post-related sources (`title`, `synonym`, `manual`),
-  /// drops `tag`, drops texts that match confirmed `type=users` hits, and
-  /// derives additional rows from matching `type=posts` titles.
-  /// `popular` / `auto` are only kept when the text equals a real post title.
-  /// Suggestion `source` has no user value — account exclusion uses search hits.
   Future<List<SearchSuggestionItem>> searchPostSuggestionItems(
     String query,
   ) async {
@@ -2133,8 +2093,6 @@ class ApiPostsRepository {
     return List.unmodifiable(out.take(10));
   }
 
-  /// Empty Posts-tab discovery from real explore listing titles.
-  /// Popular/trending APIs are unclassified general terms — not used here.
   Future<List<SearchSuggestionItem>> postDiscoverySuggestionItems({
     int limit = 10,
   }) async {
@@ -2160,8 +2118,6 @@ class ApiPostsRepository {
     return t.contains(q);
   }
 
-  /// Empty Tags tab: unique tags from a bounded explore page (order preserved).
-  /// No dedicated tag-discovery endpoint exists in the API.
   Future<List<SearchTagHit>> discoverExploreTags({int limit = 20}) async {
     final page = await explore(page: 1, limit: limit);
     final seen = <String>{};
@@ -2179,9 +2135,6 @@ class ApiPostsRepository {
     return List.unmodifiable(tags);
   }
 
-  /// Authoritative published-post count for [tag] via
-  /// `GET /explore?tag=&page=1&limit=1` → `data.total`.
-  /// Cached per account; returns null when the request fails.
   Future<int?> tagPostCount(String tag) async {
     final key = _normalizeTag(tag).toLowerCase();
     if (key.isEmpty) return null;
@@ -2210,7 +2163,6 @@ class ApiPostsRepository {
     return request;
   }
 
-  /// Fills missing [SearchTagHit.postCount] values with limited concurrency.
   Future<void> enrichTagCounts(
     List<SearchTagHit> tags, {
     required void Function(SearchTagHit hit) onUpdated,
@@ -2240,12 +2192,6 @@ class ApiPostsRepository {
     ]);
   }
 
-  /// Tag suggestions from verified sources only:
-  /// 1) `GET /search/suggestions` items with `source=tag`
-  /// 2) tags on posts from `GET /search?type=posts` that match [query]
-  ///
-  /// Counts come from cached explore totals when already known; otherwise null
-  /// until [enrichTagCounts] fills them.
   Future<List<SearchTagHit>> searchMatchingTags(
     String query, {
     int pageLimit = 20,
@@ -2262,7 +2208,6 @@ class ApiPostsRepository {
         }
       }
     } catch (_) {
-      // Fall through to post-derived tags.
     }
 
     final page = await searchResults(
@@ -2367,9 +2312,6 @@ class ApiPostsRepository {
     );
   }
 
-  /// Owner profile grid: include own posts that are not yet public.
-  /// Pending / revision / rejected stay visible to the uploader only;
-  /// feed and search continue to use published-only endpoints.
   Future<BackendPostsPage> loadOwnProfilePosts({
     int page = 1,
     int limit = 20,
@@ -2479,7 +2421,6 @@ class ApiPostsRepository {
     }
     final status = data['status'];
     final published = status == null || status == 'published';
-    // Owner may open their own pending/revision/rejected posts from profile.
     final ownerVisible =
         data['isMine'] == true &&
         const {
@@ -2704,7 +2645,6 @@ class ApiPostsRepository {
   }
 }
 
-/// Maps the documented PostCard/PublicPost fields without fabricating identity.
 PostItem backendPostFromJson(Map<String, dynamic> json) {
   final id = json['id'], title = json['title'], type = json['postType'];
   final owner = json['owner'], category = json['category'];
@@ -2796,9 +2736,6 @@ PostItem backendPostFromJson(Map<String, dynamic> json) {
   final stock = json['stock'] ?? json['warehouseStock'];
   final inventoryStatus = json['inventoryStatus'];
   final unit = json['unit'];
-  // PostCard (feed) documents inStock only. PublicPost adds stock, unit, and
-  // inventoryStatus. Missing stock must stay null — never coerce to 0.
-  // Accept int/num/digit strings so profile cards can show real quantities.
   int? parseStock(dynamic value) => switch (value) {
     int count => count,
     num count => count.round(),
@@ -2959,7 +2896,6 @@ class BackendPostsPage {
   final Map<String, int> searchPositions;
 }
 
-/// Location-tab page: posts from search/explore that have verified public coords.
 class BackendLocationPage {
   const BackendLocationPage({
     required this.items,
@@ -2969,17 +2905,14 @@ class BackendLocationPage {
     required this.limit,
   });
 
-  /// Posts with valid PublicPost `coordinates.{lat,lng}`.
   final List<PostItem> items;
 
-  /// Matching list items on this page that lacked usable public coordinates.
   final int scannedWithoutCoords;
   final int total, page, limit;
 
   bool get hasMore => page * limit < total;
 }
 
-/// One person hit from `GET /search` (`data.users.items`).
 class SearchUserHit {
   const SearchUserHit({
     required this.id,
@@ -3045,9 +2978,6 @@ class BackendUsersPage {
   final int total, page, limit;
 }
 
-/// One row from `GET /search/suggestions` (`text` + optional `source`).
-///
-/// OpenAPI enum: `manual` | `auto` | `popular` | `tag` | `title` | `synonym`.
 class SearchSuggestionItem {
   const SearchSuggestionItem({required this.text, this.source});
   final String text;
@@ -3057,13 +2987,11 @@ class SearchSuggestionItem {
   bool get isSynonym => source == 'synonym';
 }
 
-/// Hashtag row for the Tags tab. [postCount] is explore `total` when known.
 class SearchTagHit {
   const SearchTagHit({required this.tag, this.postCount});
 
   final String tag;
 
-  /// Authoritative published-post total for this tag, or null if unknown.
   final int? postCount;
 
   SearchTagHit copyWith({String? tag, int? postCount}) => SearchTagHit(
@@ -3072,7 +3000,6 @@ class SearchTagHit {
   );
 }
 
-/// Combined envelope for `GET /search` when posts and people are both present.
 class BackendSearchPage {
   const BackendSearchPage({
     required this.posts,
@@ -3085,7 +3012,6 @@ class BackendSearchPage {
   final String? type, query;
 }
 
-/// Optional fields documented by the Smart Search response.
 class SearchUnderstood {
   const SearchUnderstood({
     this.keywords,

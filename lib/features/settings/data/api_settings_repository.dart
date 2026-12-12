@@ -2,8 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:hywork/core/network/api_client/api_client.dart';
 import 'package:hywork/features/settings/domain/backend_settings.dart';
 
-/// Public `GET /settings`. Does not request a session and does not fetch on
-/// construction.
 class ApiSettingsRepository {
   ApiSettingsRepository(this.client);
 

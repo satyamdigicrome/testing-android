@@ -171,9 +171,6 @@ class SavedPostsCubit extends Cubit<SavedPostsState> {
           return false;
         }
         if (reconcile) {
-          // Loads and mutations share the serialized queue. A successful
-          // explicit refresh can retire settled confirmations, while queued
-          // or uncertain mutations retain their protection.
           _confirmed.removeWhere(
             (id, _) => !_busy.contains(id) && !_uncertain.contains(id),
           );
@@ -284,7 +281,6 @@ class SavedPostsCubit extends Cubit<SavedPostsState> {
                 _uncertain.remove(post.id);
               }
             } catch (_) {
-              /* Keep the confirmed state until a read succeeds. */
             }
           }
           _publish(state.posts, storageError: true);

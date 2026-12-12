@@ -8,8 +8,6 @@ import 'package:hywork/features/orders/domain/backend_dispute.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
-/// Dispute detail and message thread: `GET /disputes/{id}` and
-/// `POST /disputes/{id}/messages`. Buyer, seller and admin messages are shown.
 class DisputeThreadScreen extends StatefulWidget {
   const DisputeThreadScreen({
     super.key,

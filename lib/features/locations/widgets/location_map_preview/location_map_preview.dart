@@ -8,7 +8,6 @@ import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/location_strings.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Map preview only: no device-location permission or address lookup is used.
 class LocationMapPreview extends StatefulWidget {
   const LocationMapPreview({super.key});
   @override

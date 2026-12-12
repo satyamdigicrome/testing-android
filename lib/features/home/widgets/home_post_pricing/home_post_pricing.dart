@@ -40,8 +40,6 @@ class HomePostPricing extends StatelessWidget {
     final price = post.price.trim();
     final original = post.originalPrice.trim();
 
-    // Prefer the existing typed unit.
-    // Fall back to the actual backend unit if necessary.
     final unit = post.details.unit;
     final rawUnit = post.metadata['unit'];
 
@@ -117,7 +115,6 @@ class HomePostPricing extends StatelessWidget {
                     ],
                   ),
 
-                  // Display the selected product unit.
                   if (unitLabel != null)
                     Text(
                       unitLabel,
@@ -133,7 +130,6 @@ class HomePostPricing extends StatelessWidget {
           ],
         );
 
-        // Feed PostCard may omit stock quantity; use inStock without inventing a count.
         final count = post.stockCount;
         final String? stockLabel = post.isService
             ? null

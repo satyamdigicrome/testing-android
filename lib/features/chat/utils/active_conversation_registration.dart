@@ -1,10 +1,6 @@
 import 'package:hywork/core/notifications/push_notifications.dart';
 import 'package:hywork/features/chat/cubit/conversation_cubit.dart';
 
-/// Owns Firebase active-conversation registration for one ConversationScreen.
-///
-/// A newer registration must not be cleared when an older screen disposes —
-/// including when both screens share the same conversation id.
 class ActiveConversationRegistration {
   ActiveConversationRegistration();
 
@@ -13,7 +9,6 @@ class ActiveConversationRegistration {
   int? _token;
   String? _conversationId;
 
-  /// Test-only: reset generation between cases.
   static void debugResetGeneration() {
     _generation = 0;
   }

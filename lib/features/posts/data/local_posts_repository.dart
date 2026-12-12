@@ -17,9 +17,6 @@ import 'demo_posts.dart';
 import 'local_post_media_store.dart';
 import 'profile_sample_posts.dart';
 
-/// Local adapter for the post API. Serializes read-modify-write operations and
-/// replaces the JSON index atomically. Media and post IDs are independent, so
-/// replacing attachments never changes a post's identity or analytics key.
 class LocalPostsRepository implements PostsRepository {
   LocalPostsRepository({Future<Directory> Function()? directoryProvider})
     : _directoryProvider = directoryProvider ?? _documentsDirectory;
@@ -29,9 +26,6 @@ class LocalPostsRepository implements PostsRepository {
 
   static Future<Directory> _documentsDirectory() async {
     if (Platform.isIOS) {
-      // iOS's process temporary directory is <app sandbox>/tmp. Resolve the
-      // sibling Documents directory without requiring newly added FFI assets
-      // from path_provider_foundation to be present in an already-running app.
       return iosDocumentsDirectory(Directory.systemTemp);
     }
     return getApplicationDocumentsDirectory();
@@ -40,8 +34,6 @@ class LocalPostsRepository implements PostsRepository {
   static Directory iosDocumentsDirectory(Directory temporaryDirectory) =>
       Directory(p.join(temporaryDirectory.parent.path, 'Documents'));
   Future<Directory> _root() async {
-    // Also repair repository instances created before a hot reload, which
-    // still hold the old path_provider function as their directory provider.
     final documents =
         Platform.isIOS && _directoryProvider == getApplicationDocumentsDirectory
         ? iosDocumentsDirectory(Directory.systemTemp)
@@ -85,8 +77,6 @@ class LocalPostsRepository implements PostsRepository {
       }).toList();
       return PostItem.fromJson(data);
     }).toList();
-    // Strip only unedited legacy seed fingerprints (complete JSON match).
-    // Edited former samples and user-created posts are retained.
     final sampleRecords = {
       for (final sample in [...demoPosts, ...createProfileSamplePosts()])
         jsonEncode(sample.toJson()),
@@ -140,7 +130,6 @@ class LocalPostsRepository implements PostsRepository {
     final existing = posts.where((item) => item.id == postId).firstOrNull;
     if (existing == null) return;
     final retained = posts.where((item) => item.id != postId).toList();
-    // Commit first: a failed index write leaves both the post and files intact.
     await _write(root, retained);
     await _mediaStore.removeUnused(
       root,

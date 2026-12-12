@@ -4,7 +4,6 @@ import 'package:hywork/features/post_detail/presentation/widgets/common/post_pri
 import 'package:hywork/features/post_detail/presentation/widgets/common/post_quantity_selector.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 
-/// Service price and quantity; purchasing is handled by the engagement-row bag.
 class PostServicePurchaseActions extends StatelessWidget {
   const PostServicePurchaseActions({
     super.key,
@@ -41,7 +40,6 @@ class PostServicePurchaseActions extends StatelessWidget {
           compact: true,
           quantity: quantity,
           maximum: maximum,
-          // Figma quantity pill uses عدد, not the service billing unit (جلسه).
           unitLabel: PostDetailStrings.unit(PostUnit.piece),
           onChanged: onQuantityChanged,
           onEdit: onEditQuantity,

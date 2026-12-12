@@ -1,7 +1,6 @@
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
 import 'package:hywork/shared/models/post/post_media.dart';
 
-/// Maps existing post media into create-screen attachments for edit mode.
 List<GalleryAttachment> attachmentsFromPostMedia(List<PostMedia> media) {
   return [
     for (final item in media)

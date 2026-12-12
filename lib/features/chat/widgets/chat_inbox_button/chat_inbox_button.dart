@@ -8,13 +8,11 @@ import 'package:hywork/features/chat/cubit/chat_unread_cubit.dart';
 import 'package:hywork/features/chat/screens/chat_inbox_screen.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Shared Home/Profile entry to the existing chat inbox.
 class ChatInboxButton extends StatelessWidget {
   const ChatInboxButton({super.key, this.onPressed, this.notificationCount});
 
   final VoidCallback? onPressed;
 
-  /// When null, uses shared [ChatUnreadCubit] conversation badge count.
   final int? notificationCount;
 
   @override

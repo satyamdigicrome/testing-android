@@ -7,7 +7,6 @@ import 'package:photo_manager/photo_manager.dart';
 
 import 'package:hywork/features/create_post/models/prepared_gallery_file.dart';
 
-/// Gallery selections keep their identity/preview while carrying optimized data.
 class GalleryMediaPreparer {
   GalleryMediaPreparer({MediaCompressor? compressor})
     : _compressor = compressor ?? MediaCompressor();
@@ -34,7 +33,6 @@ class GalleryMediaPreparer {
             source = await asset.file;
             if (source != null && !await source.exists()) source = null;
           } catch (_) {
-            // iCloud images can still expose originBytes below.
           }
         }
         final name = asset?.title ?? picked?.name ?? 'photo.jpg';

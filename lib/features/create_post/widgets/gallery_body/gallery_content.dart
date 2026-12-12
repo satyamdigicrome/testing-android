@@ -6,7 +6,6 @@ import 'package:hywork/features/create_post/cubit/gallery_cubit.dart';
 import 'package:hywork/features/create_post/widgets/gallery_grid/gallery_grid.dart';
 import 'package:hywork/features/create_post/widgets/gallery_preview/gallery_preview.dart';
 
-/// Keep the gallery usable when a landscape window has little vertical space.
 class GalleryContent extends StatelessWidget {
   const GalleryContent({super.key, this.previewOnly = false});
   final bool previewOnly;

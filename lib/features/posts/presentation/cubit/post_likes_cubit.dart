@@ -3,7 +3,6 @@ import 'package:dio/dio.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 
-/// One local user's likes, shared by all views of a post for this app session.
 class PostLikesCubit extends Cubit<Set<String>> {
   PostLikesCubit([this.repository]) : super(const <String>{});
   final ApiPostsRepository? repository;
@@ -84,7 +83,6 @@ class PostLikesCubit extends Cubit<Set<String>> {
       mutationStarted = true;
       final result = await repo.setLike(id, liked: liked);
       if (isClosed || !repo.isCurrentAccount()) {
-        // Drop optimistic state for a different account; never keep it.
         if (mutationStarted && current != null) {
           _backend[id] = current;
           _notify();
@@ -123,12 +121,10 @@ class PostLikesCubit extends Cubit<Set<String>> {
             _notify();
           }
         } catch (_) {
-          // Keep the previous confirmed state; never blindly repeat a mutation.
         }
       }
       return false;
     } finally {
-      // Invalidate reads started while this mutation was in flight.
       _revisions[id] = (_revisions[id] ?? 0) + 1;
       _pending.remove(id);
     }

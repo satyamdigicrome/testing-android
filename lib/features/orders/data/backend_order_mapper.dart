@@ -7,10 +7,6 @@ import 'package:hywork/features/payment/models/payment_method.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/models/post/post_unit.dart';
 
-/// Maps backend buyer orders into existing history and invoice widgets.
-///
-/// Monetary amounts stay in rial on the item until presentation via
-/// [tomanHundredthsFromRial]. Do not treat COD placement as online payment.
 CartOrder cartOrderFromListItem(
   BackendOrderListItem order, {
   required String buyerUserId,
@@ -42,7 +38,6 @@ CartOrder cartOrderFromListItem(
   );
 }
 
-/// Seller sales card from `GET /orders/sales`. Buyer is the counterparty.
 CartOrder cartOrderFromSalesListItem(
   BackendOrderListItem order, {
   required String sellerUserId,
@@ -154,7 +149,6 @@ CartOrderStatus? cartOrderStatusFromBackend(
       BackendOrderStatus.refunded => CartOrderStatus.refunded,
     };
   }
-  // Neutral label for unknown future statuses — never paid/completed/cancelled.
   if (unknownStatus != null && unknownStatus.isNotEmpty) {
     return CartOrderStatus.unknown;
   }
@@ -219,7 +213,6 @@ PaymentMethod _paymentMethod(
       BackendOrderPaymentMethod.online => PaymentMethod.online,
     };
   }
-  // Do not invent COD or a bank when the server omitted / sent an unknown value.
   if (unknownPaymentMethod != null && unknownPaymentMethod.isNotEmpty) {
     return PaymentMethod.unknown;
   }

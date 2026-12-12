@@ -2,7 +2,6 @@ import 'package:hywork/core/network/realtime/realtime_events.dart';
 import 'package:hywork/features/chat/models/backend_chat.dart';
 import 'package:hywork/features/notifications/models/backend_notification.dart';
 
-/// Parses Socket.IO payloads using documented Swagger Realtime shapes only.
 abstract final class RealtimeEventParser {
   static RealtimeEvent parse(String name, dynamic raw) {
     try {

@@ -3,7 +3,6 @@ import 'package:hywork/features/profile/presentation/widgets/posts/profile_post_
 
 import 'app_shimmer.dart';
 
-/// Matches the square image and text area of ProfilePostCard.
 class ProductCardSkeleton extends StatelessWidget {
   const ProductCardSkeleton({
     super.key,

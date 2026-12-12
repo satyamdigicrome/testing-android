@@ -60,7 +60,6 @@ class TeamLocationField extends StatelessWidget {
           onTap: () => _selectLocation(context),
         ),
 
-        // Display additional selected addresses.
         if (locations.length > 1) ...[
           const SizedBox(height: 8),
 

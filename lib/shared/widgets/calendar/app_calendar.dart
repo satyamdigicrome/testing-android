@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:persian_datetime_picker/persian_datetime_picker.dart';
 
-/// Formats the same Gregorian DateTime in the Solar Hijri calendar.
 String formatSolarDate(DateTime date) {
   final jalali = Jalali.fromDateTime(date);
   return '${jalali.year}/${jalali.month.toString().padLeft(2, '0')}/${jalali.day.toString().padLeft(2, '0')}';
 }
 
-/// Calendar selection never changes the underlying Gregorian DateTime contract.
 class AppCalendar extends StatefulWidget {
   const AppCalendar({
     super.key,

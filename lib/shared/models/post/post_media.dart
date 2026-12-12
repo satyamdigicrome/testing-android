@@ -2,7 +2,6 @@ enum PostMediaType { image, video, document }
 
 enum PostMediaSource { local, asset }
 
-/// Uploaded files use private app storage; bundled profile samples use assets.
 class PostMedia {
   const PostMedia({
     required this.path,

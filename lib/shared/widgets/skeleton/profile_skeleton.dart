@@ -3,7 +3,6 @@ import 'package:hywork/core/responsiveness/app_responsiveness/app_responsiveness
 
 import 'app_shimmer.dart';
 
-/// Header placeholders; post grids have their own loading state and geometry.
 class ProfileSkeleton extends StatelessWidget {
   const ProfileSkeleton({super.key, this.seller = false});
 

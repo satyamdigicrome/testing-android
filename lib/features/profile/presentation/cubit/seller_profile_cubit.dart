@@ -438,7 +438,6 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
           );
           if (refreshed.isFollowing == desired) updated = refreshed;
         } catch (_) {
-          // Keep the confirmed relationship when a count refresh is unavailable.
         }
       }
       if (current()) {
@@ -468,7 +467,6 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
             return;
           }
         } catch (_) {
-          /* An unavailable read cannot confirm a mutation. */
         }
       }
       if (current()) {

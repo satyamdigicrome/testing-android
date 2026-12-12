@@ -3,11 +3,6 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
 import 'package:hywork/features/posts/presentation/widgets/common/seller_avatar.dart';
 
-/// Accounts row matching the RTL reference:
-/// [name + businessType] then circular avatar on the far right.
-///
-/// Subtitle is the backend `businessType` from profile creation — never the
-/// username, and never a fabricated value when missing.
 class SearchUserRow extends StatelessWidget {
   const SearchUserRow({super.key, required this.user, required this.onTap});
 

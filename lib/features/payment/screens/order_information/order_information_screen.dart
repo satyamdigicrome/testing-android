@@ -33,7 +33,6 @@ import 'package:hywork/features/payment/widgets/payment/shipping_method_sheet.da
 import 'package:hywork/features/posts/presentation/cubit/backend_posts_cubit.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
-/// Shared customer information step for selected product and service Cart items.
 class OrderInformationScreen extends StatefulWidget {
   const OrderInformationScreen({super.key, this.successReturnLabel});
   final String? successReturnLabel;

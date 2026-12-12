@@ -54,7 +54,6 @@ class _AddressDialogState extends State<AddressDialog> {
     if (_text.text.trim().isEmpty) {
       _addressFocus.requestFocus();
     } else {
-      // Reveal the map if the remaining step is choosing the pin.
       _addressFocus.unfocus();
     }
     return address;
@@ -62,7 +61,6 @@ class _AddressDialogState extends State<AddressDialog> {
 
   void _showKeyboard() {
     _addressFocus.requestFocus();
-    // Reopen the input connection even when the field already has focus.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _addressFocus.hasFocus) {
         SystemChannels.textInput.invokeMethod<void>('TextInput.show');
@@ -122,7 +120,6 @@ class _AddressDialogState extends State<AddressDialog> {
 
   void _done() {
     if (_draft.state.resolvingAddress) return;
-    // Editing the text or pin must never silently save the previous selection.
     final selected = _draft.state.selected;
     if (selected == null ||
         _text.text.trim() != selected.address ||
@@ -185,8 +182,6 @@ class _AddressDialogState extends State<AddressDialog> {
                         onDone: state.resolvingAddress ? null : _done,
                         doneLabel: widget.doneLabel,
                       ),
-                      // PostDialog already scrolls. One scrollable lets the
-                      // text field reveal itself when the keyboard opens.
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,

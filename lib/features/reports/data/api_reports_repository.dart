@@ -2,7 +2,6 @@ import 'package:hywork/core/network/api_client/api_client.dart';
 import 'package:hywork/core/security/secure_token/secure_token.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
-/// Swagger `POST /reports` targetType enum.
 abstract final class ReportTargetType {
   static const post = 'post';
   static const user = 'user';
@@ -11,7 +10,6 @@ abstract final class ReportTargetType {
   static const values = {post, user, comment, message};
 }
 
-/// Swagger `POST /reports` reason enum.
 abstract final class ReportReason {
   static const spam = 'spam';
   static const abusive = 'abusive';
@@ -40,7 +38,6 @@ class ReportReceipt {
   final DateTime createdAt;
 }
 
-/// Backend-only reporting client. No UI callers in Phase 1.
 class ApiReportsRepository {
   ApiReportsRepository(
     this._apiClient,
@@ -69,7 +66,6 @@ class ApiReportsRepository {
     return token;
   }
 
-  /// `POST /reports` — returns the server receipt; never fabricates success.
   Future<ReportReceipt> submit({
     required String targetType,
     required String targetId,

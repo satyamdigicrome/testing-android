@@ -1,4 +1,3 @@
-/// English display copy with stable local Search catalogue keys.
 abstract final class SearchStrings {
   static const hint = "Search people, posts and services";
   static const initialQuery = 'لوله‌کش';
@@ -95,7 +94,6 @@ abstract final class SearchStrings {
   static const waterHeaterRepair = 'تعمیر آبگرمکن';
   static const gasPlumbing = 'لوله‌کشی گاز';
 
-  // Keep canonical values stable for existing search IDs and saved bookings.
   static const _displayLabels = {
     emergencyPlumbing: 'Emergency plumbing',
     drainCleaning: 'Drain cleaning',

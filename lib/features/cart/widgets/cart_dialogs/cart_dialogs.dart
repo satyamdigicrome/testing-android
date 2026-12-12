@@ -12,7 +12,6 @@ import 'package:hywork/shared/widgets/app_button/app_button.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_textfield/app_text_field.dart';
 
-/// Uses the same opposite-theme sheet as the post editor.
 Future<int?> showCartAmountDialog(
   BuildContext context, {
   required int value,
@@ -138,7 +137,6 @@ class _CartAmountDialogState extends State<CartAmountDialog> {
   );
 }
 
-/// Shared Persian actions for Cart amount dialogs.
 class CartDialogActions extends StatelessWidget {
   const CartDialogActions({super.key, required this.onDone, this.doneLabel = CartStrings.done});
   final VoidCallback onDone;

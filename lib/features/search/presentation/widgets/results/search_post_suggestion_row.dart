@@ -3,7 +3,6 @@ import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/search_strings.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Suggestion row with circular search icon (Posts tab, while typing).
 class SearchPostSuggestionRow extends StatelessWidget {
   const SearchPostSuggestionRow({
     super.key,

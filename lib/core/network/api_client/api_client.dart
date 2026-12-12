@@ -8,7 +8,6 @@ import '../../config/app_config/app_config.dart';
 class ApiClient {
   ApiClient();
 
-  // Configuration errors belong to the recoverable request flow, not widget creation.
   late final Dio _dio = Dio(
     BaseOptions(
       baseUrl: _getBaseUrl(),
@@ -23,7 +22,6 @@ class ApiClient {
     final url = AppConfig.apiBaseUrl.trim();
     final uri = Uri.tryParse(url);
 
-    // HTTP is allowed in debug, or in client demo builds with ALLOW_HTTP_API.
     final allowHttp =
         uri?.scheme == 'http' && (kDebugMode || AppConfig.allowHttpApi);
     if (uri == null ||

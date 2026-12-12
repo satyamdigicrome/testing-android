@@ -16,10 +16,8 @@ class PostFormOptionTile extends StatelessWidget {
     this.hasError = false,
   });
 
-  /// Placeholder text inside the tile (greyed until a [value] is chosen).
   final String label;
 
-  /// Title shown above the tile, like the titles above text fields.
   final String? title;
   final String? value;
   final VoidCallback? onTap;
@@ -39,7 +37,6 @@ class PostFormOptionTile extends StatelessWidget {
     final colors = theme.colorScheme;
     final hasValue = value?.isNotEmpty == true;
     final showValueUnderLabel = footer == null && hasValue;
-    // With a title above, the chosen value replaces the placeholder.
     final valueOnly = title != null && showValueUnderLabel;
     final labelColor = title == null && (showValueUnderLabel || footer != null)
         ? null

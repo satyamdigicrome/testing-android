@@ -133,8 +133,6 @@ class GalleryCubit extends Cubit<GalleryState> {
         ),
       );
 
-  /// Returning from Settings must refresh without opening a permission dialog
-  /// again. Files use their own picker and must never reopen on app resume.
   Future<void> refresh() async {
     if (isClosed || state.tab == GalleryTab.file || state.isPickingFiles) {
       return;
@@ -192,7 +190,6 @@ class GalleryCubit extends Cubit<GalleryState> {
         ),
       );
 
-      // Open Android's or iOS's native document picker.
       await pickFiles();
       return;
     }
@@ -357,8 +354,6 @@ class GalleryCubit extends Cubit<GalleryState> {
     emit(state.copyWith(isPickingFiles: true));
 
     try {
-      // file_picker 13.x:
-      // pickFiles already supports multiple selections.
       final files = await _filePicker();
 
       if (isClosed) return;

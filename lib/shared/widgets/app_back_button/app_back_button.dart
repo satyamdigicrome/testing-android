@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Right-facing route dismissal for headers that previously used automatic Back.
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key});
 

@@ -65,8 +65,6 @@ class ConversationState {
   final bool markedRead;
   final bool peerTyping;
 
-  /// Messages shown in the bubble list — soft-deleted rows stay in [messages]
-  /// for tombstone / pagination sync but are never rendered.
   List<ChatMessage> get visibleMessages => [
     for (final message in messages)
       if (!message.deleted) message,
@@ -125,8 +123,6 @@ class ConversationState {
   );
 }
 
-/// Conversation screen cubit backed by Chat REST with lifecycle polling +
-/// Phase C Socket.IO live updates (shared [RealtimeSocketClient]).
 class ConversationCubit extends Cubit<ConversationState> {
   ConversationCubit({
     required this.conversationId,
@@ -158,7 +154,6 @@ class ConversationCubit extends Cubit<ConversationState> {
   final void Function()? onMarkedRead;
   final RealtimeSocketClient? realtime;
 
-  /// Overridable for deterministic tests (production uses [ChatSync]).
   final Duration pollInterval;
   final Duration detailsInterval;
   final Duration peerTypingTimeout;
@@ -188,12 +183,8 @@ class ConversationCubit extends Cubit<ConversationState> {
   DateTime? _lastDetailsAt;
   DateTime? _peerReadAt;
 
-  /// Soft-delete tombstones for this open conversation (cleared on cubit close).
-  /// Not hard-capped: FIFO eviction can let REST restore deleted content.
   final Set<String> _locallyDeleted = {};
 
-  /// When gap fill hits [ChatSync.maxGapPages] without overlap, resume from this
-  /// `before` cursor on the next sync so the same tip pages are not re-fetched.
   String? _gapResumeBefore;
 
   bool get _isActive =>
@@ -203,11 +194,9 @@ class ConversationCubit extends Cubit<ConversationState> {
       _appForeground &&
       isCurrentAccount();
 
-  /// Continuous 4s message polling until socket is ready *and* REST-reconciled.
   bool get _shouldMessagePoll =>
       _isActive && !(_socketReady && _socketReconciled);
 
-  /// 24s details refresh stays on while the conversation is visible.
   bool get _shouldDetailsPoll => _isActive;
 
   @visibleForTesting
@@ -255,7 +244,6 @@ class ConversationCubit extends Cubit<ConversationState> {
       return;
     }
     final generation = ++_pollGeneration;
-    // Drop orphaned poll timers tied to the previous generation.
     _pollTimer?.cancel();
     _pollTimer = null;
     _stopDetailsTimer();
@@ -263,12 +251,10 @@ class ConversationCubit extends Cubit<ConversationState> {
     if (isClosed || generation != _pollGeneration || !isCurrentAccount()) {
       return;
     }
-    // Only pause message polling after a successful REST reconcile.
     _socketReconciled = ok && _socketReady;
     if (_socketReconciled && _routeVisible && _appForeground) {
       await _markReadNow();
     }
-    // Replay composer typing once the socket is ready (earlier emits were dropped).
     _flushComposerTyping(force: true);
     if (isClosed || generation != _pollGeneration) return;
     _syncSyncTimers();
@@ -316,7 +302,6 @@ class ConversationCubit extends Cubit<ConversationState> {
     _pollTimer?.cancel();
     _pollTimer = null;
     _stopDetailsTimer();
-    // Keep message polling until recovery REST completes successfully.
     _syncSyncTimers();
     final ok = await _silentSync(generation, refreshDetails: true);
     if (isClosed || generation != _pollGeneration || !isCurrentAccount()) {
@@ -359,7 +344,6 @@ class ConversationCubit extends Cubit<ConversationState> {
     if (isClosed || !isCurrentAccount()) return;
     final me = currentUserId();
     if (me != null && readBy == me) {
-      // Own mark-read — ticks are for the peer reading our messages.
       return;
     }
     final readAtUtc = readAt.toUtc();
@@ -417,7 +401,6 @@ class ConversationCubit extends Cubit<ConversationState> {
     final before = state.messages;
     final known = before.any((message) => message.id == messageId);
     if (!known) {
-      // Tombstone id so a later REST page cannot restore content.
       return;
     }
     final updated = [
@@ -437,7 +420,6 @@ class ConversationCubit extends Cubit<ConversationState> {
       _stopDetailsTimer();
       return;
     }
-    // Pause 4s message polling only after socket is ready *and* reconciled.
     final live = _socketReady && _socketReconciled;
     if (live) {
       _stopPolling();
@@ -507,7 +489,6 @@ class ConversationCubit extends Cubit<ConversationState> {
       return;
     }
     _flushComposerTyping();
-    // Spec: peer hides typing after ~5s without a new event — heartbeat ≤2s.
     _typingHeartbeat ??= Timer.periodic(const Duration(seconds: 2), (_) {
       if (isClosed || !_composerTyping || !isCurrentAccount()) {
         _typingHeartbeat?.cancel();
@@ -662,10 +643,7 @@ class ConversationCubit extends Cubit<ConversationState> {
     _scheduleNextDetails(generation);
   }
 
-  /// Returns `true` when the silent REST pass finished without error.
   Future<bool> _silentSync(int generation, {bool refreshDetails = false}) {
-    // Only coalesce within the same poll generation — a newer reconcile must
-    // not inherit a superseded in-flight result.
     if (_silentInFlight != null && _silentInFlightGeneration == generation) {
       return _silentInFlight!;
     }
@@ -717,7 +695,6 @@ class ConversationCubit extends Cubit<ConversationState> {
         incoming: fill.messages,
       );
       if (!_sameMessages(before, merged)) {
-        // Preserve older-page cursor (hasMore / nextBefore) during latest polls.
         emit(
           state.copyWith(
             messages: merged,
@@ -739,7 +716,6 @@ class ConversationCubit extends Cubit<ConversationState> {
       }
 
       _pollFailures = 0;
-      // Incomplete gap fill must keep fallback polling / retry reconcile.
       return fill.complete;
     } on DioException catch (error) {
       if (isClosed || generation != _pollGeneration) return false;
@@ -749,7 +725,6 @@ class ConversationCubit extends Cubit<ConversationState> {
       if (status == 403 || status == 409 || status == 422) {
         await _refreshPermissions(silent: true);
       }
-      // Silent: keep conversation visible; no snackbar / loading wipe.
       return false;
     } catch (_) {
       if (isClosed || generation != _pollGeneration) return false;
@@ -758,12 +733,6 @@ class ConversationCubit extends Cubit<ConversationState> {
     }
   }
 
-  /// Fetches latest messages and walks older pages until history overlaps.
-  ///
-  /// [complete] is false when the gap still exceeds [ChatSync.maxGapPages] —
-  /// callers must not treat that as a finished live reconcile. The next call
-  /// resumes from [_gapResumeBefore] so progress continues without re-walking
-  /// the same tip pages indefinitely.
   Future<({List<ChatMessage> messages, bool complete})> _fetchLatestWithGapFill(
     List<ChatMessage> existing,
   ) async {
@@ -780,7 +749,6 @@ class ConversationCubit extends Cubit<ConversationState> {
 
     final resume = _gapResumeBefore;
     if (resume != null && ProfileCategory.isBackendId(resume)) {
-      // Continue the unfinished walk instead of restarting at the tip.
       cursor = resume;
       hasMore = true;
       overlaps = false;
@@ -978,13 +946,11 @@ class ConversationCubit extends Cubit<ConversationState> {
       }
       onMarkedRead?.call();
     } catch (_) {
-      // Leave unread state unchanged when mark-read fails.
     } finally {
       _markingRead = false;
     }
   }
 
-  /// Returns `true` when the backend confirmed the message.
   Future<bool> sendMessage(String text) async {
     final trimmed = text.trim();
     if (!canSend || trimmed.isEmpty) return false;
@@ -1148,7 +1114,6 @@ class ConversationCubit extends Cubit<ConversationState> {
       if (prior != null &&
           prior.deliveryStatus == ChatDeliveryStatus.read &&
           next.deliveryStatus == ChatDeliveryStatus.sent) {
-        // Monotonic read ticks — stale REST without readAt must not regress.
         byId[next.id] = next.copyWith(deliveryStatus: ChatDeliveryStatus.read);
       } else {
         byId[next.id] = next;
@@ -1338,7 +1303,6 @@ class ConversationCubit extends Cubit<ConversationState> {
         ),
       );
     } catch (_) {
-      // Keep prior permissions when reconciliation fails.
     }
   }
 

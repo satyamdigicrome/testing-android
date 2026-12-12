@@ -42,7 +42,6 @@ class ProfileHeaderActions extends StatelessWidget {
 
         const SizedBox(width: 8),
 
-        // More options button
         IconButton(
           onPressed: onMenuPressed ?? () => _openSettings(context),
           tooltip: ProfileScreenStrings.moreOptions,

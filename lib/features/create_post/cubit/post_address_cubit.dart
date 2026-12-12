@@ -63,7 +63,6 @@ class PostAddressCubit extends Cubit<PostAddressState> {
       ),
     );
     try {
-      // Only the final tap in a quick sequence needs a native lookup.
       await Future<void>.delayed(const Duration(milliseconds: 400));
       if (isClosed || version != _lookupVersion) return null;
       final address = await _geocoder
@@ -112,7 +111,6 @@ class PostAddressCubit extends Cubit<PostAddressState> {
   }
 
   void clearError() {
-    // Manual edits take priority over any outstanding lookup response.
     _lookupVersion++;
     if (state.error == null && !state.resolvingAddress) return;
     emit(

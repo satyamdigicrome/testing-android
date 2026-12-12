@@ -9,7 +9,6 @@ import 'package:hywork/features/locations/widgets/location_label_card/location_l
 import 'package:hywork/features/locations/widgets/location_map_preview/location_map_preview.dart';
 import 'package:hywork/features/locations/widgets/saved_location_list/saved_location_list.dart';
 
-/// Local UI preview. Labels can be added/selected without saving to an account.
 class LocationsScreen extends StatefulWidget {
   const LocationsScreen({super.key});
   @override

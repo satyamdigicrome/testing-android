@@ -1,9 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-/// Share the plugin's process-wide observer across overlapping gallery routes.
-/// This also catches limited-selection changes on iOS 14, whose picker returns
-/// before its native selection UI closes.
 abstract final class GalleryLibraryChanges {
   static int _listeners = 0;
   static Future<void> _pending = Future.value();
@@ -30,7 +27,6 @@ abstract final class GalleryLibraryChanges {
           await PhotoManager.stopChangeNotify();
         }
       } catch (_) {
-        // Resume/manual refresh still works when native notifications fail.
       }
     });
   }

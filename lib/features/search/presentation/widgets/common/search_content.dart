@@ -27,7 +27,6 @@ import 'package:hywork/features/search/presentation/widgets/location/search_loca
 import 'package:hywork/features/search/presentation/widgets/results/search_tag_row.dart';
 import 'package:hywork/features/search/presentation/widgets/results/search_user_row.dart';
 
-/// Empty Accounts tab when no suggested accounts were returned.
 class _AccountsSearchPrompt extends StatelessWidget {
   const _AccountsSearchPrompt();
 
@@ -190,7 +189,6 @@ class SearchContent extends StatelessWidget {
 
   Widget _accountsBody(BuildContext context) {
     final emptyQuery = fieldText.trim().isEmpty;
-    // Empty query must not hide discovery results or skeletons when present.
     if (state.usersLoading && state.users.isEmpty) {
       return SearchSkeletonList(
         itemBuilder: (_, _) => const SearchAccountSkeleton(),
@@ -321,7 +319,6 @@ class SearchContent extends StatelessWidget {
 
     final backend = context.read<BackendPostsCubit?>();
 
-    // Default browsing: original feed/product grid only.
     if (state.isBrowsing) {
       if (backend != null) {
         return BlocBuilder<BackendPostsCubit, BackendPostsState>(
@@ -348,7 +345,6 @@ class SearchContent extends StatelessWidget {
       );
     }
 
-    // Active search: each tab owns its content — no shared chips/grid.
     switch (state.tab) {
       case SearchTab.location:
         return SearchLocationView(

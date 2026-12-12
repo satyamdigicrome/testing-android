@@ -8,10 +8,6 @@ import 'package:hywork/features/posts/domain/models/profile_category.dart';
 import 'package:hywork/features/profile_settings/domain/profile_limits.dart';
 import 'package:path/path.dart' as p;
 
-/// Authenticated Chat REST client (Swagger Chat, v0.18.0).
-///
-/// No WebSockets here — Cubits own Phase 3 REST polling / focus refresh.
-/// Image uploads reuse `ApiClient.postMultipart` with `purpose=chat`.
 class ApiChatsRepository {
   ApiChatsRepository(
     this._apiClient,
@@ -72,7 +68,6 @@ class ApiChatsRepository {
     }
   }
 
-  /// `GET /chats` — newest first; optional name/username search [q].
   Future<BackendChatsPage> list({
     int page = 1,
     int limit = 20,
@@ -99,7 +94,6 @@ class ApiChatsRepository {
     return BackendChatsPage.fromJson(data);
   }
 
-  /// `POST /chats` — open/create the single chat for [userId].
   Future<BackendChatDetail> openChat(String userId) async {
     if (!ProfileCategory.isBackendId(userId)) {
       throw const FormatException('Invalid user ID.');
@@ -122,7 +116,6 @@ class ApiChatsRepository {
     }
   }
 
-  /// `GET /chats/unread-count` — never fabricates zeros on failure.
   Future<BackendChatUnreadCount> unreadCount() async {
     final response = await _request(
       (token) => _apiClient.get('chats/unread-count', token: token),
@@ -134,7 +127,6 @@ class ApiChatsRepository {
     return BackendChatUnreadCount.fromJson(data);
   }
 
-  /// `GET /chats/{id}`.
   Future<BackendChatDetail> getChat(String chatId) async {
     _requireChatId(chatId);
     final response = await _request(
@@ -152,7 +144,6 @@ class ApiChatsRepository {
     return detail;
   }
 
-  /// `GET /chats/{id}/messages` — newest first; page older with [before].
   Future<BackendChatMessagesPage> listMessages(
     String chatId, {
     String? before,
@@ -192,7 +183,6 @@ class ApiChatsRepository {
     return page;
   }
 
-  /// `POST /chats/{id}/messages` — text and/or imageUrl; no auto-retry.
   Future<BackendChatMessage> sendMessage(
     String chatId, {
     String? text,
@@ -246,7 +236,6 @@ class ApiChatsRepository {
     }
   }
 
-  /// Upload a chat photo via existing multipart client (`purpose=chat`).
   Future<BackendChatUpload> uploadChatImage(File file) async {
     if (!await file.exists()) {
       throw const FormatException('Chat photo file is missing.');
@@ -281,7 +270,6 @@ class ApiChatsRepository {
     return BackendChatUpload.fromJson(data);
   }
 
-  /// Upload then send an image message. Upload success alone is not delivery.
   Future<BackendChatMessage> sendImageMessage(
     String chatId,
     File file, {
@@ -291,7 +279,6 @@ class ApiChatsRepository {
     return sendMessage(chatId, text: text, imageUrl: upload.url);
   }
 
-  /// `POST /chats/{id}/read`. Concurrent callers share one in-flight request.
   Future<MarkChatReadResult> markRead(String chatId) async {
     _requireChatId(chatId);
     final existing = _readInFlight[chatId];
@@ -320,7 +307,6 @@ class ApiChatsRepository {
     return future;
   }
 
-  /// `DELETE /chats/{id}/messages/{messageId}` — soft-delete own message.
   Future<void> deleteMessage(String chatId, String messageId) async {
     _requireChatId(chatId);
     if (!ProfileCategory.isBackendId(messageId)) {
@@ -345,7 +331,6 @@ class ApiChatsRepository {
     }
   }
 
-  /// `DELETE /chats/{id}` — removes the chat for the caller only.
   Future<void> deleteChat(String chatId) async {
     _requireChatId(chatId);
     final key = 'chat:$chatId';

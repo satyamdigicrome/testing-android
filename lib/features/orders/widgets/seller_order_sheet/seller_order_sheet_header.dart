@@ -17,7 +17,6 @@ class SellerOrderSheetHeader extends StatelessWidget {
   final CartOrder order;
   final VoidCallback onClose;
 
-  /// Counterparty shown under the date. Defaults to the buyer name.
   final String? partyName;
 
   @override

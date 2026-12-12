@@ -1,6 +1,5 @@
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 
-/// Accept the same Persian, Arabic, and Latin digits as the existing form.
 abstract final class PostEditorValidation {
   static double? number(String input) {
     var value = input.trim();

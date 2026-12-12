@@ -8,7 +8,6 @@ import 'package:hywork/features/payment/screens/order_information/order_informat
 import 'package:hywork/features/post_detail/presentation/helpers/post_cart_item.dart';
 import 'package:hywork/features/team/domain/team_request.dart';
 
-/// Reuses the existing payment flow with a memory-only cart for this UI preview.
 Future<String?> openTeamCheckout(
   BuildContext context,
   TeamRequest request,
@@ -67,8 +66,6 @@ Future<String?> openTeamCheckout(
   }
 }
 
-/// A local-history entry intercepts the existing form's pop calls while keeping
-/// the first nested route alive until its preview host closes.
 class _TeamCheckoutEntryRoute extends MaterialPageRoute<String> {
   _TeamCheckoutEntryRoute({required this.onClose})
     : super(

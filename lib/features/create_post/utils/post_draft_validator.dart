@@ -8,7 +8,6 @@ enum PostDraftIssue {
   scheduleInPast,
 }
 
-/// Shared field rules; callers retain their existing messages and UI behavior.
 abstract final class PostDraftValidator {
   static PostDraftIssue? requiredFields(
     PostDraft draft, {

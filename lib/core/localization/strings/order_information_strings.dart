@@ -11,7 +11,6 @@ abstract final class OrderInformationStrings {
   static const postalCode = 'Postal Code';
   static const chooseAddress = 'Choose address on the map';
 
-  // Placeholders shown inside fields, under each field's title.
   static const nameHint = 'Enter your first name';
   static const surnameHint = 'Enter your last name';
   static const mobileHint = 'e.g. 09121234567';

@@ -111,8 +111,6 @@ class ProfileScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Header and category section
-                      // retain their horizontal padding.
                       Padding(
                         padding: EdgeInsets.symmetric(
                           horizontal: responsive.horizontalPadding,
@@ -122,7 +120,6 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             const SizedBox(height: 16),
 
-                            // Header actions
                             StaggeredEntrance(
                               child: ProfileHeaderActions(
                                 onMessagesPressed: onMessagesPressed,
@@ -132,7 +129,6 @@ class ProfileScreen extends StatelessWidget {
 
                             const SizedBox(height: 12),
 
-                            // Profile statistics and avatar
                             StaggeredEntrance(
                               index: 1,
                               child: Row(
@@ -171,7 +167,6 @@ class ProfileScreen extends StatelessWidget {
 
                             const SizedBox(height: 8),
 
-                            // Profile name, title and description
                             StaggeredEntrance(
                               index: 2,
                               child: ProfileIdentity(
@@ -186,7 +181,6 @@ class ProfileScreen extends StatelessWidget {
 
                             const SizedBox(height: 16),
 
-                            // Horizontal category chips
                             const StaggeredEntrance(
                               index: 3,
                               child: ProfileCategoryChips(),
@@ -197,8 +191,6 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
 
-                      // Full-width posts grid.
-                      // No horizontal padding.
                       ProfilePostGrid(
                         onPostTap: (post) {
                           _openPost(context, post);

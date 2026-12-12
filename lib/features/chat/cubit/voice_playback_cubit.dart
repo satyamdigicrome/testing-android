@@ -65,7 +65,6 @@ class VoicePlaybackCubit extends Cubit<VoicePlaybackState> {
     }
   }
 
-  /// Invalidates pending loads as well as pausing an already-playing note.
   Future<void> pause() async {
     _intent++;
     _loading = false;

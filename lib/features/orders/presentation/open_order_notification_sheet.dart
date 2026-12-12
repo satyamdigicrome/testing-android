@@ -10,10 +10,6 @@ import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
 String? _openOrderNotificationSheetId;
 
-/// Opens the order sheet for whichever role `GET /orders/{id}` returns.
-///
-/// Seller notifications keep [SellerOrderSheet]. Buyer status notifications
-/// open [BuyerOrderSheet]. The role is never taken from notification text.
 Future<void> openOrderNotificationSheet(
   BuildContext context,
   String orderId,

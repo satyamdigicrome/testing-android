@@ -1,11 +1,5 @@
-/// Hundredths of a toman for the existing cart formatter.
-/// 10 rial = 1 toman, so 1 rial becomes 10 hundredths and nothing is dropped.
 int tomanHundredthsFromRial(int rial) => rial * 10;
 
-/// Server cart from `GET/DELETE /cart` and cart item mutations.
-///
-/// Amounts are whole rial. Totals are the server values: items with a
-/// `problem` are already excluded. This model does not recompute them.
 class BackendCart {
   const BackendCart({
     required this.sellers,
@@ -17,16 +11,12 @@ class BackendCart {
 
   final List<BackendCartSellerGroup> sellers;
 
-  /// Total quantity of items without a problem.
   final int itemsCount;
 
-  /// Payable total in rial, excluding problem items.
   final int itemsTotal;
 
-  /// Count of cart rows that have a problem.
   final int problems;
 
-  /// Cart rows, including problem items. Used for the badge.
   final int lines;
 
   bool get isEmpty => lines == 0;
@@ -66,7 +56,6 @@ class BackendCartSellerGroup {
 
   final BackendCartSeller seller;
 
-  /// Rial, excluding this group's problem items.
   final int itemsTotal;
   final bool hasProblems;
   final List<BackendCartItem> items;
@@ -122,7 +111,6 @@ class BackendCartSeller {
   }
 }
 
-/// `product` or `service`. The cart uses the same item shape for both.
 enum BackendCartListingType {
   product,
   service;
@@ -136,8 +124,6 @@ enum BackendCartListingType {
   }
 }
 
-/// Documented problem values. Unknown strings are kept and are not treated
-/// as a healthy line.
 enum BackendCartProblem {
   unavailable,
   outOfStock,
@@ -178,7 +164,6 @@ class BackendCartItem {
     required this.addedAt,
   });
 
-  /// Cart row id. Quantity and delete use this, not [postId].
   final String id;
   final String postId;
   final int quantity;
@@ -186,32 +171,22 @@ class BackendCartItem {
   final BackendCartListingType listingType;
   final String? image;
 
-  /// Seller-defined unit text. Null when the listing has none.
   final String? unit;
 
-  /// Current list price in rial.
   final int price;
 
-  /// Current payable unit price in rial.
   final int finalPrice;
 
-  /// Server line total in rial.
   final int lineTotal;
 
-  /// Product stock when the server sends it. Null means not provided
-  /// (typical for services). Never treat null as zero.
   final int? stock;
 
-  /// Known problem, if any. Problem lines are excluded from server totals.
   final BackendCartProblem? problem;
 
-  /// Non-null when the server sent a problem value this client does not know.
-  /// The line stays in the cart and is not treated as valid.
   final String? unknownProblem;
 
   final bool priceChanged;
 
-  /// Unit price in rial at the time the line was added.
   final int priceWhenAdded;
   final DateTime addedAt;
 

@@ -1,10 +1,6 @@
 import 'package:hywork/features/cart/models/cart_item.dart';
 import 'package:hywork/features/orders/cubit/checkout_state.dart';
 
-/// Resolves UI [checkoutIds] into a backend-safe placement plan.
-///
-/// Returns null when the selection is not the whole payable cart and not one
-/// or more complete seller groups. Never expands a single line into a seller.
 CheckoutPlacementPlan? resolveCheckoutPlacement({
   required List<CartItem> items,
   required Set<String> checkoutIds,

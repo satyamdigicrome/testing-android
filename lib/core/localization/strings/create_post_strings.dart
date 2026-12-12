@@ -1,6 +1,5 @@
 import 'package:hywork/core/localization/app_string/app_string.dart';
 
-/// English interface copy for the Create Post flow; stored model values stay intact.
 abstract final class CreatePostStrings {
   static const cancel = "Cancel";
   static const done = "Done";
@@ -85,7 +84,6 @@ abstract final class CreatePostStrings {
   static const buildingNumber = "Number";
   static const searchCities = "Search cities";
 
-  // Placeholders shown inside fields, under each field's title.
   static const titleHint = "e.g. Handmade leather bag";
   static const postTypeHint = "Product or service";
   static const altTextHint = "Describe your images";

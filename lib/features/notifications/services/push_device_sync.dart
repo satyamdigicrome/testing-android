@@ -7,10 +7,6 @@ import 'package:hywork/core/notifications/push_notifications.dart';
 import 'package:hywork/features/notifications/data/api_notifications_repository.dart';
 import 'package:hywork/features/notifications/models/backend_notification.dart';
 
-/// Uploads the traditional FCM token to `POST /notifications/devices`.
-///
-/// App-wide Firebase transport stays in [PushNotifications]. This class only
-/// performs authenticated API sync and never blocks login or startup.
 class PushDeviceSync {
   PushDeviceSync._();
 
@@ -31,7 +27,6 @@ class PushDeviceSync {
   bool _logoutInProgress = false;
   Timer? _retryTimer;
 
-  /// Binds the account-scoped repository after authentication.
   void attach({
     required ApiNotificationsRepository repository,
     required bool Function() isCurrentAccount,
@@ -49,7 +44,6 @@ class PushDeviceSync {
     unawaited(sync());
   }
 
-  /// Drops account-owned pending registration state (after logout/switch).
   void detach({required int accountRevision}) {
     if (_accountRevision != null && _accountRevision != accountRevision) {
       return;
@@ -69,7 +63,6 @@ class PushDeviceSync {
     _logoutInProgress = false;
   }
 
-  /// Registers the current FCM token for the attached account when needed.
   Future<void> sync() {
     if (!_canRegister) return Future.value();
     final token = PushNotifications.fcmToken?.trim();
@@ -158,12 +151,6 @@ class PushDeviceSync {
     });
   }
 
-  /// Best-effort `DELETE /notifications/devices` before auth invalidation.
-  ///
-  /// Failures never trap the user in a logged-in session. Call
-  /// [onLogoutAborted] if session logout fails after this runs so registration
-  /// can resume. The next authenticated [registerDevice] must re-associate the
-  /// token; that ownership transfer is a backend contract (live-verify).
   Future<void> unregisterBestEffort() async {
     _logoutInProgress = true;
     _generation++;
@@ -197,8 +184,6 @@ class PushDeviceSync {
     }
   }
 
-  /// Clears the logout registration guard when logout aborts after
-  /// [unregisterBestEffort] (user remains authenticated).
   void onLogoutAborted() {
     _logoutInProgress = false;
     if (_canRegister) unawaited(sync());
@@ -216,7 +201,6 @@ class PushDeviceSync {
         current();
   }
 
-  /// Test-only platform override for registration body.
   @visibleForTesting
   static String? debugPlatform;
 
@@ -228,7 +212,6 @@ class PushDeviceSync {
     return NotificationDevicePlatform.web;
   }
 
-  /// Test-only reset between cases.
   @visibleForTesting
   void debugReset() {
     _retryTimer?.cancel();

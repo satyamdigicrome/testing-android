@@ -27,7 +27,6 @@ class CartStatusFilter extends StatelessWidget {
   );
 }
 
-/// A filter menu, never an action that rewrites an order's status.
 class CartStatusMenu extends StatelessWidget {
   const CartStatusMenu({super.key, required this.selected, required this.onSelected});
   final CartOrderStatus? selected;

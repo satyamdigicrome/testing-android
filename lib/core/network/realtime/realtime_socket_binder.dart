@@ -5,9 +5,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/network/realtime/realtime_socket_client.dart';
 import 'package:hywork/features/login/cubit/session_cubit.dart';
 
-/// Owns app-lifecycle and session hooks for [RealtimeSocketClient].
-///
-/// No feature UI — Phase B infrastructure only.
 class RealtimeSocketBinder extends StatefulWidget {
   const RealtimeSocketBinder({super.key, required this.child});
 

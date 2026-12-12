@@ -33,7 +33,6 @@ class SecureTokenStore {
     }
     final previous = await _storage.read(key: _installationKey);
     if (previous == installation) return;
-    // Keychain or restored credentials must never authenticate a new install.
     await _storage.delete(key: 'auth_token');
     await _storage.write(key: _installationKey, value: installation);
   }

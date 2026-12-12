@@ -1,7 +1,3 @@
-/// Public app settings from `GET /settings`.
-///
-/// Money fields are whole rial. Shipping methods are checkout options; this
-/// model does not decide whether a service-only order should use one.
 class BackendSettings {
   const BackendSettings({
     required this.shippingMethods,
@@ -16,10 +12,8 @@ class BackendSettings {
   final List<BackendShippingMethod> shippingMethods;
   final List<String> paymentMethods;
 
-  /// Documented currency code. Live value is `IRR` (rial).
   final String currency;
 
-  /// Percent rates as returned. Not applied by this client.
   final num productCommissionRate;
   final num serviceCommissionRate;
   final int maxPhotosPerPost;
@@ -69,10 +63,8 @@ class BackendShippingMethod {
 
   final String key;
 
-  /// Server label. May be Persian.
   final String name;
 
-  /// Cost in rial.
   final int cost;
 
   factory BackendShippingMethod.fromJson(Map<String, dynamic> json) {

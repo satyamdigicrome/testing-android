@@ -8,7 +8,6 @@ import '../widgets/overview/wallet_page.dart';
 import '../widgets/withdraw/wallet_amount_section.dart';
 import 'withdraw_screen.dart';
 
-/// Payment remains a UI preview; choosing a bank does not move funds.
 class TopUpScreen extends StatelessWidget {
   const TopUpScreen({super.key});
   @override

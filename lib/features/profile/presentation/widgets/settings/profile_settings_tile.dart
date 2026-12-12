@@ -3,7 +3,6 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Settings row with optional navigation to a completed detail preview.
 class ProfileSettingsTile extends StatelessWidget {
   const ProfileSettingsTile({
     super.key,

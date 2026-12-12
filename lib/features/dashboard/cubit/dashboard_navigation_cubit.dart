@@ -8,11 +8,8 @@ class DashboardNavigationCubit extends Cubit<DashboardTab> {
     active = this;
   }
 
-  /// Shell cubit for the visible dashboard — used by notification deep links
-  /// that are pushed above the dashboard route (sibling, not descendant).
   static DashboardNavigationCubit? active;
 
-  /// Wired by [DashboardScreen] so external opens also move the PageView.
   Future<void> Function(DashboardTab tab)? onExternalOpen;
 
   void selectTab(DashboardTab tab) {
@@ -21,7 +18,6 @@ class DashboardNavigationCubit extends Cubit<DashboardTab> {
     emit(tab);
   }
 
-  /// Opens a tab from notification / deep-link handlers (updates page + nav).
   Future<void> openTab(DashboardTab tab) async {
     if (isClosed) return;
     final open = onExternalOpen;

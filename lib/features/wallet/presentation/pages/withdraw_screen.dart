@@ -13,7 +13,6 @@ import '../widgets/withdraw/wallet_amount_section.dart';
 import '../widgets/withdraw/withdraw_review_notice.dart';
 import 'top_up_screen.dart';
 
-/// UI-only form; the confirmation sheet does not reserve or transfer funds.
 class WithdrawScreen extends StatefulWidget {
   const WithdrawScreen({super.key});
   @override

@@ -3,11 +3,6 @@ import 'package:hywork/shared/models/post/post_item.dart';
 
 import 'demo_posts.dart';
 
-/// Exact historical shapes of unedited legacy profile sample posts.
-///
-/// Used only by [LocalPostsRepository] fingerprint matching. These records are
-/// not seeded on fresh installs and must not be shown as live profile data.
-/// Complete JSON fingerprints preserve edited former samples.
 List<PostItem> createProfileSamplePosts() => [
   for (final post in demoPosts) _editableSample(post),
 ];

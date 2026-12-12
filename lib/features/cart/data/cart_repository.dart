@@ -2,7 +2,6 @@
 import '../models/cart_snapshot.dart';
 
 abstract class CartRepository {
-  /// Null means first launch; an empty snapshot means the cart was emptied.
   Future<CartSnapshot?> load();
   Future<void> save(CartSnapshot snapshot);
 }

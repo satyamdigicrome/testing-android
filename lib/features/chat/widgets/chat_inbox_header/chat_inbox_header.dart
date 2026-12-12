@@ -21,7 +21,6 @@ double chatInboxToolbarHeight(BuildContext context) {
   );
 }
 
-/// Inbox AppBar: title, unread filter / mark-all-read menu, and back.
 class ChatInboxHeader extends StatelessWidget implements PreferredSizeWidget {
   const ChatInboxHeader({super.key, required this.toolbarHeight});
 

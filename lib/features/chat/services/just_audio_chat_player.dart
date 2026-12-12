@@ -4,7 +4,6 @@ import 'package:just_audio/just_audio.dart';
 
 import 'package:hywork/features/chat/services/chat_audio_player.dart';
 
-/// One lazily initialized player per conversation prevents overlapping notes.
 class JustAudioChatPlayer implements ChatAudioPlayer {
   final _events = StreamController<ChatPlayback>.broadcast();
   final List<StreamSubscription<dynamic>> _subscriptions = [];
@@ -64,7 +63,6 @@ class JustAudioChatPlayer implements ChatAudioPlayer {
 
   @override
   Future<void> play() async {
-    // AudioPlayer.play completes only when playback ends; callers need not wait.
     unawaited(
       _audio.play().catchError((Object error) {
         if (!_closed) _events.add(const ChatPlayback(failed: true));

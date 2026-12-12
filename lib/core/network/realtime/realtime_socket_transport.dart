@@ -1,6 +1,5 @@
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
-/// Minimal Socket.IO transport surface for [RealtimeSocketClient].
 abstract class RealtimeSocketTransport {
   bool get connected;
 
@@ -21,7 +20,6 @@ abstract class RealtimeSocketTransport {
   void emit(String event, [dynamic data]);
 }
 
-/// Production transport backed by `socket_io_client` (Socket.IO v4).
 class SocketIoRealtimeTransport implements RealtimeSocketTransport {
   io.Socket? _socket;
 
@@ -85,7 +83,6 @@ class SocketIoRealtimeTransport implements RealtimeSocketTransport {
   }
 }
 
-/// Deterministic transport for unit tests.
 class FakeRealtimeSocketTransport implements RealtimeSocketTransport {
   final _handlers = <String, List<void Function(dynamic)>>{};
   final emitted = <MapEntry<String, dynamic>>[];

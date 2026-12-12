@@ -13,7 +13,6 @@ class SavedPost {
   final PostSeller? seller;
   final DateTime? savedAt;
 
-  /// A post in the existing local Posts repository, not a remote seller record.
   final bool isLocalPost;
 
   SavedPost withPost(PostItem value) => SavedPost(

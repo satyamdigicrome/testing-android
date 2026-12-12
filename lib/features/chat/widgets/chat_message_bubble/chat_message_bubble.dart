@@ -29,7 +29,6 @@ class ChatMessageBubble extends StatelessWidget {
   final bool selected, selectionMode;
   @override
   Widget build(BuildContext context) {
-    // Soft-deleted messages are filtered before render; never show placeholders.
     if (message.deleted) return const SizedBox.shrink();
     final colors = Theme.of(context).colorScheme;
     final isSystem = message.type == BackendChatMessageType.system;
@@ -122,7 +121,6 @@ class ChatMessageBubble extends StatelessWidget {
                             ? AppIcons.checkAll
                             : AppIcons.check,
                         size: 14,
-                        // Spec: peer `chat:read` → blue ticks (not bubble ink).
                         color: message.deliveryStatus == ChatDeliveryStatus.read
                             ? AppColors.chatReadReceipt
                             : foreground.withValues(alpha: .85),

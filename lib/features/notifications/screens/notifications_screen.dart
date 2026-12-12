@@ -19,7 +19,6 @@ import 'package:hywork/features/notifications/widgets/notification_header/notifi
 import 'package:hywork/features/notifications/widgets/notification_list/notification_list.dart';
 import 'package:hywork/features/notifications/widgets/notification_search_field/notification_search_field.dart';
 
-/// Shared notifications inbox backed by the authenticated notification APIs.
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
 

@@ -11,7 +11,6 @@ import 'profile_categories_state.dart';
 
 export 'profile_categories_state.dart';
 
-/// Shared by the profile, tab manager, and existing profile-category selectors.
 class ProfileCategoriesCubit extends Cubit<ProfileCategoriesState> {
   ProfileCategoriesCubit(this.repository)
     : super(const ProfileCategoriesState());
@@ -59,7 +58,6 @@ class ProfileCategoriesCubit extends Cubit<ProfileCategoriesState> {
       throw const ProfileCategoryException(ProfilePostStrings.categoryLimit);
     }
     final category = await repository.create(name.trim());
-    // A confirmed response must never append the same backend ID twice.
     final existing = state.find(category.id);
     if (existing != null) {
       if (existing.name != category.name) {

@@ -22,8 +22,6 @@ class NotificationsState {
   final bool hasMore;
   final int page;
 
-  /// Authoritative badge count from `GET /notifications/unread-count`.
-  /// Null means unknown; failed refreshes keep the previous value.
   final int? unreadCount;
   final String? error;
   final String? actionError;

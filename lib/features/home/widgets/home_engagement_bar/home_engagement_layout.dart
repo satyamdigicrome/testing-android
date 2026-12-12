@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Shared by feed cards and post details. Wrap actions instead of scaling their
-/// icons down when the viewport or larger text needs more space.
 class HomeEngagementLayout extends StatelessWidget {
   const HomeEngagementLayout({
     super.key,

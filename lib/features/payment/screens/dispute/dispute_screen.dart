@@ -20,8 +20,6 @@ class DisputeScreen extends StatelessWidget {
   const DisputeScreen({super.key, required this.orderId, this.backend = false});
   final String orderId;
 
-  /// When true, opens the dispute with `POST /orders/{id}/dispute` through
-  /// the [OrderDetailCubit] above this screen.
   final bool backend;
 
   @override

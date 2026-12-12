@@ -27,7 +27,6 @@ class ProviderInvoiceActions extends StatelessWidget {
   final VoidCallback onCancel;
   final VoidCallback onAdvance;
 
-  /// When non-null, backend [OrderDetail] actions are the authority.
   final bool? backendCanShip;
   final bool? backendCanMarkDelivered;
   final bool? backendCanCancel;

@@ -12,7 +12,6 @@ import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/skeleton/app_shimmer.dart';
 import 'package:hywork/shared/widgets/skeleton/list_tile_skeleton.dart';
 
-/// Conversation list with loading, error, empty, refresh, and pagination.
 class ChatInboxList extends StatelessWidget {
   const ChatInboxList({
     super.key,

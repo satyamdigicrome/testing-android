@@ -14,11 +14,9 @@ Future<void> main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  // Required by Firebase before runApp; never blocks UI.
   PushNotifications.bindBackgroundHandler();
 
   runApp(const ResponsiveConfig(child: MyApp()));
 
-  // After first frame path is open: push setup cannot freeze splash/white screen.
   unawaited(PushNotifications.initialize());
 }

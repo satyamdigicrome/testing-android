@@ -8,7 +8,6 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 class OtpCountdown extends StatefulWidget {
   const OtpCountdown({super.key, this.onResend, this.onExpired});
 
-  // Return true only when the backend accepts the resend.
   final Future<bool> Function()? onResend;
   final VoidCallback? onExpired;
 
@@ -33,11 +32,9 @@ class _OtpCountdownState extends State<OtpCountdown> {
 
       if (!mounted || !accepted) return;
 
-      // Restart both timers after a successful resend.
       _resend.start();
       _expiry.start();
     } catch (_) {
-      // The parent screen handles and displays API errors.
     } finally {
       _resending = false;
     }

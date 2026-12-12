@@ -2,7 +2,6 @@ import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/home_strings.dart';
 import 'package:hywork/shared/models/post/post_unit.dart';
 
-/// Persian copy for the Post Detail screen only. Do not use for layout.
 abstract final class PostDetailStrings {
   static const quantity = 'تعداد';
   static const increaseQuantity = 'افزایش تعداد';

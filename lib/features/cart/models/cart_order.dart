@@ -11,7 +11,6 @@ import 'package:hywork/features/payment/models/order_dispute.dart';
 
 import 'package:hywork/shared/models/post/post_seller.dart';
 
-/// Persistent local order/receipt. Demo payments are never bank confirmations.
 class CartOrder {
   CartOrder({
     required this.id,
@@ -57,20 +56,16 @@ class CartOrder {
   final OrderDispute? dispute;
   final bool isDemoPayment;
 
-  /// Mapped from `GET /orders` or `GET /orders/{id}`. Not a demo payment.
   final bool isBackendOrder;
 
-  /// Backend `itemsAmount` in rial when known. Prefer over summing previews.
   final int? itemsAmountRial;
 
-  /// Backend `finalAmount` in rial when known.
   final int? totalRial;
   final Map<CartOrderStatus, DateTime> timeline;
   bool get isProductRequest =>
       !isDemoPayment && !isBackendOrder && seller != null && customerId != null;
   bool get isPaidReceipt => isDemoPayment && paidAt != null && invoiceId != null;
 
-  /// Buyer history card for backend purchases (local demo receipts are not shown).
   bool get isBuyerHistoryOrder => isBackendOrder || isPaidReceipt;
   int get subtotal => itemsAmountRial != null
       ? tomanHundredthsFromRial(itemsAmountRial!)
@@ -80,8 +75,6 @@ class CartOrder {
   int get total =>
       totalRial != null ? tomanHundredthsFromRial(totalRial!) : subtotal - discount + charges;
 
-  /// Earlier receipts stored the provider only on their item snapshots.
-  /// Recover it only when every item identifies the same provider.
   PostSeller? get provider {
     if (seller != null) return seller;
     if (items.isEmpty) return null;

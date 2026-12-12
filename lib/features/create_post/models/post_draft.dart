@@ -4,8 +4,6 @@ export 'package:hywork/features/create_post/models/post_options.dart';
 
 enum CreatePostType { product, services }
 
-/// Session draft shared by the gallery and details route. Nullable values can
-/// explicitly be cleared; dialog cancellation never writes to this state.
 class PostDraft {
   const PostDraft({
     this.postType,
@@ -96,8 +94,6 @@ class PostDraft {
     altTexts: altTexts == null ? this.altTexts : Map.unmodifiable(altTexts),
   );
 
-  /// Ready for a future publishing API. Dates are serialized in UTC; rich
-  /// formatting is kept as Quill Delta alongside searchable plain text.
   Map<String, dynamic> toJson() => {
     'postType': postType?.name,
     'profileCategoryId': profileCategoryId,

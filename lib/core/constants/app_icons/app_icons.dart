@@ -1,23 +1,15 @@
-/// Asset paths for client icons currently used in the app.
-///
-/// The full collection lives in assets/icons, grouped by the source category.
 abstract final class AppIcons {
   static const sun = 'assets/icons/vectors/environment/sun.svg';
   static const moon = 'assets/icons/vectors/environment/moon.svg';
   static const home = 'assets/icons/vectors/navigation/house-01.svg';
-  /// Flaticon shopping-bag_808583 — home / post detail (CDN + disk cache).
-  /// https://www.flaticon.com/free-icon/shopping-bag_808583
   static const cart =
       'https://cdn-icons-png.flaticon.com/512/808/808583.png';
   static const shoppingBag = cart;
 
-  /// Offline fallback while the bag cart icon caches.
   static const cartFallback =
       'assets/icons/interface/cart-flaticon-808583.png';
   static const shoppingBagOutline = cartFallback;
 
-  /// Flaticon shopping-cart-outline_54895 — bottom nav bar only.
-  /// https://www.flaticon.com/free-icon/shopping-cart-outline_54895
   static const cartNav =
       'https://cdn-icons-png.flaticon.com/512/54/54895.png';
   static const cartNavFallback =
@@ -36,11 +28,8 @@ abstract final class AppIcons {
   static const grid = 'assets/icons/vectors/menu/more-grid-big.svg';
   static const notifications = 'assets/icons/vectors/communication/bell.svg';
   static const back = 'assets/icons/vectors/arrows/chevron-left-md.svg';
-  /// Back button chevron: a full-height glyph (the old `-md` chevron only
-  /// filled the middle third of its box and looked tiny).
   static const backRight = 'assets/icons/vectors/arrows/chevron-right-lg.svg';
 
-  /// Size of the back button icon in every header (Instagram-like).
   static const double backSize = 26;
   static const bookmark = 'assets/icons/vectors/interface/bookmark.svg';
   static const bookmarkFilled =
@@ -50,7 +39,6 @@ abstract final class AppIcons {
   static const postLike = 'assets/icons/vectors/interface/post-heart.svg';
   static const postLikeFilled =
       'assets/icons/vectors/interface/post-heart-filled.svg';
-  /// HD circular chat bubble from Figma (home + post detail).
   static const postComment =
       'assets/icons/vectors/communication/chat-circle.svg';
   static const postShare = 'assets/icons/vectors/communication/post-share.svg';
@@ -67,12 +55,10 @@ abstract final class AppIcons {
   static const calendarDays = 'assets/icons/vectors/calendar/calendar-days.svg';
   static const location = 'assets/icons/vectors/navigation/map-pin.svg';
 
-  /// Folded map with pin — Create Post location trailing icon (Figma).
   static const mapWithPin = 'assets/icons/travel_location/map-01-variant-2.png';
   static const features = 'assets/icons/vectors/files/file-document.svg';
   static const window = 'assets/icons/vectors/system/window.svg';
 
-  /// Window with header + text lines — Create Post features trailing icon (Figma).
   static const form = 'assets/icons/vectors/interface/form.svg';
   static const ruler = 'assets/icons/vectors/edit/ruler.svg';
   static const analytics = 'assets/icons/vectors/interface/chart-line.svg';
@@ -121,7 +107,6 @@ abstract final class AppIcons {
   static const bank = 'assets/icons/finance/bank.png';
   static const bankNote = 'assets/icons/finance/bank-note-01.png';
   static const personOutline = 'assets/icons/vectors/user/user-01.svg';
-  // Complementary icons not present in the supplemental screenshots.
   static const microphoneOff = 'assets/icons/media/microphone-off-01.png';
   static const video = 'assets/icons/media/video-on.png';
   static const videoOff = 'assets/icons/media/video-off.png';

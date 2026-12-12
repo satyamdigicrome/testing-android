@@ -13,7 +13,6 @@ import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
 import 'package:hywork/features/posts/presentation/cubit/profile_categories_cubit.dart';
 import 'package:hywork/features/posts/presentation/pages/profile_categories_screen.dart';
 
-/// Global post keys and personal profile-category UUIDs stay independent.
 class PostCategorySelector extends StatelessWidget {
   const PostCategorySelector({
     super.key,

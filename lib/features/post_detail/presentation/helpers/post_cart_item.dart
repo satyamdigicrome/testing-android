@@ -3,7 +3,6 @@ import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 
-/// Post prices are whole toman; cart quantities use hundredths of a unit.
 CartItem? postCartItem(PostItem post, {PostSeller? seller}) {
   int? amount(String value) {
     final parsed = parseCartAmount(value.replaceAll(RegExp(r'[,٬\s]'), ''));
@@ -14,8 +13,6 @@ CartItem? postCartItem(PostItem post, {PostSeller? seller}) {
   final serviceWithoutInventory =
       post.isService && post.details.warehouseStock.trim().isEmpty;
   final stock = post.stockCount;
-  // Null stock with confirmed availability means quantity is not tracked
-  // (Create Post: stock null = not tracked), not a confirmed zero.
   final inventoryBlocked =
       !serviceWithoutInventory &&
       (post.isExplicitlyOutOfStock ||
@@ -34,7 +31,6 @@ CartItem? postCartItem(PostItem post, {PostSeller? seller}) {
         (post.isService ? PostUnit.session : PostUnit.piece),
     unitPrice: basePrice,
     discountPerUnit: basePrice - price,
-    // Services / untracked stock use the Cart model's normal cap.
     maxQuantity: serviceWithoutInventory || stock == null
         ? 999900
         : stock * 100,

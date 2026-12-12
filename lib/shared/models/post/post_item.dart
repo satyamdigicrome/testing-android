@@ -24,12 +24,8 @@ class PostItem {
   });
   final String id, imageAsset, title, category, price, originalPrice;
 
-  /// Backend stock quantity when provided. Null means unknown / not tracked —
-  /// never treat a missing feed field as confirmed zero.
   final int? stockCount;
 
-  /// User-managed profile tab, independent of the Product/Service type.
-  /// Null or a deleted tab ID is shown only under All.
   final String? profileCategoryId;
   final List<PostMedia> media;
   final Map<String, dynamic> _metadata;
@@ -42,7 +38,6 @@ class PostItem {
           (category == 'خدمات' || category == 'Services'));
   PostDetails get details => _details ?? PostDetails.fromJson(_metadata);
 
-  /// True when the backend confirms the product cannot be sold.
   bool get isExplicitlyOutOfStock {
     if (isService) return false;
     if (stockCount == 0) return true;
@@ -51,7 +46,6 @@ class PostItem {
     return false;
   }
 
-  /// True when availability is confirmed without inventing a quantity.
   bool get isConfirmedAvailable {
     if (isService) return true;
     if (stockCount != null && stockCount! > 0) return true;
@@ -60,7 +54,6 @@ class PostItem {
     return false;
   }
 
-  /// Compatibility for existing JSON clients; UI code uses [details].
   Map<String, dynamic> get metadata => _details?.toJson() ?? _metadata;
   String get caption => details.caption;
   List<Map<String, dynamic>> get captionDelta => details.captionDelta;

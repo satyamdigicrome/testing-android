@@ -4,7 +4,6 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 
-/// A private, prepared copy with the same streaming API as picker files.
 final class PreparedGalleryFile extends PlatformFile {
   PreparedGalleryFile(
     this._file, {

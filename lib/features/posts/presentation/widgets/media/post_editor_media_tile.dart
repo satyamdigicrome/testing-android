@@ -8,7 +8,6 @@ import 'package:hywork/features/posts/presentation/widgets/media/post_media_view
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
-/// A single retained or newly selected attachment with its remove control.
 class PostEditorMediaTile extends StatelessWidget {
   const PostEditorMediaTile.existing({
     super.key,

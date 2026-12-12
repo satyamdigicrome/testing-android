@@ -4,10 +4,8 @@ import 'package:hywork/shared/models/post/post_item.dart';
 
 enum SearchPanel { results, cities, suggestions }
 
-/// Default browsing grid vs the tabbed active-search experience.
 enum SearchPresentation { browsing, active }
 
-/// Active-search tabs (design order: Location | Tags | Accounts | Posts).
 enum SearchTab { location, tags, accounts, posts }
 
 class SearchState {
@@ -58,7 +56,6 @@ class SearchState {
   final List<String> suggestions, popular, trending;
   final List<SearchSuggestionItem> suggestionItems;
 
-  /// Confirmed tags only (`source=tag` and/or tags on matching posts).
   final List<SearchTagHit> tagSuggestions;
   final bool tagsLoading, tagsError;
   final bool suggestionsLoading,
@@ -71,19 +68,15 @@ class SearchState {
   final bool usersLoading, usersError, usersHasMore;
   final int usersPage;
 
-  /// Posts/Tags tab: false = suggestion list while typing; true = results grid.
   final bool showPostResults;
   final String? selectedTag;
 
-  /// Location tab: posts with verified PublicPost coordinates.
   final List<PostItem> locationPosts;
   final bool locationLoading, locationError, locationHasMore;
   final int locationPage;
 
-  /// Backend ID of the selected map/carousel item.
   final String? locationSelectedId;
 
-  /// List hits on the latest page that matched search but lacked public coords.
   final int locationWithoutCoords;
 
   bool get isActive => presentation == SearchPresentation.active;

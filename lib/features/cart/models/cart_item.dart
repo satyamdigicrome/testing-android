@@ -4,7 +4,6 @@ import 'package:hywork/features/cart/domain/backend_cart.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/models/post/post_unit.dart';
 
-/// Stable stored names; the menu filters these values without changing orders.
 enum CartOrderStatus {
   paid(CartStrings.paid),
   pendingApproval(CartStrings.pendingApproval),
@@ -22,13 +21,10 @@ enum CartOrderStatus {
   shipped(CartStrings.shipped),
   inProgress(CartStrings.inProgress),
 
-  /// Backend `placed` (COD order created; not paid online).
   placed(CartStrings.placed),
 
-  /// Backend `awaiting_confirmation`.
   awaitingConfirmation(CartStrings.awaitingConfirmation),
 
-  /// Unknown future backend status — not treated as paid or completed.
   unknown(CartStrings.orderStatusUnknown);
 
   const CartOrderStatus(this.label);
@@ -41,8 +37,6 @@ enum CartOrderStatus {
   }
 }
 
-/// Prices are whole toman; quantities use hundredths (250 means 2.5 units).
-/// Totals therefore stay exact integer hundredths of a toman.
 class CartItem {
   const CartItem({
     required this.id,
@@ -78,20 +72,14 @@ class CartItem {
   final CartOrderStatus? status;
   final PostSeller? seller;
 
-  /// Backend cart row id. Quantity and delete use this. [id] stays the post id
-  /// so existing screens can match a listing without a layout change.
   final String? cartLineId;
 
-  /// Problem lines stay visible but are left out of the payable total.
   final bool payable;
 
-  /// Authoritative rial amounts from the cart API. Null on local preview lines.
   final int? listPriceRial, finalPriceRial, lineTotalRial, priceWhenAddedRial, sellerItemsTotalRial;
 
-  /// Product stock when the server sent it. Null means unknown, not zero.
   final int? stockUnits;
 
-  /// Exact backend unit label. Null means the server sent no usable unit.
   final String? backendUnit;
   final bool priceChanged;
   bool get wholeUnits {
@@ -190,8 +178,6 @@ class CartItem {
       maxQuantity: json['maxQuantity'] as int,
       imageUrl: json['imageUrl'] as String?,
       isPreOrder: json['isPreOrder'] as bool,
-      // Older local carts predate the explicit type flag. Only known service
-      // categories are migrated; unit labels alone never imply a service.
       isService:
           json['isService'] as bool? ??
           const {

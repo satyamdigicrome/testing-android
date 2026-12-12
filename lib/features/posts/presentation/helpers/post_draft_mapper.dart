@@ -1,8 +1,6 @@
 import 'package:hywork/features/create_post/models/post_draft.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 
-/// Rehydrates every stored editor field. In particular, use the base price,
-/// not the discounted display price, so editing never applies a discount twice.
 PostDraft postDraftFromPost(PostItem post) {
   final data = post.metadata;
   final details = post.details;
@@ -38,8 +36,6 @@ PostDraft postDraftFromPost(PostItem post) {
   );
 }
 
-/// Rehydrates values that are representable by the existing editor; the raw
-/// owner response remains authoritative for all comparisons and nulls.
 PostDraft postDraftFromBackend(PostItem post, Map<String, dynamic> data) {
   final base = postDraftFromPost(post);
   final price = data['price'];

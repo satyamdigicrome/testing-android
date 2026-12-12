@@ -59,7 +59,6 @@ class LocalUserProfileRepository implements UserProfileRepository {
       final file = File(path);
       if (await file.exists()) await file.delete();
     } catch (_) {
-      // Cleanup must not turn an already committed profile into a failed save.
     }
   }
 

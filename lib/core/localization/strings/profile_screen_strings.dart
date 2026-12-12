@@ -1,7 +1,6 @@
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/home_strings.dart';
 
-/// Persian copy for the Profile tab / seller profile UI only.
 abstract final class ProfileScreenStrings {
   static const profile = 'پروفایل';
   static const profileImage = 'تصویر پروفایل';

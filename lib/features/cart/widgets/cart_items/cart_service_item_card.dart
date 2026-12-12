@@ -6,7 +6,6 @@ import 'package:hywork/features/cart/models/cart_item.dart';
 import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/features/cart/widgets/cart_items/cart_item_card.dart';
 
-/// Compact service summary, without product pieces or quantity controls.
 class CartServiceItemCard extends StatelessWidget {
   const CartServiceItemCard({super.key, required this.item, this.onTap});
 

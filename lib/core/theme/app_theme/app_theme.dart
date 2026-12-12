@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import '../app_colors/app_colors.dart';
 import '../app_text_styles/app_text_styles.dart';
 
-/// Shared monochrome theme. Feature widgets inherit foreground colors here.
 abstract final class AppTheme {
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);

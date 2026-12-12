@@ -9,8 +9,6 @@ import 'package:hywork/shared/models/post/post_media.dart';
 import 'package:path/path.dart' as p;
 import 'package:photo_manager/photo_manager.dart';
 
-/// Copies gallery/cache files into private storage before the post index is
-/// committed. A failed save can discard only its newly copied media folder.
 class StoredPostMedia {
   const StoredPostMedia(this.folder, this.items);
   final Directory folder;
@@ -45,8 +43,6 @@ class LocalPostMediaStore {
             source = await asset.file;
             if (source != null && !await source.exists()) source = null;
           } catch (_) {
-            // Some iOS library assets can export original bytes even when
-            // photo_manager cannot provide a readable temporary file path.
           }
           if (source == null && asset.type == AssetType.image) {
             originalBytes = await asset.originBytes;
@@ -130,7 +126,6 @@ class LocalPostMediaStore {
                   .writeAsBytes(thumbnail, flush: true);
             }
           } catch (_) {
-            /* The original video is retained even without a thumbnail. */
           }
         }
         media.add(
@@ -153,7 +148,6 @@ class LocalPostMediaStore {
     }
   }
 
-  /// Called only after the replacement index is safely committed.
   Future<void> removeUnused(
     Directory root,
     List<PostMedia> previous,
@@ -172,7 +166,6 @@ class LocalPostMediaStore {
     };
     for (final path in candidates.difference(usedFiles)) {
       final folder = p.dirname(path);
-      // Only files in repository-owned direct child folders may be removed.
       if (!p.isWithin(root.path, path) || p.dirname(folder) != root.path) {
         continue;
       }
@@ -184,7 +177,6 @@ class LocalPostMediaStore {
           await directory.delete();
         }
       } catch (_) {
-        // Cleanup failure must never turn a committed change into a failed save.
       }
     }
   }

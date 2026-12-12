@@ -28,7 +28,6 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    // Start after the first frame so the splash is visible for at least 3s.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _timer = Timer(const Duration(seconds: 3), () {

@@ -3,7 +3,6 @@ import 'package:hywork/features/chat/models/backend_chat.dart';
 import 'package:hywork/features/chat/models/chat_conversation.dart';
 import 'package:hywork/features/chat/models/chat_message.dart';
 
-/// Maps Swagger Chat payloads onto the existing UI models.
 ChatConversation chatConversationFromListItem(BackendChatListItem item) {
   return ChatConversation(
     id: item.id,
@@ -40,7 +39,6 @@ ChatConversation chatConversationFromDetail(BackendChatDetail detail) {
 
 ChatMessage chatMessageFromBackend(BackendChatMessage message) {
   final deleted = message.deleted;
-  // Documented `readAt` only — never invent delivered/read without it.
   final deliveryStatus = !deleted && message.isMine && message.readAt != null
       ? ChatDeliveryStatus.read
       : ChatDeliveryStatus.sent;
@@ -57,7 +55,6 @@ ChatMessage chatMessageFromBackend(BackendChatMessage message) {
   );
 }
 
-/// Newest-first API page → chronological (oldest → newest) for the reverse list.
 List<ChatMessage> chronologicalMessagesFromBackend(
   List<BackendChatMessage> newestFirst,
 ) {

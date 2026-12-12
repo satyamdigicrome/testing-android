@@ -1,4 +1,3 @@
-/// Display identity supplied by the feed, separate from stored post metadata.
 class PostSeller {
   const PostSeller({
     required this.id,

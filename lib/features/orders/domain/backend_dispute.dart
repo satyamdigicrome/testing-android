@@ -1,5 +1,3 @@
-/// Dispute from `POST /orders/{id}/dispute`, `GET /disputes/{id}` or
-/// `POST /disputes/{id}/messages`, including its message thread.
 class BackendDisputeDetail {
   const BackendDisputeDetail({
     required this.id,
@@ -33,7 +31,6 @@ class BackendDisputeDetail {
   final String? unknownDecision;
   final String? decisionNote;
 
-  /// Refund amount in rial when the server supplies one.
   final int? refundAmount;
   final DateTime? resolvedAt;
   final DateTime openedAt;
@@ -126,7 +123,6 @@ class BackendDisputeOrderSummary {
   final String? image;
   final int itemsCount;
 
-  /// Order total in rial.
   final int finalAmount;
   final BackendDisputeParty buyer;
   final BackendDisputeParty seller;

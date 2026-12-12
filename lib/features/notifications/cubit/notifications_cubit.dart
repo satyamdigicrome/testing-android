@@ -14,8 +14,6 @@ import 'package:hywork/features/notifications/data/backend_notification_mapper.d
 import 'notifications_state.dart';
 export 'notifications_state.dart';
 
-/// Account-scoped inbox backed by `ApiNotificationsRepository` + Phase D
-/// Socket.IO live updates on the shared [RealtimeSocketClient].
 class NotificationsCubit extends Cubit<NotificationsState> {
   NotificationsCubit(
     this._repository, {
@@ -69,13 +67,8 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   bool _listLoaded = false;
   StreamSubscription<RealtimeEvent>? _realtimeEvents;
 
-  /// Backend IDs confirmed read locally or via socket — stale REST cannot
-  /// restore them as unread. Cubit-scoped (cleared on close / account switch);
-  /// not hard-capped — FIFO eviction would allow unread regressions.
   final Set<String> _confirmedReadIds = {};
 
-  /// Live inserts that must survive an in-flight page-1 REST refresh.
-  /// Pruned when REST observes the same id; cleared on full reload.
   final Set<String> _liveInsertedIds = {};
 
   void _rememberId(Set<String> target, String id) {
@@ -115,11 +108,9 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
   }
 
-  /// Authoritative unread from Socket.IO (`ready` / `notification:*`).
   void applySocketUnreadCount(int count) {
     if (isClosed || !isCurrentAccount()) return;
     if (count < 0) return;
-    // Invalidate in-flight REST so a stale response cannot overwrite socket.
     _unreadRevision++;
     emit(state.copyWith(unreadCount: _visibleUnread(count)));
   }
@@ -132,7 +123,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     applySocketUnreadCount(unreadCount);
 
     if (!_listLoaded) {
-      // List not loaded — badge only; do not fabricate a partial inbox.
       return;
     }
 
@@ -237,8 +227,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
 
   Future<void> load() => _runLoad(replace: true, keepExisting: false);
 
-  /// Coalesces concurrent refreshes and queues one trailing pass so a push that
-  /// arrives during an in-flight request still updates the inbox and badge.
   Future<void> refresh() {
     if (!isCurrentAccount()) return Future.value();
     if (_refreshInFlight != null) {
@@ -270,9 +258,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     );
   }
 
-  /// Page/limit offsets shift when live inserts land above the fold. A single
-  /// next page can be duplicate-only; advance (bounded) until a new id appears
-  /// or the server reports no more pages — avoiding permanent skips.
   Future<void> _loadMoreUntilProgress() async {
     const maxDuplicateOnlyPages = 5;
     for (var attempt = 0; attempt < maxDuplicateOnlyPages; attempt++) {
@@ -351,7 +336,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
           loadingMore: false,
           page: result.page,
           hasMore: result.page * result.limit < result.total,
-          // Dedicated unread-count / socket remain authoritative when known.
           unreadCount: state.unreadCount ?? result.unreadCount,
           clearError: true,
         ),
@@ -399,11 +383,8 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       return _withoutDismissed(merged);
     }
 
-    // replace + keepExisting: REST page is authoritative order, but preserve
-    // live socket inserts that arrived while the request was in flight.
     final byId = <String, AppNotification>{
       for (final item in previous) item.id: item,
-      // Include current state so in-flight socket inserts are not dropped.
       for (final item in state.items) item.id: item,
     };
     for (final item in incoming) {
@@ -445,7 +426,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
   Future<void> refreshUnreadCount() {
     if (!isCurrentAccount()) return Future.value();
     if (_unreadInFlight != null) {
-      // Push may land while the previous unread request is still in flight.
       _unreadQueued = true;
       return _unreadInFlight!;
     }
@@ -472,12 +452,10 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       if (count < 0) return;
       emit(state.copyWith(unreadCount: _visibleUnread(count)));
     } catch (_) {
-      // Keep the previous badge value; never fabricate zero on failure.
       if (isClosed || revision != _unreadRevision) return;
     }
   }
 
-  /// Marks one notification read. Already-read ids succeed without a request.
   Future<bool> markRead(String id) async {
     if (isClosed || !isCurrentAccount()) return false;
     final index = state.items.indexWhere((item) => item.id == id);
@@ -487,7 +465,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     return _markReadRequest(id, index: index, item: item);
   }
 
-  /// Marks a notification read from a push tap even when the list is unloaded.
   Future<bool> markReadFromPush(String id) async {
     if (isClosed || !isCurrentAccount()) return false;
     final trimmed = id.trim();
@@ -541,7 +518,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
   }
 
-  /// Mark-all API support. No inbox control currently exposes this action.
   Future<bool> markAllRead() async {
     if (isClosed || !isCurrentAccount() || _markingAll) return false;
     _markingAll = true;
@@ -572,13 +548,8 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     }
   }
 
-  /// Removes one notification from this device's inbox.
   Future<void> dismiss(String id) => dismissAll([id]);
 
-  /// Removes every selected notification in one step.
-  ///
-  /// The server has no delete route, so the ids are remembered and skipped when
-  /// the list is loaded again.
   Future<void> dismissAll(Iterable<String> ids) async {
     if (isClosed || !isCurrentAccount()) return;
     final wanted = ids.toSet();
@@ -609,7 +580,6 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     try {
       await _dismissedStore?.write(_dismissedIds, _hiddenUnread);
     } catch (_) {
-      // The rows are already gone for this session.
     }
   }
 

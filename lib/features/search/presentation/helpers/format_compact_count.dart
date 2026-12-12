@@ -1,4 +1,3 @@
-/// Compact display for verified backend post counts (keeps full int in models).
 String formatCompactCount(int count) {
   if (count < 0) return '0';
   if (count < 1000) return '$count';

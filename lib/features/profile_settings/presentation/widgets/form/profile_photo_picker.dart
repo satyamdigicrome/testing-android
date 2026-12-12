@@ -10,7 +10,6 @@ import 'package:hywork/core/localization/strings/profile_edit_strings.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_images/profile_image_provider.dart';
 
-/// Previews an image locally; the editor commits it only when Done is pressed.
 class ProfilePhotoPicker extends StatefulWidget {
   const ProfilePhotoPicker({
     super.key,

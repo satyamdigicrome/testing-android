@@ -35,11 +35,8 @@ class ProfilePostCard extends StatelessWidget {
   final Widget? imageOverride;
   final String impressionSource;
 
-  // Reference width used only by grids that still pass a contentScale.
   static const referenceWidth = 200.0;
 
-  /// Phone columns are narrower than [referenceWidth]. Keep type at the
-  /// designed size there, and only grow it when the card is wider.
   static double textScaleFor(double contentScale) =>
       contentScale < 1 ? 1 : contentScale;
 
@@ -65,8 +62,7 @@ class ProfilePostCard extends StatelessWidget {
       context,
       style.copyWith(fontSize: style.fontSize! * textScale),
     );
-    // Fixed slots so 1-line and 2-line titles keep the same card geometry.
-    return (10 * textScale + // top + bottom padding
+    return (10 * textScale +
             lineHeight(AppTextStyles.postCardHeading) * 2 +
             2 * textScale +
             lineHeight(AppTextStyles.profileCardMetadata) +
@@ -128,8 +124,6 @@ class ProfilePostCard extends StatelessWidget {
     return ProfileScreenStrings.stockAvailable;
   }
 
-  /// Figma always shows a unit beside price. Prefer the post unit; products
-  /// fall back to piece so the slot is never empty.
   String? get _unitLabel {
     final unit = post.details.unit;
     if (unit != null) return PostDetailStrings.unit(unit);
@@ -159,7 +153,6 @@ class ProfilePostCard extends StatelessWidget {
     final discount = _discountLabel;
     final unit = _unitLabel;
     final rating = _ratingLabel;
-    // Figma keeps a rating digit beside the star even when the API has none.
     final ratingText = rating ?? '۰';
     final textScale = textScaleFor(contentScale);
     TextStyle scaled(TextStyle style) =>

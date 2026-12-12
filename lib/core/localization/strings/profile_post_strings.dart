@@ -1,7 +1,6 @@
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/home_strings.dart';
 
-/// Persian interface copy for profile tabs and post editing.
 abstract final class ProfilePostStrings {
   static const tabs = 'دسته‌ها';
   static const back = 'بازگشت';
@@ -27,10 +26,8 @@ abstract final class ProfilePostStrings {
   static const deleteTab = 'حذف دسته';
   static const tabName = 'نام دسته';
 
-  /// "e.g. Shoes"
   static const tabNameHint = 'مثلاً کفش‌ها';
 
-  /// "Select a category"
   static const categoryHint = 'دسته را انتخاب کنید';
   static const cancel = 'لغو';
   static const done = 'انجام شد';
@@ -141,7 +138,6 @@ abstract final class ProfilePostStrings {
   static const clearSchedule = 'حذف زمان‌بندی';
   static const altText = 'متن جایگزین';
 
-  // Placeholders shown inside editor fields, under each field's title.
   static const typeHint = 'نوع پست را انتخاب کنید';
   static const titleHint = 'مثلاً کیف چرمی دست‌دوز';
   static const priceHint = 'مثلاً ۲۵۰۰۰۰';

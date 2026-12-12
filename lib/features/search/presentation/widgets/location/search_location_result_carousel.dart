@@ -4,7 +4,6 @@ import 'package:hywork/shared/models/post/post_item.dart';
 import 'search_location_result_card.dart';
 import 'search_location_skeleton.dart';
 
-/// Horizontally swipeable location result cards with neighbor peek.
 class SearchLocationResultCarousel extends StatefulWidget {
   const SearchLocationResultCarousel({
     super.key,

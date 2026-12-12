@@ -22,7 +22,6 @@ class BlockedUsersState {
   final String? unblockingId;
 }
 
-/// Loads `GET /users/me/blocked` and unblocks via the Phase 1 repository.
 class BlockedUsersCubit extends Cubit<BlockedUsersState> {
   BlockedUsersCubit(this._repository, {required this.isCurrentAccount})
     : super(const BlockedUsersState(loading: true)) {

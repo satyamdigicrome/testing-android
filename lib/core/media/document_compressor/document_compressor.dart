@@ -5,7 +5,6 @@ import 'package:archive/archive_io.dart';
 import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 
-/// Optimizes supported documents while retaining their original file format.
 class DocumentCompressor {
   static const _channel = MethodChannel('hywork/document_compression');
   Future<void> compress(File source, File target) async {
@@ -25,7 +24,6 @@ class DocumentCompressor {
     Archive? original;
     try {
       original = ZipDecoder().decodeStream(input);
-      // Inspect declared lengths before inflating any entries.
       if (original.isEmpty || original.length > 4096) return;
       var total = 0;
       for (final entry in original) {
@@ -42,7 +40,6 @@ class DocumentCompressor {
       final optimized = Archive();
       try {
         for (final entry in original) {
-          // A fresh entry forces re-deflation instead of copying compressed data.
           final copy = ArchiveFile.bytes(entry.name, entry.content)
             ..isFile = entry.isFile
             ..mode = entry.mode
@@ -56,7 +53,6 @@ class DocumentCompressor {
         } finally {
           output.closeSync();
         }
-        // The package contents must remain byte-for-byte identical.
         final verified = ZipDecoder().decodeBytes(
           File(target).readAsBytesSync(),
           verify: true,

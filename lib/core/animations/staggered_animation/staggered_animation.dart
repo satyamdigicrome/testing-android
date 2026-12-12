@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:hywork/core/animations/screen_entrance/screen_entrance.dart';
 
-/// Fades, lifts, and gently scales content without changing its layout size.
-/// Delays are capped so even long grids finish their entrance within 760 ms.
 class StaggeredEntrance extends StatelessWidget {
   const StaggeredEntrance({
     super.key,

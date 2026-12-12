@@ -6,7 +6,6 @@ import 'package:hywork/features/cart/domain/backend_cart.dart';
 import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/features/settings/domain/backend_settings.dart';
 
-/// Backend shipping method picker. Reuses the existing radio-row layout.
 Future<BackendShippingMethod?> showShippingMethodSheet(
   BuildContext context, {
   required List<BackendShippingMethod> methods,

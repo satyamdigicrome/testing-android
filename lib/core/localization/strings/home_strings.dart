@@ -1,6 +1,5 @@
 import 'package:hywork/core/localization/app_string/app_string.dart';
 
-/// Persian copy for the Home feed only. Do not use for layout or alignment.
 abstract final class HomeStrings {
   static const brand = 'های‌ورک';
   static const loadFailed = 'بارگذاری پست‌ها ممکن نشد. تلاش مجدد';
@@ -37,7 +36,6 @@ abstract final class HomeStrings {
   static String inStock(int count) =>
       '${AppStrings.persianDigits(count)} عدد موجود';
 
-  /// Prefer Persian labels for known Home/API categories.
   static String postCategory(String category) {
     final key = category.trim().toLowerCase();
     return switch (key) {

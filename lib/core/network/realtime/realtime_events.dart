@@ -2,7 +2,6 @@ import 'package:hywork/features/chat/models/backend_chat.dart';
 import 'package:hywork/features/notifications/models/backend_notification.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
-/// Documented Socket.IO event names (Swagger Realtime tag, API 0.20.0).
 abstract final class RealtimeEventName {
   static const ready = 'ready';
   static const chatMessage = 'chat:message';
@@ -26,7 +25,6 @@ abstract final class RealtimeEventName {
   };
 }
 
-/// Global badge counters from the `ready` event.
 class RealtimeBadgeUnread {
   const RealtimeBadgeUnread({
     required this.notifications,
@@ -62,7 +60,6 @@ sealed class RealtimeEvent {
   const RealtimeEvent();
 }
 
-/// Emitted after a successful reconnect so features can REST-reconcile later.
 class RealtimeRecovered extends RealtimeEvent {
   const RealtimeRecovered();
 }
@@ -168,7 +165,6 @@ class RealtimeMalformedEvent extends RealtimeEvent {
 class RealtimeAuthFailure extends RealtimeEvent {
   const RealtimeAuthFailure({required this.code});
 
-  /// Documented codes: `not_logged_in`, `session_expired`, `account_unavailable`.
   final String code;
 }
 

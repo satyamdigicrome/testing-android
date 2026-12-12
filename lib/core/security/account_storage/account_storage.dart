@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// Namespaces existing repositories by the server-validated user ID, never a token.
 class AccountStorage {
   const AccountStorage(this.userId);
 

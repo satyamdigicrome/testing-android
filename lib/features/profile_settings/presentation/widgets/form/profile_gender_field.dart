@@ -3,7 +3,6 @@ import 'package:hywork/core/localization/strings/profile_edit_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 
-/// Male / Female radios for the profile editor.
 class ProfileGenderField extends StatelessWidget {
   const ProfileGenderField({super.key, this.controller, this.enabled = true});
 
@@ -23,7 +22,6 @@ class ProfileGenderField extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Same title style as the other profile fields.
               const AppFieldTitle(ProfileEditStrings.gender),
               const SizedBox(height: 8),
               Row(

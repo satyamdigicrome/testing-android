@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_quill/flutter_quill.dart' as quill;
 
-/// Synchronizes rich caption edits without owning or disposing UI controllers.
 class PostCaptionSynchronizer {
   PostCaptionSynchronizer({required this.controller, required this.onChanged}) {
     _subscription = controller.document.changes.listen((_) => flush());

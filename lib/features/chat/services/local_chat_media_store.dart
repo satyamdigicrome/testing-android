@@ -10,7 +10,6 @@ import 'package:hywork/core/media/media_compressor/media_compressor.dart';
 import 'package:hywork/features/chat/services/chat_media_store.dart';
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
 
-/// Copies picker exports into a private chat cache; picker originals are untouched.
 class LocalChatMediaStore implements ChatMediaStore {
   LocalChatMediaStore({Future<Directory> Function()? directoryProvider})
     : _directoryProvider = directoryProvider ?? _temporary;
@@ -43,7 +42,6 @@ class LocalChatMediaStore implements ChatMediaStore {
             source = await asset.file;
             if (source != null && !await source.exists()) source = null;
           } catch (_) {
-            /* Try the original image export below. */
           }
           if (source == null && asset.type == AssetType.image) {
             bytes = await asset.originBytes;
@@ -132,7 +130,6 @@ class LocalChatMediaStore implements ChatMediaStore {
               thumbnail = preview.path;
             }
           } catch (_) {
-            /* A video remains usable without a thumbnail. */
           }
         }
         result.add(

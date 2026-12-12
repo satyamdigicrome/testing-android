@@ -1,4 +1,3 @@
-/// Persian copy for the splash screen only.
 abstract final class SplashStrings {
   static const brand = 'های‌ورک';
   static const loading = 'در حال بارگذاری';

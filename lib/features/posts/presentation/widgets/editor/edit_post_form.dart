@@ -10,7 +10,6 @@ import 'post_editor_options_fields.dart';
 import 'post_editor_pricing_fields.dart';
 import 'post_editor_schedule_field.dart';
 
-/// Composes small editor sections; persistence and route handling stay in the page.
 class EditPostForm extends StatelessWidget {
   const EditPostForm({
     super.key,

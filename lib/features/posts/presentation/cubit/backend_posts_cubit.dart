@@ -24,14 +24,11 @@ class BackendPostsState {
   final Map<String, int> searchPositions;
 }
 
-/// Each screen owns its own pagination and never merges private and public data.
 class BackendPostsCubit extends Cubit<BackendPostsState> {
   BackendPostsCubit(
     this._load, {
     ApiPostsRepository? repository,
 
-    /// When true, posts withdrawn from public (edit → review) leave this list.
-    /// Own-profile lists keep them visible, so leave this false there.
     bool syncPublicWithdrawals = false,
   }) : super(const BackendPostsState()) {
     _deletions = repository?.deletedPosts.listen(removePost);
@@ -49,7 +46,6 @@ class BackendPostsCubit extends Cubit<BackendPostsState> {
     emit(const BackendPostsState(loading: true));
   }
 
-  /// Restores a previously snapshotted list without clearing the UI first.
   void restore({
     required List<PostItem> posts,
     required int page,
@@ -191,7 +187,6 @@ class FeedCubit extends BackendPostsCubit {
     bool preserve = false,
   }) async {
     await super.refresh(load: load, preserve: preserve);
-    // Feed cards are already emitted; stock/unit fill in after first paint.
     await _enrichInventory();
   }
 

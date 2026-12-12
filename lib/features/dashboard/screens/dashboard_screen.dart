@@ -112,7 +112,6 @@ class _DashboardScreenState extends State<DashboardScreen>
           _pageController.page?.round() != DashboardTab.create.index) {
         return;
       }
-      // Create is a route, so keep the originating page selected underneath.
       _pageController.jumpToPage(previous.index);
       _openCreatePost();
     });
@@ -184,8 +183,6 @@ class _DashboardScreenState extends State<DashboardScreen>
               active: selectedTab == DashboardTab.cart,
               onBack: () => _onTabSelected(DashboardTab.home),
             ),
-            // Show the actual gallery layout while swiping; media access starts
-            // only when the Create route opens after the swipe settles.
             const CreatePostGalleryScreen(previewOnly: true),
             SearchScreen(
               active: selectedTab == DashboardTab.search,

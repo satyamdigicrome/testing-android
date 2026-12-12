@@ -175,7 +175,6 @@ class HomePublishedPostCard extends StatelessWidget {
             ),
           ),
 
-          // Discount chip over the existing post image.
           Stack(
             children: [
               HomePostMediaSlider(

@@ -7,7 +7,6 @@ abstract class UserProfileRepository {
   Future<UserProfile> save(UserProfile profile, {Uint8List? photo});
 }
 
-/// A safe, actionable profile error that can be shown by the editor.
 class UserProfileException implements Exception {
   const UserProfileException(
     this.message, {

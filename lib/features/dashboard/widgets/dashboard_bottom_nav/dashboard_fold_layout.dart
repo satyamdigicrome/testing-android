@@ -6,7 +6,6 @@ import 'package:hywork/features/dashboard/cubit/dashboard_navigation_cubit.dart'
 
 // dart format width=100
 
-/// Preserves the physical hinge layout on foldable devices.
 class DashboardFoldLayout extends StatelessWidget {
   const DashboardFoldLayout({
     super.key,
@@ -77,7 +76,6 @@ class DashboardFoldLayout extends StatelessWidget {
         ? [DashboardTab.cart, DashboardTab.home]
         : [DashboardTab.create, DashboardTab.search, DashboardTab.profile];
 
-    // Hinge bounds represent physical left and right panes.
     if (leftWidth < leftTabs.length * 56 ||
         rightWidth < rightTabs.length * 56) {
       return null;

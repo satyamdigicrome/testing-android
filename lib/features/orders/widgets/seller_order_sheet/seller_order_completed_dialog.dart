@@ -9,9 +9,6 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Brief success dialog after the seller marks an order shipped.
-///
-/// Auto-dismisses so the sheet/page can close without a sticky overlay.
 Future<void> showSellerOrderCompletedDialog(BuildContext context) {
   ContextMenuController.removeAny();
   FocusScope.of(context).unfocus();

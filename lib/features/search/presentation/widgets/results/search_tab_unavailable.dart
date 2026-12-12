@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 
-/// Clean empty state for tabs without verified backend support.
 class SearchTabUnavailable extends StatelessWidget {
   const SearchTabUnavailable({super.key, required this.message});
 

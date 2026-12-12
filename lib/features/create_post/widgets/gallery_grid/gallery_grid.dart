@@ -19,7 +19,6 @@ class GalleryGrid extends StatefulWidget {
     this.previewOnly = false,
   });
 
-  /// The chat sheet reuses the same assets/selection without the post toolbar.
   final bool compact;
   final bool previewOnly;
 

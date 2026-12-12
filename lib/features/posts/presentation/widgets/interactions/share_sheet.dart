@@ -7,7 +7,6 @@ import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/shared/widgets/app_textfield/app_text_field.dart';
 
-// Open the share sheet from any post screen.
 Future<void> openPostShareSheet(
   BuildContext context, {
   required String postId,
@@ -63,7 +62,6 @@ class ShareSheet extends StatefulWidget {
 class _ShareSheetState extends State<ShareSheet> {
   final TextEditingController _searchController = TextEditingController();
 
-  // Demo contacts until real chat sharing is connected.
   static const List<String> _contacts = [
     'robert',
     'ali.moho',
@@ -100,7 +98,6 @@ class _ShareSheetState extends State<ShareSheet> {
     );
   }
 
-  // Opens the device's native sharing menu.
   Future<void> _sharePost() async {
     try {
       final renderObject = context.findRenderObject();
@@ -127,7 +124,6 @@ class _ShareSheetState extends State<ShareSheet> {
     }
   }
 
-  // Opens an external app or its web sharing page.
   Future<void> _openExternal(Uri uri) async {
     try {
       final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -197,8 +193,6 @@ class _ShareSheetState extends State<ShareSheet> {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    // Light theme -> pure black.
-    // Dark theme -> pure white.
     final background = isDark ? AppColors.white : AppColors.black;
 
     final foreground = isDark ? AppColors.black : AppColors.white;
@@ -213,7 +207,6 @@ class _ShareSheetState extends State<ShareSheet> {
           children: [
             const SizedBox(height: 10),
 
-            // Sheet handle.
             Container(
               width: 36,
               height: 4,
@@ -225,7 +218,6 @@ class _ShareSheetState extends State<ShareSheet> {
 
             const SizedBox(height: 16),
 
-            // Search input using the existing AppTextField.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Theme(
@@ -263,7 +255,6 @@ class _ShareSheetState extends State<ShareSheet> {
 
             const SizedBox(height: 20),
 
-            // Searchable sample contact grid.
             Expanded(
               child: AnimatedBuilder(
                 animation: _searchController,
@@ -332,7 +323,6 @@ class _ShareSheetState extends State<ShareSheet> {
 
             Divider(height: 1, color: foreground.withValues(alpha: 0.2)),
 
-            // External sharing shortcuts.
             SizedBox(
               height: 94,
               child: ListView(
@@ -361,7 +351,6 @@ class _ShareSheetState extends State<ShareSheet> {
                     icon: Icons.message_rounded,
                     color: const Color(0xFF168AFF),
                     foreground: foreground,
-                    // Choose Messenger in the native share menu.
                     onTap: _sharePost,
                   ),
                   _shareOption(

@@ -12,7 +12,6 @@ class AuthRepository {
   final SecureTokenStore _tokenStore;
   bool _logoutConfirmed = false;
 
-  /// A stored credential is never enough to open the authenticated app.
   Future<String?> restoreSession() async {
     final stored = await _tokenStore.getToken().timeout(
       const Duration(seconds: 10),
@@ -36,13 +35,11 @@ class AuthRepository {
       throw const FormatException('Session was not confirmed.');
     }
     final data = response['data'];
-    // /auth/me returns the user directly; OTP responses can nest it under user.
     final user = data is Map ? data['user'] ?? data : null;
     final id = user is Map ? user['id'] : null;
     if (id is! String || id.trim().isEmpty) {
       throw const FormatException('Authenticated user identity is missing.');
     }
-    // Preserve a replacement credential only after validating the response identity.
     final replacement = (data as Map)['token'];
     if (replacement != null) {
       if (replacement is! String ||
@@ -58,8 +55,6 @@ class AuthRepository {
   }
 
   Future<void> logout() async {
-    // If deletion failed after revocation, retry local cleanup without another
-    // request. The logout dialog blocks access until cleanup succeeds.
     if (!_logoutConfirmed) {
       final stored = await _tokenStore.getToken().timeout(
         const Duration(seconds: 10),
@@ -75,8 +70,6 @@ class AuthRepository {
             throw StateError('Server logout was not confirmed.');
           }
         } on DioException catch (error) {
-          // A rejected credential is already unauthenticated, not a network
-          // failure. Every other uncertain result must remain retryable.
           if (error.response?.statusCode != 401) rethrow;
         }
       }
@@ -148,7 +141,6 @@ class AuthRepository {
   }
 }
 
-/// The backend session has ended, but the saved credential still needs removal.
 class LogoutCleanupException implements Exception {
   const LogoutCleanupException();
 }

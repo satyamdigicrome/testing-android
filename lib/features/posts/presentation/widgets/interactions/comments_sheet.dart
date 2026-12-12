@@ -101,7 +101,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
       return;
     }
 
-    // Temporary local preview. No backend connection.
     _comments.value = [
       (name: 'you', time: 'now', text: text),
       ..._comments.value,
@@ -122,8 +121,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // Light app -> pure black sheet.
-    // Dark app -> pure white sheet.
     final isDark = theme.brightness == Brightness.dark;
 
     final background = isDark ? AppColors.white : AppColors.black;
@@ -140,7 +137,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
           children: [
             const SizedBox(height: 10),
 
-            // Sheet handle.
             Container(
               width: 36,
               height: 4,
@@ -167,7 +163,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
             const SizedBox(height: 12),
 
-            // Comments list.
             Expanded(
               child: widget.backend
                   ? _backendComments(foreground)
@@ -236,7 +231,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
             Divider(height: 1, color: foreground.withValues(alpha: 0.2)),
 
-            // Comment input.
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
               child: Theme(

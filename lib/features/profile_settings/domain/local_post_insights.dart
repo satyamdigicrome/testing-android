@@ -12,8 +12,6 @@ enum InsightMetric {
   trendingServices,
 }
 
-/// Only recorded local activity is counted; demo receipts and other sellers
-/// are excluded. These values are not marketplace-wide statistics.
 class LocalPostInsights {
   LocalPostInsights({
     required List<PostItem> posts,

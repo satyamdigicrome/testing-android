@@ -25,7 +25,6 @@ class PostCategoriesState {
   }
 }
 
-/// Owned by the gallery flow so back/forward navigation retains one catalog.
 class PostCategoriesCubit extends Cubit<PostCategoriesState> {
   PostCategoriesCubit(this._repository) : super(const PostCategoriesState());
   final ApiCategoriesRepository _repository;

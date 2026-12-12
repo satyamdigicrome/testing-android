@@ -8,7 +8,6 @@ import 'package:hywork/features/orders/data/api_orders_repository.dart';
 import 'package:hywork/features/orders/data/backend_order_mapper.dart';
 import 'package:hywork/features/orders/domain/backend_order.dart';
 
-/// Buyer or seller order detail from `GET /orders/{id}` plus authorized mutations.
 class OrderDetailCubit extends Cubit<OrderDetailState> {
   OrderDetailCubit(
     this._api, {
@@ -76,7 +75,6 @@ class OrderDetailCubit extends Cubit<OrderDetailState> {
     );
   }
 
-  /// Uploads [photos] then `POST /orders/{id}/dispute`, and reloads the order.
   Future<bool> openDispute(String reason, List<File> photos) async {
     if (isClosed ||
         !isCurrentAccount() ||

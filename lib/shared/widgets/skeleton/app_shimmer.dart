@@ -71,7 +71,6 @@ class _AppShimmerState extends State<AppShimmer>
   }
 }
 
-// Reusable placeholder for skeleton layouts.
 class AppSkeletonBox extends StatelessWidget {
   const AppSkeletonBox({
     super.key,

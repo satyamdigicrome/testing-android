@@ -1,7 +1,6 @@
 // dart format width=100
 import 'package:hywork/core/localization/app_string/app_string.dart';
 
-/// English interface copy for Cart, Checkout, and their accessibility labels.
 abstract final class CartStrings {
   static const clearAmount = 'Clear amount';
   static const paid = 'Paid';

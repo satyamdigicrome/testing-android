@@ -13,7 +13,6 @@ import 'package:hywork/features/posts/presentation/helpers/post_draft_mapper.dar
 import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Loads the owner's canonical post, then opens the create-style editor.
 class BackendEditPostScreen extends StatefulWidget {
   const BackendEditPostScreen({super.key, required this.postId});
   final String postId;
@@ -84,7 +83,6 @@ class _BackendEditPostScreenState extends State<BackendEditPostScreen> {
   );
 }
 
-/// Opens the same create-post details UI, prefilled for editing.
 class EditPostScreen extends StatelessWidget {
   const EditPostScreen({super.key, required this.post, this.backendPost});
   final PostItem post;

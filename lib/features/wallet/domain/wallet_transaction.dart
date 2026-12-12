@@ -1,6 +1,5 @@
 enum WalletTransactionType { credit, debit, pending }
 
-/// One sample transaction row; amounts stay display-only in this UI preview.
 class WalletTransaction {
   const WalletTransaction({
     required this.amount,

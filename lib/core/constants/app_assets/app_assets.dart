@@ -1,4 +1,3 @@
-/// Shared brand and entry-screen assets registered in pubspec.yaml.
 abstract final class AppAssets {
   static const hyworkLogo = 'assets/branding/hywork_logo.svg';
   static const loginIllustration = 'assets/auth/login_illustration.png';

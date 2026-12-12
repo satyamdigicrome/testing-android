@@ -91,7 +91,6 @@ class PostPricingInventorySection extends StatelessWidget {
   }
 }
 
-/// Figma discount row: percent badge on the left, editable value on the right.
 class _DiscountField extends StatefulWidget {
   const _DiscountField({required this.controller, required this.onChanged});
 

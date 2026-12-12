@@ -1,4 +1,3 @@
-/// Persian labels and feedback for the profile editor.
 abstract final class ProfileEditStrings {
   static const title = 'تنظیمات پروفایل';
   static const name = 'نام';
@@ -13,29 +12,20 @@ abstract final class ProfileEditStrings {
   static const gender = 'جنسیت';
   static const bio = 'بیوگرافی';
 
-  // Placeholders shown inside the fields, under each field's title.
-  /// "Enter your first name"
   static const nameHint = 'نام خود را وارد کنید';
 
-  /// "Enter your last name"
   static const lastNameHint = 'نام خانوادگی خود را وارد کنید';
 
-  /// "e.g. Clothing store"
   static const businessTypeHint = 'مثلاً فروشگاه پوشاک';
 
-  /// "e.g. Tehran"
   static const cityHint = 'مثلاً تهران';
 
-  /// "e.g. ali_rezaei"
   static const usernameHint = 'مثلاً ali_rezaei';
 
-  /// "example@email.com"
   static const emailHint = 'example@email.com';
 
-  /// "Select your birth date"
   static const birthHint = 'تاریخ تولد خود را انتخاب کنید';
 
-  /// "Write a few lines about yourself or your business"
   static const bioHint = 'چند خط درباره خود یا کسب‌وکارتان بنویسید';
   static const cancel = 'لغو';
   static const choosePhoto = 'انتخاب تصویر پروفایل';
@@ -64,7 +54,6 @@ abstract final class ProfileEditStrings {
   static const genderFemale = 'زن';
   static const genderOther = 'سایر';
 
-  /// Show API gender values in Persian without changing stored keys.
   static String genderDisplay(String value) =>
       switch (value.trim().toLowerCase()) {
         'male' || 'مرد' => genderMale,
@@ -73,7 +62,6 @@ abstract final class ProfileEditStrings {
         _ => value,
       };
 
-  /// Map typed/displayed gender back to API values.
   static String genderApi(String value) => switch (value.trim().toLowerCase()) {
     'male' || 'مرد' || 'm' => 'male',
     'female' || 'زن' || 'f' => 'female',

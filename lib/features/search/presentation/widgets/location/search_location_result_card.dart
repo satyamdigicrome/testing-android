@@ -6,7 +6,6 @@ import 'package:hywork/shared/models/post/post_item.dart';
 
 import 'search_location_skeleton.dart';
 
-/// Dark result card for the location carousel (RTL: image on the start side).
 class SearchLocationResultCard extends StatelessWidget {
   const SearchLocationResultCard({
     super.key,

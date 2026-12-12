@@ -16,7 +16,6 @@ class GalleryAttachment {
       remoteUrl = null,
       _remoteId = null;
 
-  /// Existing post media shown on the create-style edit screen.
   const GalleryAttachment.fromRemote({
     required String url,
     required String id,

@@ -7,7 +7,6 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/chat/cubit/chat_inbox_cubit.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Inbox search field. Owns no cubit lifecycle — only drives [ChatInboxCubit.search].
 class ChatInboxSearch extends StatelessWidget {
   const ChatInboxSearch({super.key, required this.controller});
 

@@ -56,8 +56,6 @@ class SearchQueryField extends StatelessWidget {
           onPressed: onSearch,
           icon: const AppIcon(AppIcons.search, size: 19),
         ),
-        // Always reserve the suffix slot; toggling null↔button mid-keystroke
-        // rebuilds EditableText and freezes the IME.
         suffixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
           builder: (context, value, _) {

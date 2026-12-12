@@ -57,7 +57,6 @@ class LocalPostAnalyticsRepository implements PostAnalyticsRepository {
   }
 }
 
-/// Useful for previews and widget tests that have no native file storage.
 class MemoryPostAnalyticsRepository implements PostAnalyticsRepository {
   List<PostAnalyticsEvent> events = [];
   @override

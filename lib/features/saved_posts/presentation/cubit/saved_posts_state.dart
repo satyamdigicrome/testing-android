@@ -17,7 +17,6 @@ class SavedPostsState {
   final List<SavedPost> posts;
   final bool loading, saving, loadFailed, storageError;
 
-  /// Only successful user toggles carry an action ID; loading/sync never do.
   final String? actionPostId;
   final int actionRevision;
   final Map<String, bool> backendSaved;

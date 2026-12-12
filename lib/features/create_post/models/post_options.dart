@@ -36,7 +36,6 @@ class AddressSelection {
   final List<PostAddress> saved;
 }
 
-/// A null result clears a saved schedule; dismissing the sheet returns no result.
 class ScheduleSelection {
   const ScheduleSelection(this.schedule);
   final PostSchedule? schedule;

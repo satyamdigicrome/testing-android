@@ -31,11 +31,8 @@ class OrderDetailState {
   bool get canConfirm => actions?.canConfirm == true;
   bool get canCancel => actions?.canCancel == true;
 
-  /// Dispute already opened on this order, if any.
   String? get disputeId => detail?.dispute?.id;
 
-  /// Buyer may open a dispute: the server flag when sent, otherwise while the
-  /// order is shipped or awaiting confirmation and has no dispute yet.
   bool get canDispute {
     final current = detail;
     if (current == null ||

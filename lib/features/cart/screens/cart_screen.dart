@@ -20,7 +20,6 @@ import 'package:hywork/features/orders/cubit/sales_cubit.dart';
 import 'package:hywork/features/orders/cubit/sales_state.dart';
 import 'package:hywork/features/orders/domain/backend_order.dart';
 
-/// Composes cart stages, tabs, and notices without embedding widget details.
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key, required this.onBack, this.active = true});
 
@@ -154,7 +153,6 @@ class CartScreen extends StatelessWidget {
     if (state.tab == CartTab.sales) {
       return _buildSales(context);
     }
-    // Local demo receipts are not shown on the Cart tab.
     return CartItemsList(state: state);
   }
 

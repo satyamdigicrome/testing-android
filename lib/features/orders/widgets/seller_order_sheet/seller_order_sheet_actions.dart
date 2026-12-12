@@ -7,9 +7,6 @@ import 'package:hywork/features/orders/cubit/order_detail_state.dart';
 import 'package:hywork/features/orders/domain/seller_order_acceptance.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 
-/// Seller mutation actions for the notification sheet.
-///
-/// Never exposes buyer [OrderDetailState.canConfirm] / mark-completed.
 class SellerOrderSheetActions extends StatelessWidget {
   const SellerOrderSheetActions({
     super.key,

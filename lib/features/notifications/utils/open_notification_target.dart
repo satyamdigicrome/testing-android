@@ -13,13 +13,6 @@ import 'package:hywork/features/posts/domain/models/profile_category.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
-/// Opens an existing destination for a backend notification target.
-///
-/// Supported:
-/// - `post` → post detail
-/// - `chat` → conversation (`GET /chats/{id}`)
-/// - `user` → start/open chat with that user (`POST /chats`)
-/// - `order` → buyer or seller order sheet from `GET /orders/{id}` role
 Future<void> openNotificationTarget(
   BuildContext context,
   AppNotification notification,
@@ -45,10 +38,6 @@ Future<void> openNotificationTarget(
   }
 }
 
-/// Opens a destination from documented FCM `data` fields.
-///
-/// Returns `true` when a concrete screen was opened; `false` when the caller
-/// should fall back to the notifications inbox.
 Future<bool> openPushOpenTarget(
   BuildContext context,
   PushOpenTarget target,

@@ -11,7 +11,6 @@ import 'package:hywork/features/orders/data/backend_order_mapper.dart';
 import 'package:hywork/features/orders/domain/backend_order.dart';
 import 'package:hywork/features/orders/domain/order_notification_list.dart';
 
-/// Seller sales from `GET /orders/sales`. Independent of buyer history and Cart.
 class SalesCubit extends Cubit<SalesState> {
   SalesCubit(
     this._api, {
@@ -142,9 +141,6 @@ class SalesCubit extends Cubit<SalesState> {
     await load();
   }
 
-  /// Replace one sale after a mutation while preserving list order.
-  ///
-  /// Purchases are ignored: the seller on the order must be this account.
   void upsertOrder(CartOrder order) {
     if (isClosed || !isCurrentAccount()) return;
     final userId = sellerUserId();

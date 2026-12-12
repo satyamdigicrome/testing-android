@@ -4,8 +4,6 @@ import 'package:hywork/shared/models/post/post_unit.dart';
 export 'package:hywork/shared/models/post/post_attributes.dart';
 export 'package:hywork/shared/models/post/post_unit.dart';
 
-/// Typed details for presentation. Legacy metadata remains lossless at the JSON
-/// boundary, including fields not yet consumed by the app.
 class PostDetails {
   const PostDetails({
     this.caption = '',

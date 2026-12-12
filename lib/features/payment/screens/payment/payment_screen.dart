@@ -16,7 +16,6 @@ import 'package:hywork/features/payment/widgets/payment/payment_order_details.da
 import 'package:hywork/features/payment/widgets/payment/payment_summary.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Checkout review between customer information and confirmation.
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({
     super.key,
@@ -33,7 +32,6 @@ class PaymentScreen extends StatefulWidget {
   final ValueChanged<PaymentMethod>? onMethodChanged;
   final Future<String?> Function()? onConfirm;
 
-  /// Restricts the method list (e.g. COD-only checkout).
   final List<PaymentMethod>? methods;
   final String confirmLabel;
   final bool showEscrow;

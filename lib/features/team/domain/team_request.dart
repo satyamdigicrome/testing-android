@@ -4,7 +4,6 @@ import 'package:hywork/shared/models/post/post_attributes.dart';
 
 enum TeamRequestStatus { draft, awaiting, accepted, declined, cancelled, paid }
 
-/// One shared work brief for all selected providers. Statuses are UI previews.
 class TeamRequest {
   TeamRequest({
     required List<TeamProviderSelection> providers,

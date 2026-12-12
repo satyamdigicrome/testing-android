@@ -38,10 +38,8 @@ class AppTextField extends StatelessWidget {
   final TextStyle? textStyle;
   final FocusNode? focusNode;
 
-  /// Title shown above the field. Use it together with [hint] (placeholder).
   final String? title;
 
-  /// Older name for [title]; also shown above the field.
   final String? label;
   final String? hint;
 
@@ -85,12 +83,9 @@ class AppTextField extends StatelessWidget {
   }
 
   Widget _field(BuildContext context) {
-    // InputDecorator uses ambient direction for hints and icons;
-    // setting TextFormField.textDirection alone only changes the input text.
     return Directionality(
       textDirection: decorationDirection ?? textDirection,
       child: TextFormField(
-        // Keep selection menus inside Flutter so iOS native menus cannot overlap.
         contextMenuBuilder: (context, editableTextState) =>
             AdaptiveTextSelectionToolbar.editableText(
               editableTextState: editableTextState,

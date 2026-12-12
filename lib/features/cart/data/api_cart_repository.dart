@@ -4,9 +4,6 @@ import 'package:hywork/core/security/secure_token/secure_token.dart';
 import 'package:hywork/features/cart/domain/backend_cart.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
-/// Authenticated cart API. Mutations return the full updated [BackendCart].
-///
-/// Callers must not retry a mutation whose outcome is unknown.
 class ApiCartRepository {
   ApiCartRepository(
     this.client,
@@ -20,7 +17,6 @@ class ApiCartRepository {
   final bool Function() isCurrentAccount;
   final Future<void> Function() onUnauthorized;
 
-  /// Server limit for one line. The cart also allows at most 50 lines.
   static const maxQuantity = 99;
 
   Future<BackendCart> getCart() async {
@@ -28,8 +24,6 @@ class ApiCartRepository {
     return _parseCart(await _request(() => client.get('cart', token: token)));
   }
 
-  /// Adds [postId] (product or service). The same post again increases quantity.
-  /// [quantity] is the number of units to add, from 1 to 99. Default is 1.
   Future<BackendCart> addItem(String postId, {int quantity = 1}) async {
     _uuid(postId, 'post');
     _quantity(quantity);
@@ -45,8 +39,6 @@ class ApiCartRepository {
     );
   }
 
-  /// Sets the line quantity. [cartItemId] is the cart row id, not the post id.
-  /// The value is absolute (1–99), not a delta.
   Future<BackendCart> updateItemQuantity(
     String cartItemId,
     int quantity,

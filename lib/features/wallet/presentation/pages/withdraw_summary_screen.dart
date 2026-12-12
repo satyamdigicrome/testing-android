@@ -7,7 +7,6 @@ import '../widgets/overview/wallet_header.dart';
 import '../widgets/summary/withdraw_illustration.dart';
 import '../widgets/summary/withdraw_summary_details.dart';
 
-/// Summary preview only; these sample values do not represent a completed transfer.
 class WithdrawSummaryScreen extends StatelessWidget {
   const WithdrawSummaryScreen({super.key});
   @override

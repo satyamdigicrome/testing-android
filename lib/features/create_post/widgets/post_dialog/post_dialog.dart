@@ -8,13 +8,11 @@ import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// Sheets stay dark while the page is light so popups stay readable.
 ThemeData popupSheetTheme(BuildContext context) =>
     Theme.of(context).brightness == Brightness.light
     ? AppTheme.dark
     : AppTheme.light;
 
-/// Shared dark/inverted bottom sheet used by report and action menus.
 Future<T?> showAppBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -73,8 +71,6 @@ Future<T?> showPostDialog<T>(
   );
 }
 
-/// Shared layout for the reference sheets: handle, right-aligned heading,
-/// scrollable content, and optional Cancel/Done actions.
 class PostDialog extends StatelessWidget {
   const PostDialog({
     super.key,

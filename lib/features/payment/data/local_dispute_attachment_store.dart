@@ -5,7 +5,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:hywork/features/payment/models/dispute_attachment.dart';
 import 'package:hywork/core/media/media_compressor/media_compressor.dart';
 
-/// Owns copies of selected evidence, never the user's picker originals.
 class LocalDisputeAttachmentStore {
   Future<Directory> _root() async {
     final documents = Platform.isIOS
@@ -58,7 +57,6 @@ class LocalDisputeAttachmentStore {
         final file = File(path);
         if (await file.exists()) await file.delete();
       } catch (_) {
-        // Abandoned copies can be cleaned later; never remove picker sources.
       }
     }
   }

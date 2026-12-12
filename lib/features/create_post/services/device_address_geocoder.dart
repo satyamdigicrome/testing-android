@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:geocoding/geocoding.dart';
 import 'package:hywork/features/create_post/services/address_geocoder.dart';
 
-/// Uses the operating system's geocoder; it does not request GPS permission.
 class DeviceAddressGeocoder implements AddressGeocoder {
   const DeviceAddressGeocoder();
 

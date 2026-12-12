@@ -1,4 +1,3 @@
-/// Persian copy for phone/email login and OTP verification.
 abstract final class AuthStrings {
   static const brand = 'های‌ورک';
   static const logo = 'لوگوی های‌ورک';
@@ -15,10 +14,8 @@ abstract final class AuthStrings {
   static const emailOtpSent = 'کد تأیید به ایمیل شما ارسال شد.';
   static const mobile = 'شماره موبایل';
 
-  /// Placeholder under the mobile title: "e.g. 9121234567"
   static const mobileHint = 'مثلاً ۹۱۲۱۲۳۴۵۶۷';
 
-  /// Placeholder under the email title.
   static const emailHint = 'example@email.com';
   static const phoneRequired = 'شماره موبایل خود را وارد کنید.';
   static const invalidPhone = 'یک شماره موبایل معتبر وارد کنید.';

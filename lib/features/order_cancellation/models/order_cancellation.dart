@@ -1,6 +1,5 @@
 import 'package:hywork/features/payment/models/dispute_attachment.dart';
 
-/// Provider explanation, independent of a buyer's dispute or a bank refund.
 class OrderCancellation {
   OrderCancellation({
     required this.providerId,

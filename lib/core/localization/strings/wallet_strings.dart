@@ -1,5 +1,3 @@
-/// English interface copy for the wallet UI. Bank identifiers and sample amounts stay
-/// separate from the labels displayed to the user.
 abstract final class WalletStrings {
   static const wallet = "Wallet";
   static const withdraw = "Withdraw";
@@ -21,7 +19,6 @@ abstract final class WalletStrings {
   static const password = "One-time password";
   static const otp = "OTP";
 
-  // Placeholders shown inside fields, under each field's title.
   static const amountHint = "e.g. 500000";
   static const passwordHint = "Enter your one-time password";
   static const verificationCode = "Verification code";

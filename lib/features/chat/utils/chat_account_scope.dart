@@ -1,10 +1,5 @@
 import 'package:hywork/features/login/cubit/session_cubit.dart';
 
-/// Captures the authenticated account at creation time and validates that the
-/// same user/revision is still active.
-///
-/// Pending chat requests and route callbacks must refuse to run against a
-/// newly logged-in account after logout or account switch.
 class ChatAccountScope {
   ChatAccountScope.capture(SessionCubit session)
     : _session = session,
@@ -15,7 +10,6 @@ class ChatAccountScope {
   final String? _userId;
   final int _accountRevision;
 
-  /// Whether [session] still matches the account captured at construction.
   bool isCurrent() {
     if (_session.isClosed) return false;
     final state = _session.state;
@@ -27,11 +21,9 @@ class ChatAccountScope {
         state.accountRevision == _accountRevision;
   }
 
-  /// Current user id when [isCurrent] is true; otherwise `null`.
   String? currentUserId() => isCurrent() ? _session.state.userId : null;
 }
 
-/// Optional session binding for screens that also accept test overrides.
 ChatAccountScope? captureChatAccountScope(SessionCubit? session) {
   if (session == null) return null;
   return ChatAccountScope.capture(session);

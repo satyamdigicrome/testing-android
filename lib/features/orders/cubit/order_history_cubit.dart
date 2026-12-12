@@ -11,7 +11,6 @@ import 'package:hywork/features/orders/data/backend_order_mapper.dart';
 import 'package:hywork/features/orders/domain/backend_order.dart';
 import 'package:hywork/features/orders/domain/order_notification_list.dart';
 
-/// Buyer order history from `GET /orders`. Independent of CartCubit and Sales.
 class OrderHistoryCubit extends Cubit<OrderHistoryState> {
   OrderHistoryCubit(
     this._api, {
@@ -91,7 +90,6 @@ class OrderHistoryCubit extends Cubit<OrderHistoryState> {
 
   Future<void> load() => _fetch(reset: true, refreshing: false);
 
-  /// Waits for a refresh that starts after this call, even if one is already running.
   Future<void> refresh() async {
     if (!isCurrentAccount()) return;
     if (_refreshInFlight != null) {
@@ -162,9 +160,6 @@ class OrderHistoryCubit extends Cubit<OrderHistoryState> {
     await load();
   }
 
-  /// Replace one purchase after a mutation while preserving list order.
-  ///
-  /// Sales are ignored: the buyer on the order must be this account.
   void upsertOrder(CartOrder order) {
     if (isClosed || !isCurrentAccount()) return;
     final userId = buyerUserId();

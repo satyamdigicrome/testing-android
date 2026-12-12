@@ -3,10 +3,6 @@ import 'package:hywork/features/cart/models/cart_item.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/models/post/post_unit.dart';
 
-/// Maps a backend cart into the existing cart cards.
-///
-/// Money stays in rial on the item. Cards read [CartItem.total], which is
-/// the line total converted by [tomanHundredthsFromRial].
 List<CartItem> cartItemsFromBackend(BackendCart cart) {
   final items = <CartItem>[];
   for (final group in cart.sellers) {
@@ -50,8 +46,6 @@ CartItem _line(BackendCartItem line, BackendCartSellerGroup group) {
   );
 }
 
-/// Known units use the existing translated label. Any other non-empty unit
-/// is shown as sent. Null or blank means the line has no unit.
 String? _unitLabel(String? raw) {
   final text = raw?.trim();
   if (text == null || text.isEmpty) return null;

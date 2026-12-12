@@ -22,7 +22,6 @@ class AppToast {
 
     final colors = Theme.of(context).colorScheme;
 
-    // Remove any previous toast before showing a new one.
     dismiss();
 
     final IconData icon;

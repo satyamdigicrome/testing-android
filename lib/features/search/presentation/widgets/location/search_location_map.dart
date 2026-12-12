@@ -11,7 +11,6 @@ import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// Interactive map of posts that already have verified public coordinates.
 class SearchLocationMap extends StatefulWidget {
   const SearchLocationMap({
     super.key,
@@ -94,7 +93,6 @@ class _SearchLocationMapState extends State<SearchLocationMap> {
       minLng = minLng < point.longitude ? minLng : point.longitude;
       maxLng = maxLng > point.longitude ? maxLng : point.longitude;
     }
-    // Identical backend coordinates collapse to a single point.
     if ((maxLat - minLat).abs() < 1e-6 && (maxLng - minLng).abs() < 1e-6) {
       _controller.move(points.first, 13);
       _cameraPostId = widget.selectedId;

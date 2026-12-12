@@ -18,7 +18,6 @@ class ProfileEditField extends StatelessWidget {
   });
   final String label;
 
-  /// Placeholder inside the field; the title above always shows [label].
   final String? hint;
   final TextInputType? keyboardType;
   final int maxLines;
@@ -33,7 +32,6 @@ class ProfileEditField extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Title above the field (it used to be only a placeholder inside).
         AppFieldTitle(label),
         _field(context),
       ],
@@ -57,7 +55,6 @@ class ProfileEditField extends StatelessWidget {
     decoration: InputDecoration(
       hintText: hint,
       hintTextDirection: TextDirection.ltr,
-      // Lighter than typed text so a placeholder never looks like a value.
       hintStyle: AppTextStyles.caption.copyWith(
         color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .4),
       ),

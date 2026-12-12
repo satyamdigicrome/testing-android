@@ -7,7 +7,6 @@ import 'package:hywork/shared/models/post/post_item.dart';
 
 import 'app_shimmer.dart';
 
-/// Keeps card data visible while the remaining post details are fetched.
 class DetailsSkeleton extends StatelessWidget {
   const DetailsSkeleton({super.key, required this.post});
 

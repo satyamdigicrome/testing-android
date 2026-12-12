@@ -15,7 +15,6 @@ import 'package:hywork/features/team/presentation/widgets/member_request/team_re
 import 'package:hywork/features/team/presentation/widgets/member_request/team_request_summary.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
-/// One work brief is completed after the provider multi-selection is finished.
 class TeamRequestScreen extends StatelessWidget {
   const TeamRequestScreen({
     super.key,
@@ -53,7 +52,6 @@ class TeamRequestScreen extends StatelessWidget {
       );
       return;
     }
-    // UI demo only; waiting and decline states remain for provider responses.
     cubit.previewResponse(accepted: true);
     _status(context, cubit);
   }

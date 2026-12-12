@@ -4,7 +4,6 @@ import 'package:hywork/core/localization/strings/payment_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/payment/models/payment_details.dart';
 
-/// Read-only buyer table populated from the preceding information form.
 class PaymentDelivery extends StatelessWidget {
   const PaymentDelivery({super.key, required this.details});
   final PaymentDetails details;

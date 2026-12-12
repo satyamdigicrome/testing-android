@@ -1,6 +1,5 @@
 import '../domain/wallet_transaction.dart';
 
-/// Static preview values matching the reference; no financial operations.
 abstract final class WalletSampleData {
   static const balance = '50,000,000';
   static const owner = 'Mojtaba.z';

@@ -10,8 +10,6 @@ import 'package:path_provider/path_provider.dart';
 
 import '../domain/validation/profile_category_validator.dart';
 
-/// Versioned local adapter. Writes replace the index atomically and are
-/// serialized so rapid mutations cannot overwrite each other.
 class LocalProfileCategoriesRepository implements ProfileCategoriesRepository {
   LocalProfileCategoriesRepository({
     Future<Directory> Function()? directoryProvider,

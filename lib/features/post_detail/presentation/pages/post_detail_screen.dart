@@ -53,10 +53,8 @@ class PostDetailScreen extends StatelessWidget {
   final VoidCallback? onSharePressed;
   final VoidCallback? onMorePressed;
 
-  /// Supplied only for editable posts on the current user's profile.
   final ValueChanged<PostItem>? onEditPressed;
 
-  /// Enabled only by the account Profile; ownership is checked separately.
   final bool allowOwnerActions;
   final Widget? purchaseTrailing;
 
@@ -135,8 +133,6 @@ class PostDetailScreen extends StatelessWidget {
         : isOwnSeller
         ? context.watch<UserProfileCubit?>()?.seller ?? localPostSeller
         : actualSeller;
-    // Profile passes allowOwnerActions. Local posts need PostsCubit ownership;
-    // backend posts from the own-profile grid are already the account's posts.
     final canManage =
         allowOwnerActions &&
         (posts?.canManage(post) == true || post.metadata['backend'] == true);
@@ -242,8 +238,6 @@ class PostDetailScreen extends StatelessWidget {
     );
   }
 
-  /// Keeps the back control on the trailing side for loading, error, and
-  /// loaded states so it does not jump when backend detail finishes loading.
   PreferredSizeWidget _postDetailAppBar(
     BuildContext context, {
     List<Widget> actions = const [],

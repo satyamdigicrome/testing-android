@@ -9,7 +9,6 @@ import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/features/calls/domain/call_session.dart';
 import 'package:hywork/features/calls/presentation/widgets/controls/call_action_button.dart';
 
-/// Existing app images stand in for video during the UI-only preview.
 class CallVideoStage extends StatelessWidget {
   const CallVideoStage({super.key, this.avatarAsset, this.remoteVideo});
   final String? avatarAsset;
@@ -51,7 +50,6 @@ class CallVideoStage extends StatelessWidget {
   );
 }
 
-/// Placed above the scrolling controls so both header actions remain tappable.
 class CallVideoHeader extends StatelessWidget {
   const CallVideoHeader({
     super.key,

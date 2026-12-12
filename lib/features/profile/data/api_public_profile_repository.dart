@@ -21,7 +21,6 @@ class FollowPeoplePage {
   final int total, page, limit;
 }
 
-/// One row from `GET /users/me/blocked` (Swagger person + blockedAt).
 class BlockedUserEntry {
   const BlockedUserEntry({
     required this.id,
@@ -320,7 +319,6 @@ class ApiPublicProfileRepository {
     }
   }
 
-  /// `POST /users/{id}/block` — confirmed when `data.isBlocked == true`.
   Future<void> block(
     String userId, {
     required String currentUserId,
@@ -355,7 +353,6 @@ class ApiPublicProfileRepository {
     }
   }
 
-  /// `DELETE /users/{id}/block` — confirmed when `data.isBlocked == false`.
   Future<void> unblock(
     String userId, {
     required bool Function() isCurrentAccount,
@@ -385,7 +382,6 @@ class ApiPublicProfileRepository {
     }
   }
 
-  /// `GET /users/me/blocked` — authenticated, paginated, server order preserved.
   Future<BlockedUsersPage> loadBlocked({
     int page = 1,
     int limit = 20,

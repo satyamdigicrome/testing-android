@@ -10,10 +10,6 @@ import 'package:hywork/core/network/realtime/realtime_socket_transport.dart';
 import 'package:hywork/core/security/secure_token/secure_token.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
-/// Shared authenticated Socket.IO client for one active HYWORK account.
-///
-/// Phase C chat Cubits subscribe to [events]; notification consumers wait for
-/// Phase D. Prefer one account-scoped instance from app providers.
 class RealtimeSocketClient {
   RealtimeSocketClient({
     required this.tokenStore,
@@ -64,7 +60,6 @@ class RealtimeSocketClient {
   Stream<RealtimeEvent> get events => _eventController.stream;
   bool get isReady => _state == RealtimeConnectionState.ready;
 
-  /// Connect using the current auth token when the account is still active.
   Future<void> connect() async {
     if (_disposed || !isCurrentAccount() || !_appForeground) return;
     if (_connecting ||
@@ -117,7 +112,6 @@ class RealtimeSocketClient {
     }
   }
 
-  /// App foreground/background. Background drops the socket; push covers offline.
   void setAppForeground(bool foreground) {
     if (_disposed) return;
     _appForeground = foreground;
@@ -134,14 +128,6 @@ class RealtimeSocketClient {
     }
   }
 
-  /// Documented app→server typing signal (at most every 2 seconds).
-  ///
-  /// No backend exception for typing-stop is documented, so stop events that
-  /// would violate the rate limit are coalesced into one delayed emit. Pending
-  /// stops are cancelled on disconnect, logout, background, and dispose so they
-  /// never replay after the socket is gone.
-  /// Emits `chat:typing`. When [force] is true, bypasses the 2s start throttle
-  /// (used after socket ready / heartbeat replay).
   void sendTyping({
     required String conversationId,
     required bool typing,
@@ -165,7 +151,6 @@ class RealtimeSocketClient {
       return;
     }
 
-    // Stop — only meaningful after a start for this conversation.
     if (_lastTypingConversationId != conversationId ||
         _lastTypingValue != true) {
       if (_pendingTypingStopConversationId == conversationId) {
@@ -301,7 +286,6 @@ class RealtimeSocketClient {
         if (_state != RealtimeConnectionState.ready &&
             event is! RealtimeMalformedEvent &&
             event is! RealtimeUnknownEvent) {
-          // Ignore feature events until authenticated `ready`.
           return;
         }
         _publish(event);

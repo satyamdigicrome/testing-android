@@ -9,13 +9,10 @@ import 'package:hywork/features/chat/data/dismissed_chats_store.dart';
 class ChatUnreadState {
   const ChatUnreadState({this.chats, this.messages});
 
-  /// Unread conversation count from `GET /chats/unread-count`.
   final int? chats;
 
-  /// Unread message count from `GET /chats/unread-count`.
   final int? messages;
 
-  /// Inbox button badge uses unread **conversation** count.
   int get badgeCount => chats ?? 0;
 
   ChatUnreadState copyWith({int? chats, int? messages}) => ChatUnreadState(
@@ -24,7 +21,6 @@ class ChatUnreadState {
   );
 }
 
-/// Shared account-scoped unread chats/messages badge state.
 class ChatUnreadCubit extends Cubit<ChatUnreadState> {
   ChatUnreadCubit(
     this._repository, {
@@ -66,10 +62,8 @@ class ChatUnreadCubit extends Cubit<ChatUnreadState> {
       case RealtimeRecovered():
         unawaited(refresh());
       case RealtimeChatUnread():
-        // Per-conversation `unread` is not the global badge — REST refresh.
         unawaited(refresh());
       case RealtimeChatMessage(:final conversationId):
-        // A new message brings a hidden chat back, then the badge refreshes.
         unawaited(_restoreAndRefresh(conversationId));
       default:
         break;
@@ -109,12 +103,10 @@ class ChatUnreadCubit extends Cubit<ChatUnreadState> {
       _serverMessages = count.messages;
       _emitVisible();
     } catch (_) {
-      // Keep the previous badge value; never fabricate zero on failure.
       if (isClosed || revision != _revision) return;
     }
   }
 
-  /// Re-reads hidden chats so the badge drops as soon as the inbox hides them.
   Future<void> syncHidden() async {
     if (isClosed || !isCurrentAccount()) return;
     final revision = ++_revision;
@@ -135,11 +127,9 @@ class ChatUnreadCubit extends Cubit<ChatUnreadState> {
     );
   }
 
-  /// Authoritative counters from Socket.IO `ready.unread`.
   void applyReadyUnread({required int chats, required int chatMessages}) {
     if (isClosed || !isCurrentAccount()) return;
     if (chats < 0 || chatMessages < 0) return;
-    // Invalidate in-flight REST so a stale response cannot overwrite ready.
     _revision++;
     _serverChats = chats;
     _serverMessages = chatMessages;
@@ -147,7 +137,6 @@ class ChatUnreadCubit extends Cubit<ChatUnreadState> {
     unawaited(syncHidden());
   }
 
-  /// Optimistic local adjustment after a confirmed mark-read (not a fallback).
   void applyConversationRead() {
     if (isClosed || _serverChats == null) return;
     _revision++;

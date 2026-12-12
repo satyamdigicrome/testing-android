@@ -237,8 +237,6 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
       if (!identical(result, original)) {
         final feed = context.read<FeedCubit?>();
         final own = context.read<OwnPostsCubit?>();
-        // Withdrawal from Home/Search is emitted by the repository when status
-        // leaves published; refresh keeps lists aligned with the server.
         if (feed != null) unawaited(feed.refreshFromServer());
         if (own != null) unawaited(own.refresh());
         AppToast.success(

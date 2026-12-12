@@ -1,6 +1,5 @@
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
-/// Swagger `Notification.target.type` values.
 abstract final class NotificationTargetType {
   static const post = 'post';
   static const order = 'order';
@@ -9,7 +8,6 @@ abstract final class NotificationTargetType {
   static const known = {post, order, chat, user};
 }
 
-/// Navigation destination on a backend notification. Separate from record [id].
 class NotificationTarget {
   const NotificationTarget({required this.type, required this.id});
 
@@ -31,7 +29,6 @@ class NotificationTarget {
   }
 }
 
-/// Swagger `Notification` record from `GET /notifications`.
 class BackendNotification {
   const BackendNotification({
     required this.id,
@@ -138,7 +135,6 @@ class BackendNotification {
   }
 }
 
-/// Paginated `GET /notifications` payload (includes optional `unreadCount`).
 class BackendNotificationsPage {
   const BackendNotificationsPage({
     required this.items,
@@ -197,7 +193,6 @@ class BackendNotificationsPage {
   }
 }
 
-/// Confirmed `POST /notifications/read` result.
 class MarkNotificationsReadResult {
   const MarkNotificationsReadResult({
     required this.updated,
@@ -223,7 +218,6 @@ class MarkNotificationsReadResult {
   }
 }
 
-/// Swagger `platform` values for `POST /notifications/devices`.
 abstract final class NotificationDevicePlatform {
   static const android = 'android';
   static const ios = 'ios';
@@ -231,14 +225,12 @@ abstract final class NotificationDevicePlatform {
   static const known = {android, ios, web};
 }
 
-/// Swagger `locale` values for `POST /notifications/devices`.
 abstract final class NotificationDeviceLocale {
   static const fa = 'fa';
   static const en = 'en';
   static const known = {fa, en};
 }
 
-/// Confirmed `POST /notifications/devices` result.
 class DeviceRegistrationResult {
   const DeviceRegistrationResult({
     required this.registered,
@@ -269,7 +261,6 @@ class DeviceRegistrationResult {
   }
 }
 
-/// Confirmed `DELETE /notifications/devices` result.
 class DeviceRemovalResult {
   const DeviceRemovalResult({required this.removed});
 

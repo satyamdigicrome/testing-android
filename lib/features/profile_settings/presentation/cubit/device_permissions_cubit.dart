@@ -45,7 +45,6 @@ class DevicePermissionsCubit extends Cubit<DevicePermissionsState> {
     try {
       opened = await repository.openSettings();
     } catch (_) {
-      /* Report below. */
     }
     if (!isClosed) {
       emit(

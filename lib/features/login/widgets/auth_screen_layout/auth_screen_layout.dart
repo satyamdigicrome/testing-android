@@ -10,7 +10,6 @@ import 'package:hywork/core/localization/persian_feature/persian_feature.dart';
 import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 
-/// Common responsive composition for the phone and OTP entry screens.
 class AuthScreenLayout extends StatelessWidget {
   const AuthScreenLayout({
     super.key,
@@ -33,7 +32,6 @@ class AuthScreenLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Theme(
-    // The entry-screen design stays black regardless of the main app theme.
     data: AppTheme.dark,
     child: AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.dark.appBarTheme.systemOverlayStyle!,
@@ -44,7 +42,6 @@ class AuthScreenLayout extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final short = constraints.maxHeight < 500;
-                  // Reserve space for the form and action on smaller phones.
                   final artHeight = math
                       .min(
                         constraints.maxHeight * (short ? .2 : .46),

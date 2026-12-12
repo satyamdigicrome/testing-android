@@ -3,10 +3,6 @@ import 'dart:convert';
 import 'package:hywork/features/notifications/models/backend_notification.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 
-/// Documented Swagger 0.20.0 FCM `data` fields for notification opens.
-///
-/// Push `data` includes `type`, `targetType`, `targetId`, `notificationId`,
-/// and for chat also `conversationId` / `messageId`.
 class PushOpenTarget {
   const PushOpenTarget({
     this.targetType,
@@ -24,7 +20,6 @@ class PushOpenTarget {
   final String? messageId;
   final String? type;
 
-  /// Prefer explicit `targetType`; otherwise infer from notification `type`.
   String? get resolvedTargetType {
     final explicit = targetType?.trim();
     if (explicit != null && explicit.isNotEmpty) return explicit;
@@ -41,7 +36,6 @@ class PushOpenTarget {
   bool get hasDestination =>
       chatId != null || postId != null || userId != null || isOrder;
 
-  /// Chat destination prefers `conversationId`, then `targetId` when type is chat.
   String? get chatId {
     final conversation = conversationId?.trim();
     if (conversation != null &&
@@ -78,7 +72,6 @@ class PushOpenTarget {
 
   bool get isOrder => resolvedTargetType == NotificationTargetType.order;
 
-  /// Order UUID from `targetId` when the push targets an order.
   String? get orderId {
     if (!isOrder) return null;
     final id = targetId?.trim();
@@ -106,7 +99,6 @@ class PushOpenTarget {
     );
   }
 
-  /// Local-notification payload: JSON object of the FCM data map.
   factory PushOpenTarget.fromPayload(String? payload) {
     if (payload == null || payload.trim().isEmpty) {
       return const PushOpenTarget();
@@ -124,7 +116,6 @@ class PushOpenTarget {
     }
   }
 
-  /// Compact JSON for local notification taps (documented FCM keys only).
   String toPayload() {
     final map = <String, String>{
       'type': ?type,
