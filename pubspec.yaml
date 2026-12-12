@@ -100,7 +100,7 @@ flutter:
   fonts:
     - family: YekanBakh
       fonts:
-        - asset: assets/fonts/YekanBakh-Regular.ttf
+        - asset: assets/fonts/YekanBakh-FaNum-Regular.ttf
           weight: 400
     - family: ProfileCard
       fonts:
