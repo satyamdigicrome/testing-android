@@ -104,11 +104,11 @@ flutter:
           weight: 400
     - family: ProfileCard
       fonts:
-        - asset: assets/fonts/Roboto-Regular.ttf
+        - asset: assets/fonts/Roboto-Regular-FaNum.ttf
           weight: 400
-        - asset: assets/fonts/Roboto-Bold.ttf
+        - asset: assets/fonts/Roboto-Bold-FaNum.ttf
           weight: 700
-        - asset: assets/fonts/Roboto-Black.ttf
+        - asset: assets/fonts/Roboto-Black-FaNum.ttf
           weight: 900
 
   # To add assets to your application, add an assets section, like this:

@@ -150,7 +150,7 @@ class _PeriodBar extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 6),
               child: ChoiceChip(
-                label: Text(labels[period]!),
+                label: Text(labels[period]!, textDirection: TextDirection.rtl),
                 selected: value == period,
                 onSelected: busy ? null : (_) => onChanged(period),
               ),
@@ -215,6 +215,7 @@ class _Grid extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       child: Text(
                         value,
+                        textDirection: TextDirection.rtl,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
@@ -250,7 +251,7 @@ class _OrderCounts extends StatelessWidget {
             Chip(
               label: Text(
                 '${DashboardStrings.orderStatus[entry.key] ?? entry.key}: ${DashboardStrings.number(entry.value)}',
-                textDirection: TextDirection.ltr,
+                textDirection: TextDirection.rtl,
               ),
             ),
         ],
@@ -422,9 +423,12 @@ class _TopPostTile extends StatelessWidget {
       subtitle: Text(
         '${DashboardStrings.sold(post.sold)} · ${DashboardStrings.views(post.views)}',
         textAlign: TextAlign.right,
-        textDirection: TextDirection.ltr,
+        textDirection: TextDirection.rtl,
       ),
-      leading: Text(DashboardStrings.money(post.salesAmount)),
+      leading: Text(
+        DashboardStrings.money(post.salesAmount),
+        textDirection: TextDirection.rtl,
+      ),
     );
   }
 }

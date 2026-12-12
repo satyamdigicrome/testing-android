@@ -21,7 +21,7 @@ abstract final class ChatStrings {
   static const clearUnavailable =
       'Clearing a conversation is not available yet.';
 
-  static const deleteChatFailed = 'Could not delete the chat. Try again.';
+  static const deleteChatFailed = 'حذف گفتگو ممکن نشد. دوباره تلاش کنید.';
   static const deleteChatsTitle = 'Delete chats';
   static String deleteChats(int count) =>
       'Remove ${AppStrings.persianDigits(count)} chats from your list?';

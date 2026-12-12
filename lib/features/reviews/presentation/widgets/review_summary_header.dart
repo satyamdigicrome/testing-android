@@ -75,7 +75,7 @@ class ReviewSummaryHeader extends StatelessWidget {
               Text(
                 ReviewStrings.count(summary.count),
                 style: TextStyle(fontSize: 12, color: scheme.outline),
-                textDirection: TextDirection.ltr,
+                textDirection: TextDirection.rtl,
               ),
             ],
           ),

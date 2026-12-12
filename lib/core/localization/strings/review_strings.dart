@@ -1,39 +1,39 @@
 import 'package:hywork/core/localization/app_string/app_string.dart';
 
 abstract final class ReviewStrings {
-  static const reviews = 'Reviews';
-  static const myReviews = 'My reviews';
-  static const given = 'Given';
-  static const received = 'Received';
-  static const seeAll = 'See all reviews';
-  static const noReviews = 'No reviews yet.';
-  static const loadFailed = 'Could not load reviews.';
-  static const rateOrder = 'Rate order';
-  static const rateTitle = 'Rate your purchase';
-  static const editReview = 'Edit review';
-  static const reviewHint = 'Share your experience (optional)';
-  static const submit = 'Submit';
-  static const save = 'Save';
-  static const pickRating = 'Choose a rating first.';
-  static const saved = 'Thanks! Your review was saved.';
-  static const saveFailed = 'Could not save your review. Try again.';
-  static const reply = 'Reply';
-  static const replyTitle = 'Reply to review';
-  static const replyHint = 'Write your reply';
-  static const replySaved = 'Reply saved.';
-  static const sellerReply = 'Seller reply';
-  static const verifiedPurchase = 'Verified purchase';
-  static const edited = 'Edited';
-  static const sortNewest = 'Newest';
-  static const sortHighest = 'Highest rating';
-  static const sortLowest = 'Lowest rating';
-  static const reviewed = 'Reviewed';
+  static const reviews = 'نظرات';
+  static const myReviews = 'نظرات من';
+  static const given = 'ثبت‌شده';
+  static const received = 'دریافتی';
+  static const seeAll = 'مشاهده همه نظرات';
+  static const noReviews = 'هنوز نظری ثبت نشده است.';
+  static const loadFailed = 'بارگذاری نظرات ممکن نشد.';
+  static const rateOrder = 'امتیاز به سفارش';
+  static const rateTitle = 'به خرید خود امتیاز دهید';
+  static const editReview = 'ویرایش نظر';
+  static const reviewHint = 'تجربه خود را بنویسید (اختیاری)';
+  static const submit = 'ثبت';
+  static const save = 'ذخیره';
+  static const pickRating = 'ابتدا امتیاز را انتخاب کنید.';
+  static const saved = 'ممنون! نظر شما ثبت شد.';
+  static const saveFailed = 'ثبت نظر ممکن نشد. دوباره تلاش کنید.';
+  static const reply = 'پاسخ';
+  static const replyTitle = 'پاسخ به نظر';
+  static const replyHint = 'پاسخ خود را بنویسید';
+  static const replySaved = 'پاسخ ثبت شد.';
+  static const sellerReply = 'پاسخ فروشنده';
+  static const verifiedPurchase = 'خرید تأییدشده';
+  static const edited = 'ویرایش‌شده';
+  static const sortNewest = 'جدیدترین';
+  static const sortHighest = 'بیشترین امتیاز';
+  static const sortLowest = 'کمترین امتیاز';
+  static const reviewed = 'نظر ثبت شد';
 
   static String count(int value) =>
-      '${AppStrings.persianDigits(value)} reviews';
+      '${AppStrings.persianDigits(value)} نظر';
 
   static String average(double value) =>
       AppStrings.persianDigits(value.toStringAsFixed(1));
 
-  static String stars(int value) => '${AppStrings.persianDigits(value)} stars';
+  static String stars(int value) => '${AppStrings.persianDigits(value)} ستاره';
 }

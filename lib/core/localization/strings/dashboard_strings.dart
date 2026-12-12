@@ -1,37 +1,37 @@
 import 'package:hywork/core/localization/app_string/app_string.dart';
 
 abstract final class DashboardStrings {
-  static const week = '7 days';
-  static const month = '30 days';
-  static const quarter = '90 days';
-  static const year = '12 months';
-  static const asSeller = 'As a seller';
-  static const asBuyer = 'As a buyer';
-  static const sales = 'Sales';
-  static const earnings = 'Earnings';
-  static const commission = 'Commission';
-  static const inProgress = 'In progress';
-  static const pendingPayout = 'Pending payout';
-  static const customers = 'Customers';
-  static const postViews = 'Post views';
-  static const rating = 'Rating';
-  static const purchases = 'Purchases';
-  static const toConfirm = 'To confirm';
-  static const toReview = 'To review';
-  static const orders = 'Orders';
-  static const chart = 'Sales and purchases';
-  static const topPosts = 'Top posts';
-  static const noData = 'No activity in this period.';
-  static const loadFailed = 'Could not load your dashboard.';
+  static const week = '۷ روز';
+  static const month = '۳۰ روز';
+  static const quarter = '۹۰ روز';
+  static const year = '۱۲ ماه';
+  static const asSeller = 'به‌عنوان فروشنده';
+  static const asBuyer = 'به‌عنوان خریدار';
+  static const sales = 'فروش';
+  static const earnings = 'درآمد';
+  static const commission = 'کارمزد';
+  static const inProgress = 'در جریان';
+  static const pendingPayout = 'در انتظار تسویه';
+  static const customers = 'مشتریان';
+  static const postViews = 'بازدید پست‌ها';
+  static const rating = 'امتیاز';
+  static const purchases = 'خریدها';
+  static const toConfirm = 'در انتظار تأیید';
+  static const toReview = 'در انتظار نظر';
+  static const orders = 'سفارش‌ها';
+  static const chart = 'فروش و خرید';
+  static const topPosts = 'پست‌های برتر';
+  static const noData = 'در این بازه فعالیتی نبوده است.';
+  static const loadFailed = 'بارگذاری آمار ممکن نشد.';
 
   static const orderStatus = {
-    'placed': 'Placed',
-    'shipped': 'Shipped',
-    'awaiting_confirmation': 'Awaiting confirmation',
-    'completed': 'Completed',
-    'disputed': 'Disputed',
-    'cancelled': 'Cancelled',
-    'active': 'Active',
+    'placed': 'ثبت‌شده',
+    'shipped': 'ارسال‌شده',
+    'awaiting_confirmation': 'در انتظار تأیید',
+    'completed': 'تکمیل‌شده',
+    'disputed': 'در اختلاف',
+    'cancelled': 'لغوشده',
+    'active': 'فعال',
   };
 
   static String money(int rial) {
@@ -48,7 +48,7 @@ abstract final class DashboardStrings {
 
   static String number(num value) => AppStrings.persianDigits(value);
 
-  static String sold(int value) => '${AppStrings.persianDigits(value)} sold';
+  static String sold(int value) => '${AppStrings.persianDigits(value)} فروش';
 
-  static String views(int value) => '${AppStrings.persianDigits(value)} views';
+  static String views(int value) => '${AppStrings.persianDigits(value)} بازدید';
 }

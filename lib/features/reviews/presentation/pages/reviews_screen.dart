@@ -60,29 +60,38 @@ class MyReviewsScreen extends StatelessWidget {
         appBar: reviewsAppBar(
           context,
           ReviewStrings.myReviews,
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: ReviewStrings.received),
-              Tab(text: ReviewStrings.given),
-            ],
+          bottom: const PreferredSize(
+            preferredSize: Size.fromHeight(kTextTabBarHeight),
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: TabBar(
+                tabs: [
+                  Tab(text: ReviewStrings.received),
+                  Tab(text: ReviewStrings.given),
+                ],
+              ),
+            ),
           ),
         ),
-        body: TabBarView(
-          children: [
-            ReviewsList(
-              api: api,
-              showPost: true,
-              load: ({required sort, required page}) =>
-                  api.forUser(userId, sort: sort, page: page),
-            ),
-            ReviewsList(
-              api: api,
-              showPost: true,
-              showSummary: false,
-              load: ({required sort, required page}) =>
-                  api.mine(sort: sort, page: page),
-            ),
-          ],
+        body: Directionality(
+          textDirection: TextDirection.rtl,
+          child: TabBarView(
+            children: [
+              ReviewsList(
+                api: api,
+                showPost: true,
+                load: ({required sort, required page}) =>
+                    api.forUser(userId, sort: sort, page: page),
+              ),
+              ReviewsList(
+                api: api,
+                showPost: true,
+                showSummary: false,
+                load: ({required sort, required page}) =>
+                    api.mine(sort: sort, page: page),
+              ),
+            ],
+          ),
         ),
       ),
     );

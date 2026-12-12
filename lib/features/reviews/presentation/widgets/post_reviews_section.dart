@@ -62,11 +62,11 @@ class _PostReviewsSectionState extends State<PostReviewsSection> {
               const Spacer(),
               Text(
                 ReviewStrings.count(summary.count),
+                textDirection: TextDirection.rtl,
                 style: TextStyle(
                   fontSize: 12,
                   color: Theme.of(context).colorScheme.outline,
                 ),
-                textDirection: TextDirection.ltr,
               ),
               const SizedBox(width: 8),
               ReviewStars(rating: summary.average, size: 14),
