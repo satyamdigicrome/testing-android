@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/auth_strings.dart';
 
 import 'package:hywork/features/login/data/auth_repo.dart';
+import 'package:hywork/features/login/data/google_id_token_service.dart';
+
 import 'login_event.dart';
 import 'login_state.dart';
 
@@ -10,6 +12,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this._repository) : super(const AuthInitial()) {
     on<OtpRequested>(_onOtpRequested);
     on<EmailOtpRequested>(_onEmailOtpRequested);
+    on<GoogleSignInRequested>(_onGoogleSignInRequested);
   }
 
   final AuthRepository _repository;
@@ -21,6 +24,49 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     EmailOtpRequested event,
     Emitter<AuthState> emit,
   ) => _requestOtp(event.email, emit, useEmail: true);
+
+  Future<void> _onGoogleSignInRequested(
+    GoogleSignInRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (state is AuthLoading) return;
+
+    emit(const AuthLoading(google: true));
+
+    try {
+      final signedIn = await _repository.signInWithGoogle();
+      emit(signedIn ? const GoogleSignInSucceeded() : const AuthInitial());
+    } on GoogleSignInUnavailable {
+      emit(const AuthFailure(AuthStrings.googleUnavailable));
+    } on DioException catch (error) {
+      emit(AuthFailure(_googleError(error)));
+    } catch (_) {
+      emit(const AuthFailure(AuthStrings.googleFailed));
+    }
+  }
+
+  String _googleError(DioException error) {
+    final status = error.response?.statusCode;
+    switch (status) {
+      case 401:
+        return AuthStrings.googleFailed;
+      case 403:
+        return AuthStrings.accountSuspended;
+      case 409:
+        return AuthStrings.googleAccountConflict;
+      case 503:
+        return AuthStrings.googleUnavailable;
+      case 429:
+        return AuthStrings.tooManyAttempts;
+      case 500:
+      case 502:
+        return AuthStrings.serverUnavailable;
+      default:
+        return status == null
+            ? AuthStrings.connectionFailed
+            : AuthStrings.googleFailed;
+    }
+  }
 
   Future<void> _requestOtp(
     String identifier,

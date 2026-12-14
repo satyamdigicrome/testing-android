@@ -53,6 +53,27 @@ UI action / screen open
 2. Screen calls `SessionCubit.restore()` → `GET auth/me`.
 3. On authenticated session, app leaves login and opens splash → dashboard.
 
+### Google sign-in
+
+| | |
+|--|--|
+| **API** | `POST auth/google` body `{ idToken }` (with `X-Client: mobile`, returns `data.token`) |
+| **Repo** | `AuthRepository.signInWithGoogle` → `GoogleIdTokenService` (`google_sign_in`) → saves `data.token` |
+| **State** | `AuthBloc` (`GoogleSignInRequested` → `GoogleSignInSucceeded`) then `SessionCubit.restore()` |
+| **UI** | `LoginScreen` → "ورود با گوگل" button; "ادامه با ایمیل" opens email login |
+
+**Flow**
+
+1. Google account picker returns an ID token; cancelling it leaves the user on the login screen.
+2. `POST auth/google` saves the session token, then `SessionCubit.restore()` opens the dashboard.
+3. Errors: 401 Google rejected the token, 403 account suspended, 409 email linked to another Google account, 503 Google sign-in not set up on the server.
+
+**Config** (build with `--dart-define`):
+
+* `GOOGLE_SERVER_CLIENT_ID`: the **Web** OAuth client ID. Required on Android; without it the button shows "Google sign-in is not active yet".
+* `GOOGLE_CLIENT_ID`: the iOS OAuth client ID (iOS only).
+* Google Cloud needs an **Android** OAuth client for package `com.hywork.hywork` with the signing key's SHA-1, and the backend's `GOOGLE_CLIENT_IDS` must include the Web client ID.
+
 ### Restore session / splash
 
 | | |

@@ -7,7 +7,9 @@ final class AuthInitial extends AuthState {
 }
 
 final class AuthLoading extends AuthState {
-  const AuthLoading();
+  const AuthLoading({this.google = false});
+
+  final bool google;
 }
 
 final class OtpRequestAccepted extends AuthState {
@@ -20,6 +22,10 @@ final class EmailOtpRequestAccepted extends AuthState {
   const EmailOtpRequestAccepted(this.email);
 
   final String email;
+}
+
+final class GoogleSignInSucceeded extends AuthState {
+  const GoogleSignInSucceeded();
 }
 
 final class AuthFailure extends AuthState {

@@ -2,14 +2,20 @@ import 'package:hywork/core/network/api_client/api_client.dart';
 import 'package:hywork/core/security/secure_token/secure_token.dart';
 import 'package:dio/dio.dart';
 
+import 'package:hywork/features/login/data/google_id_token_service.dart';
 import 'package:hywork/features/login/models/email_address.dart';
 
 class AuthRepository {
-  AuthRepository(this._apiClient, {SecureTokenStore? tokenStore})
-    : _tokenStore = tokenStore ?? SecureTokenStore();
+  AuthRepository(
+    this._apiClient, {
+    SecureTokenStore? tokenStore,
+    GoogleIdTokenService? google,
+  }) : _tokenStore = tokenStore ?? SecureTokenStore(),
+       _google = google ?? GoogleIdTokenService();
 
   final ApiClient _apiClient;
   final SecureTokenStore _tokenStore;
+  final GoogleIdTokenService _google;
   bool _logoutConfirmed = false;
 
   Future<String?> restoreSession() async {
@@ -82,6 +88,31 @@ class AuthRepository {
       throw const LogoutCleanupException();
     }
     _logoutConfirmed = false;
+    await _google.signOut();
+  }
+
+  Future<bool> signInWithGoogle() async {
+    final idToken = await _google.requestIdToken();
+    if (idToken == null) return false;
+
+    final response = await _apiClient.post(
+      'auth/google',
+      data: {'idToken': idToken},
+    );
+    if (response['success'] != true) {
+      throw StateError('Google sign-in was not confirmed.');
+    }
+
+    final data = response['data'];
+    final token = data is Map ? data['token'] : null;
+    if (token is! String ||
+        token.trim().isEmpty ||
+        token.contains(RegExp(r'[\r\n]'))) {
+      throw const FormatException('Authentication token missing.');
+    }
+
+    await _tokenStore.saveToken(token.trim());
+    return true;
   }
 
   Future<String> requestOtp(String input) async {

@@ -8,6 +8,7 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/cubit/cart_cubit.dart';
 import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/features/home/data/home_post_data.dart';
+import 'package:hywork/features/home/utils/home_post_navigation.dart';
 import 'package:hywork/features/home/utils/published_home_navigation.dart';
 import 'package:hywork/features/post_detail/presentation/cubit/post_detail_cubit.dart';
 import 'package:hywork/features/post_detail/presentation/helpers/post_cart_item.dart';
@@ -16,6 +17,7 @@ import 'package:hywork/features/posts/presentation/cubit/post_likes_cubit.dart';
 import 'package:hywork/features/posts/presentation/widgets/interactions/comments_sheet.dart';
 import 'package:hywork/features/posts/presentation/widgets/interactions/share_sheet.dart';
 import 'package:hywork/features/profile_settings/presentation/cubit/user_profile_cubit.dart';
+import 'package:hywork/features/reports/presentation/helpers/show_post_report_menu.dart';
 import 'package:hywork/features/saved_posts/presentation/cubit/saved_posts_cubit.dart';
 import 'package:hywork/features/search/data/search_catalog.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
@@ -173,6 +175,11 @@ class HomePublishedPostCard extends StatelessWidget {
               post,
               onOwnProfilePressed: onProfilePressed,
             ),
+            onMorePressed:
+                post.metadata['backend'] == true &&
+                    !isAccountPostSeller(context, post, seller)
+                ? () => showPostReportMenu(context, postId: post.id)
+                : null,
           ),
 
           Stack(

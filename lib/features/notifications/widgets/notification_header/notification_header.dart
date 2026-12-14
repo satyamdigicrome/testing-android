@@ -1,12 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/notification_strings.dart';
-import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/features/notifications/cubit/notifications_cubit.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+
+enum NotificationMenuAction { markAllRead }
 
 class NotificationHeader extends StatelessWidget {
   const NotificationHeader({super.key});
@@ -17,11 +20,15 @@ class NotificationHeader extends StatelessWidget {
     child: Row(
       textDirection: TextDirection.ltr,
       children: [
-        const SizedBox(width: 8),
         BlocBuilder<NotificationsCubit, NotificationsState>(
           buildWhen: (previous, current) =>
-              previous.unreadCount != current.unreadCount,
-          builder: (context, state) => _HeaderBell(count: state.badgeCount),
+              previous.unreadCount != current.unreadCount ||
+              previous.items != current.items,
+          builder: (context, state) => _HeaderMenu(
+            hasUnread:
+                state.badgeCount > 0 ||
+                state.items.any((item) => item.unreadCount > 0),
+          ),
         ),
         const SizedBox(width: 8),
         const Expanded(
@@ -43,42 +50,31 @@ class NotificationHeader extends StatelessWidget {
   );
 }
 
-class _HeaderBell extends StatelessWidget {
-  const _HeaderBell({required this.count});
+class _HeaderMenu extends StatelessWidget {
+  const _HeaderMenu({required this.hasUnread});
 
-  final int count;
+  final bool hasUnread;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 40,
-    height: 40,
-    child: Stack(
-      alignment: Alignment.center,
-      children: [
-        const AppIcon(AppIcons.notifications, size: 26),
-        if (count > 0)
-          Positioned(
-            top: 0,
-            right: 0,
-            child: Container(
-              constraints: const BoxConstraints(minWidth: 18, minHeight: 18),
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-              decoration: BoxDecoration(
-                color: AppColors.notificationBadge,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                AppStrings.persianDigits(count > 99 ? '99+' : count),
-                textAlign: TextAlign.center,
-                style: AppTextStyles.smallPrintBold.copyWith(
-                  color: AppColors.white,
-                  fontSize: 10,
-                ),
-                textDirection: TextDirection.ltr,
-              ),
-            ),
-          ),
-      ],
-    ),
+  Widget build(BuildContext context) => PopupMenuButton<NotificationMenuAction>(
+    tooltip: AppStrings.moreOptions,
+    icon: const AppIcon(AppIcons.more, size: 24),
+    onSelected: (action) {
+      switch (action) {
+        case NotificationMenuAction.markAllRead:
+          unawaited(context.read<NotificationsCubit>().markAllRead());
+      }
+    },
+    itemBuilder: (context) => [
+      PopupMenuItem(
+        value: NotificationMenuAction.markAllRead,
+        enabled: hasUnread,
+        child: const Text(
+          AppStrings.markAllRead,
+          textAlign: TextAlign.right,
+          textDirection: TextDirection.ltr,
+        ),
+      ),
+    ],
   );
 }

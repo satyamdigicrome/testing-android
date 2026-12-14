@@ -3,6 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:hywork/core/constants/app_assets/app_assets.dart';
 import 'package:hywork/core/localization/strings/auth_strings.dart';
+import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/features/dashboard/cubit/dashboard_navigation_cubit.dart';
+import 'package:hywork/features/dashboard/screens/dashboard_screen.dart';
+import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/otp_verification/screens/otp_verification_screen.dart';
 import 'package:hywork/features/login/widgets/auth_screen_layout/auth_screen_layout.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
@@ -31,6 +35,8 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _form = GlobalKey<FormState>();
   final _identifier = TextEditingController();
+  bool _awaitingSession = false;
+  bool _navigated = false;
 
   @override
   void dispose() {
@@ -53,6 +59,39 @@ class _LoginScreenState extends State<LoginScreen> {
           ? EmailOtpRequested(identifier)
           : OtpRequested(identifier),
     );
+  }
+
+  void _signInWithGoogle(BuildContext context) {
+    final bloc = context.read<AuthBloc>();
+
+    if (bloc.state is AuthLoading || _awaitingSession) return;
+
+    FocusScope.of(context).unfocus();
+    bloc.add(const GoogleSignInRequested());
+  }
+
+  void _openHome() {
+    if (_navigated || !mounted) return;
+    _navigated = true;
+
+    Navigator.of(context).pushAndRemoveUntil<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => const DashboardScreen(initialTab: DashboardTab.home),
+      ),
+      (_) => false,
+    );
+  }
+
+  void _onSessionChanged(BuildContext context, SessionState session) {
+    if (!_awaitingSession || _navigated) return;
+
+    if (session.status == SessionStatus.authenticated) {
+      _openHome();
+    } else if (session.status == SessionStatus.failure ||
+        session.status == SessionStatus.unauthenticated) {
+      setState(() => _awaitingSession = false);
+      AppToast.error(context, AuthStrings.sessionRestoreFailed);
+    }
   }
 
   void _openEmail(BuildContext context) {
@@ -91,6 +130,11 @@ class _LoginScreenState extends State<LoginScreen> {
       AppToast.success(context, AuthStrings.emailOtpSent);
     }
 
+    if (state is GoogleSignInSucceeded) {
+      setState(() => _awaitingSession = true);
+      context.read<SessionCubit>().restore();
+    }
+
     if (state is AuthFailure) {
       AppToast.error(context, state.message);
     }
@@ -116,6 +160,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget? _buildActions(
       BuildContext context,
       bool isLoading,
+      bool googleBusy,
       VoidCallback? onContinue,
       ) {
     if (!widget.useEmail) {
@@ -130,9 +175,20 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           const SizedBox(height: 12),
           LoginGoogleButton(
+            isLoading: googleBusy,
             onPressed: isLoading
                 ? null
-                : () => _openEmail(context),
+                : () => _signInWithGoogle(context),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              textStyle: AppTextStyles.button.copyWith(
+                fontFamily: AppTextStyles.fontFamily,
+              ),
+            ),
+            onPressed: isLoading ? null : () => _openEmail(context),
+            child: const Text(AuthStrings.loginWithEmail),
           ),
         ],
       );
@@ -158,7 +214,9 @@ class _LoginScreenState extends State<LoginScreen> {
       BuildContext context,
       AuthState state,
       ) {
-    final isLoading = state is AuthLoading;
+    final isLoading = state is AuthLoading || _awaitingSession;
+    final googleBusy =
+        (state is AuthLoading && state.google) || _awaitingSession;
 
     final VoidCallback? onContinue =
     isLoading ? null : () => _requestOtp(context);
@@ -174,6 +232,7 @@ class _LoginScreenState extends State<LoginScreen> {
       actions: _buildActions(
         context,
         isLoading,
+        googleBusy,
         onContinue,
       ),
       content: _buildForm(context),
@@ -186,9 +245,12 @@ class _LoginScreenState extends State<LoginScreen> {
       create: (context) => AuthBloc(
         context.read<AuthRepository>(),
       ),
-      child: BlocConsumer<AuthBloc, AuthState>(
-        listener: _onAuthStateChanged,
-        builder: _buildLayout,
+      child: BlocListener<SessionCubit, SessionState>(
+        listener: _onSessionChanged,
+        child: BlocConsumer<AuthBloc, AuthState>(
+          listener: _onAuthStateChanged,
+          builder: _buildLayout,
+        ),
       ),
     );
   }

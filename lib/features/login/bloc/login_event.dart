@@ -13,3 +13,7 @@ final class EmailOtpRequested extends AuthEvent {
 
   final String email;
 }
+
+final class GoogleSignInRequested extends AuthEvent {
+  const GoogleSignInRequested();
+}

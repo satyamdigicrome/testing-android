@@ -8,6 +8,11 @@ abstract final class AuthStrings {
   static const login = 'ورود';
   static const loginWithGoogle = 'ورود با گوگل';
   static const loginWithEmail = 'ادامه با ایمیل';
+  static const googleUnavailable =
+      'ورود با گوگل هنوز فعال نشده است. لطفاً با شماره موبایل یا ایمیل وارد شوید.';
+  static const googleFailed = 'ورود با گوگل ناموفق بود. دوباره تلاش کنید.';
+  static const googleAccountConflict = 'این ایمیل به حساب گوگل دیگری متصل است.';
+  static const accountSuspended = 'این حساب مسدود شده است.';
   static const email = 'آدرس ایمیل';
   static const emailRequired = 'آدرس ایمیل خود را وارد کنید.';
   static const invalidEmail = 'یک آدرس ایمیل معتبر وارد کنید.';
