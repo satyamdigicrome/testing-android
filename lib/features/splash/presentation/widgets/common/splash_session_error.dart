@@ -19,7 +19,7 @@ class SplashSessionError extends StatelessWidget {
         children: [
           Text(
             SplashStrings.sessionRestoreFailed,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
             style: AppTextStyles.body.copyWith(
               color: Theme.of(context).colorScheme.onSurface,

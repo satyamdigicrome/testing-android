@@ -11,10 +11,12 @@ import 'package:hywork/features/chat/data/backend_chat_mapper.dart';
 import 'package:hywork/features/chat/models/chat_conversation.dart';
 import 'package:hywork/features/chat/models/chat_message.dart';
 import 'package:hywork/features/chat/utils/chat_message_labels.dart';
+import 'package:hywork/features/chat/utils/chat_sync.dart';
 
 class ChatInboxState {
   const ChatInboxState({
     this.conversations = const [],
+    this.typing = const {},
     this.query = '',
     this.unreadOnly = false,
     this.loading = false,
@@ -26,6 +28,9 @@ class ChatInboxState {
   });
 
   final List<ChatConversation> conversations;
+
+  /// The chats whose other person is writing right now.
+  final Set<String> typing;
   final String query;
   final bool unreadOnly;
   final bool loading;
@@ -46,6 +51,7 @@ class ChatInboxState {
 
   ChatInboxState copyWith({
     List<ChatConversation>? conversations,
+    Set<String>? typing,
     String? query,
     bool? unreadOnly,
     bool? loading,
@@ -58,6 +64,7 @@ class ChatInboxState {
   }) {
     return ChatInboxState(
       conversations: conversations ?? this.conversations,
+      typing: typing ?? this.typing,
       query: query ?? this.query,
       unreadOnly: unreadOnly ?? this.unreadOnly,
       loading: loading ?? this.loading,
@@ -129,6 +136,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
   Timer? _searchDebounce;
   StreamSubscription<RealtimeEvent>? _realtimeEvents;
   final Set<String> _deletedMessageIds = {};
+  final Map<String, Timer> _typingTimers = {};
 
   void _bindRealtime(RealtimeSocketClient? realtime) {
     if (realtime == null) return;
@@ -152,16 +160,38 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
             unread: unread,
           ),
         );
+      case RealtimeChatTyping(:final conversationId, :final typing):
+        _setTyping(conversationId, typing);
       case RealtimeChatMessageDeleted(:final conversationId, :final messageId):
         _applySocketDeleted(
           conversationId: conversationId,
           messageId: messageId,
         );
+      case RealtimeChatDeleted(:final conversationId):
+        unawaited(_removeLocally({conversationId}));
       case RealtimeChatUnread(:final conversationId, :final unread):
         _applyConversationUnread(conversationId, unread);
       default:
         break;
     }
+  }
+
+  void _setTyping(String conversationId, bool typing) {
+    _typingTimers.remove(conversationId)?.cancel();
+    if (typing) {
+      _typingTimers[conversationId] = Timer(
+        ChatSync.peerTypingTimeout,
+        () => _setTyping(conversationId, false),
+      );
+    }
+    if (isClosed || state.typing.contains(conversationId) == typing) return;
+    emit(
+      state.copyWith(
+        typing: typing
+            ? {...state.typing, conversationId}
+            : ({...state.typing}..remove(conversationId)),
+      ),
+    );
   }
 
   Future<void> _coalescedRefresh() {
@@ -214,6 +244,7 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
 
     final current = state.conversations[index];
     final mapped = chatMessageFromBackend(message);
+    if (!mapped.isMine) _setTyping(conversationId, false);
     final preview = chatMessagePreview(mapped);
     final nextUnread = unread != null
         ? (unread < 0 ? 0 : unread)
@@ -264,6 +295,9 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
   @override
   Future<void> close() async {
     _searchDebounce?.cancel();
+    for (final timer in _typingTimers.values) {
+      timer.cancel();
+    }
     await _realtimeEvents?.cancel();
     _realtimeEvents = null;
     return super.close();
@@ -401,20 +435,21 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     );
     if (isClosed || !isCurrentAccount()) return 0;
     final deleted = results.whereType<String>().toSet();
-    final failed = wanted.length - deleted.length;
+    await _removeLocally(deleted);
+    return wanted.length - deleted.length;
+  }
+
+  Future<void> _removeLocally(Set<String> deleted) async {
     final unreadById = <String, bool>{};
-    final next = <ChatConversation>[];
     for (final item in state.conversations) {
       if (deleted.contains(item.id)) {
         unreadById[item.id] = item.unreadCount > 0;
-      } else {
-        next.add(item);
       }
     }
-    if (unreadById.isEmpty) return failed;
+    if (unreadById.isEmpty) return;
     try {
       final snapshot = await _dismissedStore?.dismiss(unreadById);
-      if (isClosed) return failed;
+      if (isClosed || !isCurrentAccount()) return;
       if (snapshot != null) {
         _applyDismissedSnapshot(snapshot);
       } else {
@@ -423,9 +458,15 @@ class ChatInboxCubit extends Cubit<ChatInboxState> {
     } catch (_) {
       _rememberDismissed(unreadById);
     }
-    if (isClosed) return failed;
-    emit(state.copyWith(conversations: List.unmodifiable(next)));
-    return failed;
+    if (isClosed) return;
+    emit(
+      state.copyWith(
+        conversations: List.unmodifiable([
+          for (final item in state.conversations)
+            if (!deleted.contains(item.id)) item,
+        ]),
+      ),
+    );
   }
 
   void upsertConversation(ChatConversation conversation) {

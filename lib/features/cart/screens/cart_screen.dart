@@ -5,7 +5,9 @@ import 'package:hywork/core/localization/strings/cart_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/cubit/cart_cubit.dart';
 import 'package:hywork/features/cart/cubit/cart_state.dart';
+import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/features/cart/widgets/cart_checkout/cart_checkout.dart';
+import 'package:hywork/features/cart/widgets/cart_checkout/cart_checkout_bar.dart';
 import 'package:hywork/features/cart/widgets/cart_empty_state/cart_empty_state.dart';
 import 'package:hywork/features/cart/widgets/cart_header/cart_header.dart';
 import 'package:hywork/features/cart/widgets/cart_items/cart_items_list.dart';
@@ -52,7 +54,7 @@ class CartScreen extends StatelessWidget {
             child: Text(
               CartStrings.ordersLoadError,
               textAlign: TextAlign.right,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
               style: AppTextStyles.helper,
             ),
           ),
@@ -234,6 +236,12 @@ class CartScreen extends StatelessWidget {
                       if (state.storageError) CartStorageNotice(onRetry: cart.retryStorage),
                       Expanded(child: _buildContent(context, state)),
                       if (showUndo) _buildUndoPanel(context, state),
+                      if (showUndo && state.visibleItems.isNotEmpty)
+                        CartCheckoutBar(
+                          count: state.visibleItems.length,
+                          total: state.visibleTotal,
+                          onCheckout: () => openCartCheckout(context),
+                        ),
                     ],
                   ),
                 ),

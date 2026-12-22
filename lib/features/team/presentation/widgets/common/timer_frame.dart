@@ -6,6 +6,8 @@ import 'package:hywork/features/create_post/models/post_options.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 import 'package:hywork/features/create_post/widgets/schedule_post_dialog/schedule_post_dialog.dart';
 import 'package:hywork/features/create_post/widgets/post_form_option_tile/post_form_option_tile.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class TeamTimeFrameField extends StatelessWidget {
   const TeamTimeFrameField({
@@ -43,7 +45,7 @@ class TeamTimeFrameField extends StatelessWidget {
       title: TeamStrings.projectTimeFrame,
       label: TeamStrings.projectTimeFrameHint,
       value: label,
-      trailing: const Icon(Icons.calendar_today_outlined),
+      trailing: const AppIcon(AppIcons.calendar),
       onTap: () => _selectTimeFrame(context),
     );
   }

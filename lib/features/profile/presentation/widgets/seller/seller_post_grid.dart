@@ -4,6 +4,7 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/core/responsiveness/app_responsiveness/app_responsiveness.dart';
 import 'package:hywork/features/profile/presentation/widgets/posts/profile_post_card.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class SellerPostGrid extends StatelessWidget {
   const SellerPostGrid({
@@ -30,7 +31,7 @@ class SellerPostGrid extends StatelessWidget {
               emptyMessage,
               style: AppTextStyles.body,
               textAlign: TextAlign.right,
-              textDirection: TextDirection.ltr,
+              textDirection: typingDirectionOf(emptyMessage),
             ),
           ),
         )

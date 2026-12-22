@@ -57,7 +57,7 @@ class _ProfilePhotoPickerState extends State<ProfilePhotoPicker> {
         content: Text(
           ProfileEditStrings.photoError,
           textAlign: TextAlign.right,
-          textDirection: TextDirection.ltr,
+          textDirection: TextDirection.rtl,
         ),
       ),
     );

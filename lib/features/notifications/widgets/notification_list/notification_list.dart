@@ -32,7 +32,7 @@ class NotificationList extends StatelessWidget {
             searching
                 ? NotificationStrings.noResults
                 : NotificationStrings.empty,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
             textAlign: TextAlign.center,
           ),
         ],

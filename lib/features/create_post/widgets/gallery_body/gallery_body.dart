@@ -11,6 +11,7 @@ import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/skeleton/app_shimmer.dart';
 
 import 'package:hywork/features/create_post/widgets/gallery_grid/gallery_files_grid.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class GalleryBody extends StatelessWidget {
   const GalleryBody({super.key, required this.state, this.bottomPadding = 90});
@@ -58,7 +59,7 @@ class GalleryBody extends StatelessWidget {
                   child: const Text(
                     CreatePostStrings.galleryAccessRequired,
                     textAlign: TextAlign.right,
-                    textDirection: TextDirection.ltr,
+                    textDirection: TextDirection.rtl,
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -103,7 +104,7 @@ class GalleryBody extends StatelessWidget {
                       state.errorMessage ?? CreatePostStrings.galleryLoadFailed,
                     ),
                     textAlign: TextAlign.right,
-                    textDirection: TextDirection.ltr,
+                    textDirection: TextDirection.rtl,
                   ),
                 ),
                 TextButton(
@@ -281,7 +282,7 @@ class _GalleryMessage extends StatelessWidget {
             style: AppTextStyles.inherit.copyWith(
               color: Theme.of(context).colorScheme.onSurface,
             ),
-            textDirection: TextDirection.ltr,
+            textDirection: typingDirectionOf(message),
           ),
         ),
       ),

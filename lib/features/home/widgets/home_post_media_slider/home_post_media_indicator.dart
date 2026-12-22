@@ -10,10 +10,14 @@ class HomePostMediaIndicator extends StatelessWidget {
     super.key,
     required this.count,
     this.controller,
+    this.onImage = false,
   });
 
   final int count;
   final PageController? controller;
+
+  /// White dots on a dark pill, readable over any photo.
+  final bool onImage;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +55,7 @@ class HomePostMediaIndicator extends StatelessWidget {
 
   Widget _buildDots(BuildContext context, double currentPage) {
     final theme = Theme.of(context);
-    final foreground = theme.colorScheme.onSurface;
+    final foreground = onImage ? AppColors.white : theme.colorScheme.onSurface;
     final page = currentPage.clamp(0.0, count - 1.0);
     final visibleCount = count > 5 ? 5 : count;
     final targetFirstDot = (page - 2).clamp(
@@ -75,7 +79,9 @@ class HomePostMediaIndicator extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: theme.brightness == Brightness.dark
+                color: onImage
+                    ? AppColors.black.withValues(alpha: .72)
+                    : theme.brightness == Brightness.dark
                     ? AppColors.black
                     : foreground.withValues(alpha: .04),
                 borderRadius: BorderRadius.circular(20),

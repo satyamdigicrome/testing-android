@@ -6,6 +6,8 @@ class PublicUserProfile {
     this.followersCount,
     this.followingCount,
     this.postsCount,
+    this.customersCount,
+    this.salesCount,
     this.isMe,
     this.isFollowing,
     this.isBlocked,
@@ -13,6 +15,7 @@ class PublicUserProfile {
 
   final PostSeller seller;
   final int? followersCount, followingCount, postsCount;
+  final int? customersCount, salesCount;
   final bool? isMe, isFollowing, isBlocked;
 
   static String? normalizeUsername(String value) {
@@ -72,6 +75,8 @@ class PublicUserProfile {
       followersCount: count('followersCount'),
       followingCount: count('followingCount'),
       postsCount: count('postsCount'),
+      customersCount: count('customersCount'),
+      salesCount: count('salesCount'),
       isMe: flag('isMe'),
       isFollowing: flag('isFollowing'),
       isBlocked: flag('isBlocked'),
@@ -83,6 +88,8 @@ class PublicUserProfile {
     int? followersCount,
     int? followingCount,
     int? postsCount,
+    int? customersCount,
+    int? salesCount,
     bool? isMe,
     bool? isFollowing,
     bool? isBlocked,
@@ -91,6 +98,8 @@ class PublicUserProfile {
     followersCount: followersCount ?? this.followersCount,
     followingCount: followingCount ?? this.followingCount,
     postsCount: postsCount ?? this.postsCount,
+    customersCount: customersCount ?? this.customersCount,
+    salesCount: salesCount ?? this.salesCount,
     isMe: isMe ?? this.isMe,
     isFollowing: isFollowing ?? this.isFollowing,
     isBlocked: isBlocked ?? this.isBlocked,

@@ -1,150 +1,121 @@
 import 'dart:math' as math;
 
-import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
-
 import 'package:flutter/material.dart';
-
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
-import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
-
-import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
-import 'package:hywork/features/chat/models/backend_chat.dart';
+import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/chat/models/chat_message.dart';
+import 'package:hywork/features/chat/models/chat_thread.dart';
 import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_attachment_view.dart';
 import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_location_view.dart';
+import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_message_text.dart';
+import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_photo.dart';
 
+/// What a message holds: text in a bubble, a photo of its own shape, or a few
+/// large emoji. Messages sent together have flat corners where they meet.
 class ChatMessageBubble extends StatelessWidget {
-  const ChatMessageBubble({
-    super.key,
-    required this.message,
-    this.onLongPress,
-    this.onSelect,
-    this.onOpenAttachment,
-    this.selected = false,
-    this.selectionMode = false,
-  });
-  final ChatMessage message;
-  final VoidCallback? onLongPress, onSelect, onOpenAttachment;
-  final bool selected, selectionMode;
+  const ChatMessageBubble({super.key, required this.entry, this.onOpen});
+
+  static const _round = Radius.circular(20);
+  static const _flat = Radius.circular(5);
+  static final _emojiOnly = RegExp(
+    r'^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|'
+    r'[‍️⃣\s])+$',
+    unicode: true,
+  );
+
+  final ChatThreadEntry entry;
+
+  /// Called before something in the message opens another screen or app.
+  final VoidCallback? onOpen;
+
+  static double maxWidth(BuildContext context) =>
+      math.min(420, MediaQuery.sizeOf(context).width * .7);
+
+  static bool _isLargeEmoji(String body) =>
+      body.characters.length <= 3 && _emojiOnly.hasMatch(body);
+
   @override
   Widget build(BuildContext context) {
-    if (message.deleted) return const SizedBox.shrink();
+    final message = entry.message;
+    final mine = message.isMine;
     final colors = Theme.of(context).colorScheme;
-    final isSystem = message.type == BackendChatMessageType.system;
-    final foreground = isSystem
-        ? colors.onSurface.withValues(alpha: 0.72)
-        : message.isMine
-        ? colors.onPrimary
-        : colors.onSurface;
-    final hour =
-        '${message.sentAt.hour.toString().padLeft(2, '0')}:${message.sentAt.minute.toString().padLeft(2, '0')}';
-    final networkImage = message.imageUrl?.trim().isNotEmpty == true
-        ? message.imageUrl!.trim()
-        : null;
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Align(
-        alignment: isSystem
-            ? Alignment.center
-            : message.isMine
-            ? Alignment.centerRight
-            : Alignment.centerLeft,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: math.min(460, MediaQuery.sizeOf(context).width * .76),
-          ),
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(14, 11, 12, 8),
-            decoration: BoxDecoration(
-              color: isSystem
-                  ? colors.surfaceContainerHighest.withValues(alpha: 0.7)
-                  : message.isMine
-                  ? colors.primary
-                  : colors.surfaceContainerHighest,
-              borderRadius: BorderRadius.circular(11),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (networkImage != null)
-                  ChatAttachmentView(
-                    id: message.id,
-                    attachment: ChatAttachment(
-                      path: networkImage,
-                      name: AppStrings.photo,
-                      type: ChatAttachmentType.image,
-                      sizeBytes: 0,
-                    ),
-                    foreground: foreground,
-                    onOpen: onOpenAttachment,
-                  ),
-                if (message.attachment != null && networkImage == null)
-                  ChatAttachmentView(
-                    id: message.id,
-                    attachment: message.attachment!,
-                    foreground: foreground,
-                    onOpen: onOpenAttachment,
-                  ),
-                if (message.location != null)
-                  ChatLocationView(
-                    location: message.location!,
-                    foreground: foreground,
-                    onOpen: onOpenAttachment,
-                  ),
-                if (message.text.isNotEmpty)
-                  Text(
-                    message.text,
-                    textDirection: TextDirection.ltr,
-                    style: AppTextStyles.messageBody.copyWith(
-                      color: foreground,
-                    ),
-                    textAlign: TextAlign.right,
-                  ),
-                const SizedBox(height: 5),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      AppStrings.persianDigits(hour),
-                      textDirection: TextDirection.ltr,
-                      style: AppTextStyles.smallPrint.copyWith(
-                        color: foreground.withValues(alpha: .75),
-                      ),
-                      textAlign: TextAlign.right,
-                    ),
-                    if (message.isMine && !message.deleted && !isSystem) ...[
-                      const SizedBox(width: 4),
-                      AppIcon(
-                        message.deliveryStatus == ChatDeliveryStatus.read
-                            ? AppIcons.checkAll
-                            : AppIcons.check,
-                        size: 14,
-                        color: message.deliveryStatus == ChatDeliveryStatus.read
-                            ? AppColors.chatReadReceipt
-                            : foreground.withValues(alpha: .85),
-                      ),
-                    ],
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final foreground = mine ? AppColors.white : colors.onSurface;
+    final photo = chatPhotoSource(message);
+    final body = entry.body.trim();
+    final attachment = photo == null ? message.attachment : null;
+    final top = entry.startsGroup ? _round : _flat;
+    final bottom = entry.endsGroup ? _round : _flat;
+    BorderRadius corners(Radius top, Radius bottom) => BorderRadius.only(
+      topLeft: mine ? _round : top,
+      bottomLeft: mine ? _round : bottom,
+      topRight: mine ? top : _round,
+      bottomRight: mine ? bottom : _round,
     );
-    return Semantics(
-      selected: selected,
-      child: GestureDetector(
-        onLongPress: message.deleted || isSystem ? null : onLongPress,
-        onTap: selectionMode ? onSelect : null,
-        child: Container(
-          color: selected
-              ? colors.onSurface.withValues(alpha: .12)
-              : AppColors.transparent,
-          child: AbsorbPointer(absorbing: selectionMode, child: content),
-        ),
+
+    Widget bubble(
+      Widget child, {
+      EdgeInsets? padding,
+      bool underPhoto = false,
+    }) => Container(
+      padding:
+          padding ?? const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: mine ? AppColors.chatOwnBubble : colors.surfaceContainerHighest,
+        borderRadius: corners(underPhoto ? _flat : top, bottom),
+      ),
+      child: child,
+    );
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: maxWidth(context)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: mine
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
+        spacing: 2,
+        children: [
+          if (photo != null)
+            ChatPhoto(
+              source: photo,
+              borderRadius: corners(top, body.isEmpty ? bottom : _flat),
+              sending: message.deliveryStatus == ChatDeliveryStatus.sending,
+            ),
+          if (attachment != null)
+            bubble(
+              ChatAttachmentView(
+                id: message.id,
+                attachment: attachment,
+                foreground: foreground,
+                onOpen: onOpen,
+              ),
+            ),
+          if (message.location != null)
+            bubble(
+              ChatLocationView(
+                location: message.location!,
+                foreground: foreground,
+                onOpen: onOpen,
+              ),
+              padding: const EdgeInsets.all(10),
+            )
+          else if (body.isNotEmpty)
+            photo == null && _isLargeEmoji(body)
+                ? Text(
+                    body,
+                    textDirection: TextDirection.ltr,
+                    style: AppTextStyles.messageEmoji,
+                  )
+                : bubble(
+                    ChatMessageText(
+                      body,
+                      style: AppTextStyles.messageBody.copyWith(
+                        color: foreground,
+                      ),
+                    ),
+                    underPhoto: photo != null,
+                  ),
+        ],
       ),
     );
   }

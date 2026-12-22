@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
-import 'package:hywork/features/create_post/services/device_address_geocoder.dart';
+import 'package:hywork/features/create_post/services/fallback_address_geocoder.dart';
 import 'package:hywork/features/create_post/services/address_geocoder.dart';
 
 import 'package:hywork/features/create_post/models/post_options.dart';
@@ -19,14 +19,17 @@ class PostAddressState {
   final LatLng? point;
   final String? error;
   final bool resolvingAddress;
+
+  bool get lookupFailed => error == CreatePostStrings.addressLookupFailed;
 }
 
 class PostAddressCubit extends Cubit<PostAddressState> {
   PostAddressCubit(
     PostAddress? initial,
     List<PostAddress> saved, {
-    this._geocoder = const DeviceAddressGeocoder(),
-  }) : super(
+    AddressGeocoder? geocoder,
+  }) : _geocoder = geocoder ?? FallbackAddressGeocoder(),
+       super(
          PostAddressState(
            saved: List.unmodifiable(saved),
            selected: initial,
@@ -49,10 +52,9 @@ class PostAddressCubit extends Cubit<PostAddressState> {
     );
   }
 
-  Future<String?> resolvePin(
-    LatLng point, {
-    required String languageCode,
-  }) async {
+  /// Marks [point] and returns its address in Persian, or null when nothing was
+  /// found or a newer tap replaced this one.
+  Future<String?> resolvePin(LatLng point) async {
     final version = ++_lookupVersion;
     emit(
       PostAddressState(
@@ -69,9 +71,9 @@ class PostAddressCubit extends Cubit<PostAddressState> {
           .addressFromCoordinates(
             point.latitude,
             point.longitude,
-            languageCode: languageCode,
+            languageCode: 'fa',
           )
-          .timeout(const Duration(seconds: 12));
+          .timeout(const Duration(seconds: 18));
       if (isClosed || version != _lookupVersion) return null;
       emit(
         PostAddressState(

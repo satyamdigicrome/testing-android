@@ -5,6 +5,8 @@ import 'package:hywork/features/create_post/models/post_options.dart';
 import 'package:hywork/features/create_post/widgets/address_dialog/address_dialog.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 import 'package:hywork/features/create_post/widgets/post_form_option_tile/post_form_option_tile.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class TeamLocationField extends StatelessWidget {
   const TeamLocationField({
@@ -56,7 +58,7 @@ class TeamLocationField extends StatelessWidget {
           title: TeamStrings.projectLocation,
           label: TeamStrings.projectLocationHint,
           value: locations.isEmpty ? null : locations.first.address,
-          trailing: const Icon(Icons.location_on_outlined),
+          trailing: const AppIcon(AppIcons.location),
           onTap: () => _selectLocation(context),
         ),
 
@@ -86,8 +88,8 @@ class TeamLocationField extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Icon(
-                          Icons.location_on_outlined,
+                        AppIcon(
+                          AppIcons.location,
                           size: 16,
                           color: colors.onSurfaceVariant,
                         ),

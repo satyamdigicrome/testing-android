@@ -39,11 +39,7 @@ class DashboardCartIcon extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        const AppIcon(
-          AppIcons.cartNav,
-          size: 32,
-          networkFallback: AppIcons.cartNavFallback,
-        ),
+        AppIcon(selected ? AppIcons.postCartFilled : AppIcons.cart, size: 28),
         if (itemCount > 0)
           Positioned(
             top: -5,

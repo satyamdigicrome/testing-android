@@ -38,7 +38,6 @@ class _TagsDialogState extends State<TagsDialog> {
     bloc: _draft,
     builder: (context, state) => PostDialog(
       title: CreatePostStrings.tagsKeywords,
-      icon: AppIcons.tag,
       actions: PostDialogActions(
         onDone: () {
           _add();
@@ -61,21 +60,26 @@ class _TagsDialogState extends State<TagsDialog> {
               ),
             ),
             const SizedBox(height: 18),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final tag in _draft.state.tags)
-                  InputChip(
-                    label: Text(
-                      '#$tag',
-                      textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.right,
+            // Full width, from the right edge, so the chips fill each row.
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                textDirection: TextDirection.rtl,
+                children: [
+                  for (final tag in _draft.state.tags)
+                    InputChip(
+                      label: Text(
+                        '#$tag',
+                        textDirection: TextDirection.ltr,
+                        textAlign: TextAlign.right,
+                      ),
+                      deleteIcon: const AppIcon(AppIcons.close, size: 18),
+                      onDeleted: () => _draft.removeTag(tag),
                     ),
-                    deleteIcon: const AppIcon(AppIcons.close, size: 18),
-                    onDeleted: () => _draft.removeTag(tag),
-                  ),
-              ],
+                ],
+              ),
             ),
             const SizedBox(height: 40),
           ],

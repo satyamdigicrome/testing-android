@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
+import 'package:hywork/shared/widgets/app_sheet/app_sheet_header.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
-import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/team/domain/team_request.dart';
 import 'package:hywork/features/team/presentation/cubit/team_request_cubit.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
+import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 
 class TeamRequestStatusSheet extends StatelessWidget {
   const TeamRequestStatusSheet({
@@ -38,21 +41,10 @@ class TeamRequestStatusSheet extends StatelessWidget {
       child: SizedBox(
         height: (MediaQuery.sizeOf(context).height * .5).clamp(280.0, 480.0),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Column(
             children: [
-              Container(
-                width: 36,
-                height: 2,
-                color: Theme.of(context).colorScheme.onSurface,
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'پیش‌نمایش',
-                style: AppTextStyles.smallPrint,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.ltr,
-              ),
+              const AppSheetHeader(title: 'پیش‌نمایش'),
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -63,7 +55,9 @@ class TeamRequestStatusSheet extends StatelessWidget {
                           label(request.status),
                           textAlign: TextAlign.center,
                           style: AppTextStyles.bodyText,
-                          textDirection: TextDirection.ltr,
+                          textDirection: typingDirectionOf(
+                            label(request.status),
+                          ),
                         ),
                         if (request.status == TeamRequestStatus.awaiting) ...[
                           const SizedBox(height: 20),
@@ -164,19 +158,15 @@ Future<void> showTeamRequestStatus(
   context: context,
   isScrollControlled: true,
   useSafeArea: true,
-  backgroundColor: Theme.of(context).colorScheme.surface,
+  backgroundColor: popupSheetTheme(context).colorScheme.surface,
   constraints: const BoxConstraints(maxWidth: 720),
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-  ),
+  shape: AppTheme.sheetShape,
   clipBehavior: Clip.antiAlias,
   barrierColor: AppColors.black.withValues(alpha: .4),
-  builder: (context) => Theme(
-    data: Theme.of(context).brightness == Brightness.light
-        ? AppTheme.dark
-        : AppTheme.light,
+  builder: (sheetContext) => Theme(
+    data: popupSheetTheme(context),
     child: Material(
-      color: Theme.of(context).colorScheme.onSurface,
+      color: popupSheetTheme(context).colorScheme.surface,
       child: TeamRequestStatusSheet(cubit: cubit, onCheckout: onCheckout),
     ),
   ),

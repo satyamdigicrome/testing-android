@@ -6,6 +6,7 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_logo/app_logo.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class SearchEmptyState extends StatelessWidget {
   const SearchEmptyState({
@@ -72,7 +73,7 @@ class SearchEmptyState extends StatelessWidget {
                 width: double.infinity,
                 child: Text(
                   message,
-                  textDirection: TextDirection.ltr,
+                  textDirection: typingDirectionOf(message),
                   textAlign: textAlign,
                   style: AppTextStyles.heading.copyWith(
                     fontWeight: AppTextStyles.semiBold,
@@ -86,7 +87,7 @@ class SearchEmptyState extends StatelessWidget {
                 width: double.infinity,
                 child: Text(
                   SearchStrings.tryAnotherQuery,
-                  textDirection: TextDirection.ltr,
+                  textDirection: TextDirection.rtl,
                   textAlign: textAlign,
                   style: AppTextStyles.body.copyWith(
                     color: colors.onSurface.withValues(alpha: .6),

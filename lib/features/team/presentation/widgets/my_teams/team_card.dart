@@ -6,6 +6,7 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/team/domain/team_workspace.dart';
 import 'package:hywork/features/team/presentation/widgets/common/team_member_avatars.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class TeamCard extends StatelessWidget {
   const TeamCard({
@@ -71,7 +72,7 @@ class TeamCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.right,
                 style: AppTextStyles.smallPrint,
-                textDirection: TextDirection.ltr,
+                textDirection: typingDirectionOf(team.description),
               ),
               const SizedBox(height: 28),
               Row(

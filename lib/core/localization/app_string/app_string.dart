@@ -371,7 +371,6 @@ abstract final class AppStrings {
   static const deleteChatQuestion = "گفتگو حذف شود؟";
   static const deleteChatHelp = "این گفتگو از فهرست شما حذف می‌شود.";
 
-  static const deleteMyMessage = "حذف پیام من";
   static const deleteMyMessageQuestion = "این پیام حذف شود؟";
   static const clearConversation = "پاک کردن گفتگو";
   static const clearConversationQuestion = "همه پیام‌های این گفتگو پاک شود؟";

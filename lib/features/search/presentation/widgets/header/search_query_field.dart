@@ -51,12 +51,14 @@ class SearchQueryField extends StatelessWidget {
         onTap: onTap,
         onChanged: onChanged,
         onSubmitted: (_) => onSearch(),
-        prefixIcon: IconButton(
+        // The search icon on the right, and once something is typed the
+        // clear button on the left.
+        suffixIcon: IconButton(
           tooltip: AppStrings.search,
           onPressed: onSearch,
           icon: const AppIcon(AppIcons.search, size: 19),
         ),
-        suffixIcon: ValueListenableBuilder<TextEditingValue>(
+        prefixIcon: ValueListenableBuilder<TextEditingValue>(
           valueListenable: controller,
           builder: (context, value, _) {
             final hasText = value.text.trim().isNotEmpty;

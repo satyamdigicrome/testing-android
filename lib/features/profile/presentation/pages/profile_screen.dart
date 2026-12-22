@@ -11,6 +11,7 @@ import 'package:hywork/core/responsiveness/app_responsiveness/app_responsiveness
 import 'package:hywork/features/post_detail/presentation/pages/post_detail_screen.dart';
 import 'package:hywork/features/profile/presentation/widgets/categories/category_chips.dart';
 import 'package:hywork/features/profile/presentation/widgets/posts/profile_post_grid.dart';
+import 'package:hywork/features/profile/presentation/widgets/account/account_profile_stats.dart';
 import 'package:hywork/features/profile/presentation/widgets/account/profile_avatar.dart';
 import 'package:hywork/features/profile/presentation/widgets/account/profile_header_actions.dart';
 import 'package:hywork/features/profile/presentation/widgets/account/profile_identity.dart';
@@ -135,7 +136,7 @@ class ProfileScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Expanded(
-                                    child: ProfileStats(
+                                    child: AccountProfileStats(
                                       postCount:
                                           categories?.allCount?.toString() ??
                                           (backendPosts != null ||
@@ -146,7 +147,7 @@ class ProfileScreen extends StatelessWidget {
                                               : posts.posts.length.toString()),
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
+                                  const SizedBox(width: ProfileStats.avatarGap),
                                   GestureDetector(
                                     behavior: HitTestBehavior.opaque,
                                     onTap: () => Navigator.of(context)

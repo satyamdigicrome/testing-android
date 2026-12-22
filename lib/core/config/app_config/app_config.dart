@@ -4,6 +4,11 @@ class AppConfig {
     defaultValue: 'https://backend-hywork.onrender.com/api',
   );
 
+  static const String socketPath = String.fromEnvironment(
+    'SOCKET_PATH',
+    defaultValue: '/socket.io',
+  );
+
   static const String googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
   );

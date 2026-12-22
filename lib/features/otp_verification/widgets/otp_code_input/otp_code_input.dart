@@ -47,7 +47,7 @@ class OtpCodeInput extends StatelessWidget {
       return Semantics(
         label: AuthStrings.codeFor(phoneNumber),
         child: Directionality(
-          textDirection: TextDirection.ltr,
+          textDirection: TextDirection.rtl,
           child: Pinput(
             length: 6,
             defaultPinTheme: pinTheme,

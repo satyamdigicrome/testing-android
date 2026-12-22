@@ -20,12 +20,12 @@ Future<bool> confirmChatAction(
             backgroundColor: theme.colorScheme.surface,
             title: Text(
               title,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
               textAlign: TextAlign.right,
             ),
             content: Text(
               description,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
               textAlign: TextAlign.right,
             ),
             actions: [

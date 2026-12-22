@@ -12,6 +12,7 @@ import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/features/cart/widgets/cart_dialogs/cart_dialogs.dart';
 import 'package:hywork/features/create_post/models/post_options.dart';
 import 'package:hywork/features/create_post/widgets/address_dialog/address_dialog.dart';
+import 'package:hywork/features/locations/data/saved_locations_store.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/orders/cubit/checkout_cubit.dart';
@@ -72,9 +73,12 @@ class _OrderInformationScreenState extends State<OrderInformationScreen> {
   }
 
   Future<void> _chooseAddress() async {
+    // The spots saved under Settings > Locations, to pick from.
+    final saved = await SavedLocationsStore.of(context)?.addresses();
+    if (!mounted) return;
     final selected = await showPostDialog<AddressSelection>(
       context,
-      AddressDialog(initial: _mapAddress),
+      AddressDialog(initial: _mapAddress, saved: saved ?? const []),
     );
     if (!mounted || selected == null) return;
     _mapAddress = selected.selected;
@@ -287,7 +291,7 @@ class _OrderInformationScreenState extends State<OrderInformationScreen> {
           title: const Text(
             OrderInformationStrings.checkoutPriceChanged,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
           ),
           content: Text(
             cartMoney(

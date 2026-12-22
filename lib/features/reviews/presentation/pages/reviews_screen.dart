@@ -38,9 +38,27 @@ class ReviewsScreen extends StatelessWidget {
       body: ReviewsList(
         api: api,
         showPost: postId == null,
-        load: ({required sort, required page}) => postId != null
-            ? api.forPost(postId, sort: sort, page: page)
-            : api.forUser(userId!, sort: sort, page: page),
+        load:
+            ({
+              required sort,
+              required page,
+              required rating,
+              required withPhotos,
+            }) => postId != null
+            ? api.forPost(
+                postId,
+                sort: sort,
+                page: page,
+                rating: rating,
+                withPhotos: withPhotos,
+              )
+            : api.forUser(
+                userId!,
+                sort: sort,
+                page: page,
+                rating: rating,
+                withPhotos: withPhotos,
+              ),
       ),
     );
   }
@@ -80,15 +98,31 @@ class MyReviewsScreen extends StatelessWidget {
               ReviewsList(
                 api: api,
                 showPost: true,
-                load: ({required sort, required page}) =>
-                    api.forUser(userId, sort: sort, page: page),
+                load:
+                    ({
+                      required sort,
+                      required page,
+                      required rating,
+                      required withPhotos,
+                    }) => api.forUser(
+                      userId,
+                      sort: sort,
+                      page: page,
+                      rating: rating,
+                      withPhotos: withPhotos,
+                    ),
               ),
               ReviewsList(
                 api: api,
                 showPost: true,
                 showSummary: false,
-                load: ({required sort, required page}) =>
-                    api.mine(sort: sort, page: page),
+                showFilters: false,
+                load: ({
+                  required sort,
+                  required page,
+                  required rating,
+                  required withPhotos,
+                }) => api.mine(sort: sort, page: page),
               ),
             ],
           ),

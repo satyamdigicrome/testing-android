@@ -1,122 +1,154 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/core/localization/strings/cart_strings.dart';
 import 'package:hywork/core/localization/strings/receipt_strings.dart';
-import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/models/cart_order.dart';
 import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/features/cart/widgets/cart_items/cart_item_card.dart';
 import 'package:hywork/features/payment/utils/receipt_navigation.dart';
+import 'package:hywork/features/payment/widgets/invoice/invoice_card.dart';
+import 'package:hywork/features/payment/widgets/invoice/invoice_header_card.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
+/// One order in the order history: a rounded card in the invoice page's
+/// style, with the photo, title, status and date on top, and the total and a
+/// link to the invoice below a thin line.
 class CartPaidOrderCard extends StatelessWidget {
   const CartPaidOrderCard({super.key, required this.order, this.onOpen});
   final CartOrder order;
   final VoidCallback? onOpen;
+
   @override
   Widget build(BuildContext context) {
     if (order.items.isEmpty) return const SizedBox.shrink();
     final item = order.items.first;
     final colors = Theme.of(context).colorScheme;
-    final statusColor =
-        order.status == CartOrderStatus.disputed ||
-            order.status == CartOrderStatus.canceled
-        ? AppColors.red
-        : AppColors.walletCredit;
+    final muted = invoiceMutedColor(context);
+    final date = MaterialLocalizations.of(
+      context,
+    ).formatMediumDate(order.paidAt ?? order.createdAt);
+    final open = onOpen ?? () => openSavedInvoice(context, order.id);
+    final subtitle = order.items.length > 1
+        ? ReceiptStrings.moreItems(order.items.length - 1)
+        : cartItemCategory(item);
     return Material(
-      color: colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Theme.of(context).dividerColor),
-      ),
+      color: colors.surfaceContainerLow,
+      borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onOpen ?? () => openSavedInvoice(context, order.id),
+        onTap: open,
         child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: statusColor,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            order.status?.label ?? '',
-                            style: AppTextStyles.micro.copyWith(
-                              color: AppColors.white,
-                            ),
-                            textDirection: TextDirection.ltr,
-                            textAlign: TextAlign.right,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            cartItemTitle(item),
-                            textAlign: TextAlign.right,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTextStyles.compactBodyBold,
-                            textDirection: TextDirection.ltr,
-                          ),
-                        ),
-                      ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (order.status case final status?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: InvoiceStatusPill(status: status, compact: true),
                     ),
-                    Text(
-                      order.items.length > 1
-                          ? ReceiptStrings.moreItems(order.items.length - 1)
-                          : cartItemCategory(item),
-                      textAlign: TextAlign.right,
-                      style: AppTextStyles.smallPrint.copyWith(
-                        color: colors.onSurface.withValues(alpha: .4),
-                      ),
-                      textDirection: TextDirection.ltr,
-                    ),
-                    const SizedBox(height: 18),
-                    Wrap(
-                      alignment: WrapAlignment.end,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 12,
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        TextButton(
-                          onPressed:
-                              onOpen ??
-                              () => openSavedInvoice(context, order.id),
-                          child: const Text(
-                            ReceiptStrings.viewInvoice,
-                            style: AppTextStyles.helperBold,
-                            textDirection: TextDirection.ltr,
-                            textAlign: TextAlign.right,
-                          ),
-                        ),
                         Text(
-                          cartMoney(order.total),
+                          cartItemTitle(item),
                           textAlign: TextAlign.right,
-                          style: AppTextStyles.pageTitleBold,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.compactBodyBold,
                           textDirection: TextDirection.ltr,
                         ),
+                        if (subtitle.trim().isNotEmpty) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            subtitle,
+                            textAlign: TextAlign.right,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.smallPrint.copyWith(
+                              color: muted,
+                            ),
+                            textDirection: TextDirection.ltr,
+                          ),
+                        ],
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            Text(
+                              date,
+                              textDirection: TextDirection.ltr,
+                              style: AppTextStyles.smallPrint
+                                  .merge(AppTextStyles.latinDigits)
+                                  .copyWith(color: muted),
+                            ),
+                            const SizedBox(width: 5),
+                            AppIcon(
+                              AppIcons.calendarDays,
+                              size: 14,
+                              color: muted,
+                            ),
+                          ],
+                        ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(14),
+                    child: SizedBox.square(
+                      dimension: 76,
+                      child: CartItemImage(
+                        url: item.imageUrl ?? item.seller?.avatarAsset,
+                        title: cartItemTitle(item),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 14),
-              SizedBox.square(
-                dimension: 82,
-                child: CartItemImage(
-                  url: item.imageUrl ?? item.seller?.avatarAsset,
-                  title: cartItemTitle(item),
-                ),
+              const SizedBox(height: 12),
+              const InvoiceDashedDivider(),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  TextButton(
+                    onPressed: open,
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      foregroundColor: colors.onSurface,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AppIcon(AppIcons.back, size: 16, color: muted),
+                        const SizedBox(width: 4),
+                        const Text(
+                          ReceiptStrings.viewInvoice,
+                          style: AppTextStyles.helperBold,
+                          textDirection: TextDirection.rtl,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    CartStrings.toman,
+                    textDirection: TextDirection.rtl,
+                    style: AppTextStyles.smallPrint.copyWith(color: muted),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    cartMoney(order.total),
+                    style: AppTextStyles.pageTitleBold,
+                    textDirection: TextDirection.ltr,
+                  ),
+                ],
               ),
             ],
           ),

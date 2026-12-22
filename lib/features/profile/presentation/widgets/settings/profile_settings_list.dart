@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/review_strings.dart';
 import 'package:hywork/features/reviews/presentation/pages/reviews_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/profile_settings_strings.dart';
 import 'package:hywork/features/locations/screens/locations_screen.dart';
 import 'package:hywork/features/login/cubit/session_cubit.dart';
@@ -60,18 +60,22 @@ class ProfileSettingsList extends StatelessWidget {
       ),
       ProfileSettingsTile(
         label: ProfileSettingsStrings.profile,
+        trailingIcon: AppIcons.personOutline,
         onTap: () => _open(context, const ProfileEditScreen()),
       ),
       ProfileSettingsTile(
         label: ProfileSettingsStrings.locations,
+        trailingIcon: AppIcons.location,
         onTap: () => _open(context, const LocationsScreen()),
       ),
       ProfileSettingsTile(
         label: ProfileSettingsStrings.wallet,
+        trailingIcon: AppIcons.walletWithdraw,
         onTap: () => _open(context, const WalletScreen()),
       ),
       ProfileSettingsTile(
         label: ReviewStrings.myReviews,
+        trailingIcon: AppIcons.star,
         onTap: () {
           final userId = context.read<SessionCubit>().state.userId;
           if (userId == null || userId.isEmpty) return;
@@ -81,6 +85,23 @@ class ProfileSettingsList extends StatelessWidget {
       for (final label in _labels)
         ProfileSettingsTile(
           label: label,
+          trailingIcon: switch (label) {
+            ProfileSettingsStrings.saved => AppIcons.bookmark,
+            ProfileSettingsStrings.notifications => AppIcons.notifications,
+            ProfileSettingsStrings.trending => AppIcons.analytics,
+            ProfileSettingsStrings.insights => AppIcons.analytics,
+            ProfileSettingsStrings.scheduledContent => AppIcons.calendar,
+            ProfileSettingsStrings.blocked => AppIcons.block,
+            ProfileSettingsStrings.comments => AppIcons.postComment,
+            ProfileSettingsStrings.language => AppIcons.globe,
+            ProfileSettingsStrings.devicePermissions => AppIcons.sliders,
+            ProfileSettingsStrings.accessibility => AppIcons.sliders,
+            ProfileSettingsStrings.posts => AppIcons.createPost,
+            ProfileSettingsStrings.myMedia => AppIcons.image,
+            ProfileSettingsStrings.tags => AppIcons.tag,
+            ProfileSettingsStrings.archive => AppIcons.archive,
+            _ => AppIcons.settings,
+          },
           onTap: switch (label) {
             ProfileSettingsStrings.notifications => () => openNotifications(
               context,
@@ -142,6 +163,7 @@ class ProfileSettingsList extends StatelessWidget {
         ),
       ProfileSettingsTile(
         label: ProfileSettingsStrings.logout,
+        trailingIcon: AppIcons.logout,
         onTap: () {
           final session = context.read<SessionCubit>();
           showDialog<void>(

@@ -23,7 +23,7 @@ class GalleryAccessNotice extends StatelessWidget {
               CreatePostStrings.limitedGalleryAccess,
               textAlign: TextAlign.right,
               style: AppTextStyles.helper,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
             ),
           ),
           Wrap(

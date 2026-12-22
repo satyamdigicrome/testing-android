@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
 import 'package:hywork/features/create_post/screens/create_post_gallery_screen.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 import '../../cubit/post_editor_media_cubit.dart';
 import 'post_editor_alt_text_fields.dart';
@@ -54,7 +57,7 @@ class PostEditorMediaSection extends StatelessWidget {
                 children: [
                   TextButton.icon(
                     onPressed: () => _pick(context, replace: true),
-                    icon: const Icon(Icons.swap_horiz, size: 18),
+                    icon: const AppIcon(AppIcons.swap, size: 18),
                     label: const Text(
                       ProfilePostStrings.replaceMedia,
                       textDirection: TextDirection.ltr,
@@ -63,8 +66,8 @@ class PostEditorMediaSection extends StatelessWidget {
                   ),
                   TextButton.icon(
                     onPressed: () => _pick(context),
-                    icon: const Icon(
-                      Icons.add_photo_alternate_outlined,
+                    icon: const AppIcon(
+                      AppIcons.imageAdd,
                       size: 18,
                     ),
                     label: const Text(
@@ -81,7 +84,7 @@ class PostEditorMediaSection extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 8),
                   child: Text(
                     field.errorText!,
-                    textDirection: TextDirection.ltr,
+                    textDirection: typingDirectionOf(field.errorText!),
                     textAlign: TextAlign.right,
                     style: AppTextStyles.inherit.copyWith(
                       color: Theme.of(context).colorScheme.error,

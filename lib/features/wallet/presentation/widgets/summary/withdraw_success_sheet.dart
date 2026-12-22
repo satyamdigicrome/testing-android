@@ -32,7 +32,7 @@ class WithdrawSuccessSheet extends StatelessWidget {
               WalletStrings.withdrawalComplete,
               textAlign: TextAlign.center,
               style: AppTextStyles.bodyBold,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
             ),
             const SizedBox(height: 8),
             const Text(

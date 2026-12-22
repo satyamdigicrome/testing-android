@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:hywork/core/localization/strings/profile_screen_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class ProfileIdentity extends StatelessWidget {
   const ProfileIdentity({
@@ -44,7 +45,7 @@ class ProfileIdentity extends StatelessWidget {
           SizedBox(height: bioSpacing),
           Text(
             bio,
-            textDirection: TextDirection.ltr,
+            textDirection: typingDirectionOf(bio),
             textAlign: TextAlign.right,
             style: AppTextStyles.bio.copyWith(height: 1.6),
           ),

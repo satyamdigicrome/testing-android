@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -27,10 +29,10 @@ class PostEngagementBar extends StatelessWidget {
     this.showSampleMetrics = true,
   });
 
-  final VoidCallback? onCommentsPressed;
+  final FutureOr<void> Function()? onCommentsPressed;
   final PostItem? post;
   final PostSeller? seller;
-  final VoidCallback? onSharePressed;
+  final FutureOr<void> Function()? onSharePressed;
   final VoidCallback? onCartPressed;
   final String cartCount;
   final bool isInCart;
@@ -53,16 +55,23 @@ class PostEngagementBar extends StatelessWidget {
             ? PostDetailStrings.postUnrated
             : PostDetailStrings.postRating(displayedRating),
         count: displayedRating,
-        icon: const AppIcon(AppIcons.star, size: 26),
+        icon: const AppIcon(
+          AppIcons.postStar,
+          size: HomeEngagementLayout.starSize,
+        ),
       );
       final actions = [
         HomeMetric(
           label: state.isBookmarked
               ? PostDetailStrings.removeBookmark
               : PostDetailStrings.bookmark,
-          icon: AppIcon(
-            state.isBookmarked ? AppIcons.bookmarkFilled : AppIcons.bookmark,
-            size: 22,
+          icon: const AppIcon(
+            AppIcons.postBookmark,
+            size: HomeEngagementLayout.bookmarkSize,
+          ),
+          activeIcon: const AppIcon(
+            AppIcons.postBookmarkFilled,
+            size: HomeEngagementLayout.bookmarkSize,
           ),
           selected: state.isBookmarked,
           count: state.isBookmarked ? '1' : '0',
@@ -89,8 +98,13 @@ class PostEngagementBar extends StatelessWidget {
           label: PostDetailStrings.comments,
           icon: const AppIcon(
             AppIcons.postComment,
-            size: HomeEngagementLayout.actionIconSize,
+            size: HomeEngagementLayout.commentSize,
           ),
+          activeIcon: const AppIcon(
+            AppIcons.postCommentFilled,
+            size: HomeEngagementLayout.commentSize,
+          ),
+          activeWhileOpen: true,
           count:
               state.commentCount?.toString() ??
               (post?.metadata['backend'] == true
@@ -102,8 +116,13 @@ class PostEngagementBar extends StatelessWidget {
           label: PostDetailStrings.share,
           icon: const AppIcon(
             AppIcons.postShare,
-            size: HomeEngagementLayout.actionIconSize,
+            size: HomeEngagementLayout.shareSize,
           ),
+          activeIcon: const AppIcon(
+            AppIcons.postShareFilled,
+            size: HomeEngagementLayout.shareSize,
+          ),
+          activeWhileOpen: true,
           count: showSampleMetrics ? '350' : '0',
           onTap: onSharePressed,
         ),
@@ -111,10 +130,14 @@ class PostEngagementBar extends StatelessWidget {
           label: state.isLiked
               ? PostDetailStrings.unlike
               : PostDetailStrings.like,
-          icon: AppIcon(
-            state.isLiked ? AppIcons.postLikeFilled : AppIcons.postLike,
-            size: HomeEngagementLayout.actionIconSize,
-            color: state.isLiked ? AppColors.red : null,
+          icon: const AppIcon(
+            AppIcons.postLike,
+            size: HomeEngagementLayout.heartSize,
+          ),
+          activeIcon: const AppIcon(
+            AppIcons.postLikeFilled,
+            size: HomeEngagementLayout.heartSize,
+            color: AppColors.red,
           ),
           selected: state.isLiked,
           count:
@@ -125,10 +148,7 @@ class PostEngagementBar extends StatelessWidget {
           onTap: () async {
             final success = await context.read<PostDetailCubit>().toggleLike();
             if (!success && context.mounted) {
-              AppToast.error(
-                context,
-                PostDetailStrings.likeFailed,
-              );
+              AppToast.error(context, PostDetailStrings.likeFailed);
             }
           },
         ),
@@ -136,7 +156,14 @@ class PostEngagementBar extends StatelessWidget {
           label: isInCart
               ? PostDetailStrings.removeFromCart
               : PostDetailStrings.addToCart,
-          icon: const AppIcon(AppIcons.shoppingBag, size: 22),
+          icon: const AppIcon(
+            AppIcons.postCart,
+            size: HomeEngagementLayout.bagSize,
+          ),
+          activeIcon: const AppIcon(
+            AppIcons.postCartFilled,
+            size: HomeEngagementLayout.bagSize,
+          ),
           count: cartCount,
           selected: isInCart,
           onTap: onCartPressed,

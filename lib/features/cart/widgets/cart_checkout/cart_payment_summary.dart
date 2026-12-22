@@ -40,8 +40,8 @@ class CartPaymentSummary extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: Theme.of(context).dividerColor),
+      borderRadius: BorderRadius.circular(20),
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
     ),
     child: Column(
       children: [

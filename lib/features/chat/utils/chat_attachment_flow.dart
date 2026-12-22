@@ -35,6 +35,30 @@ Future<List<GalleryAttachment>?> pickChatGallery(
   ),
 );
 
+/// Takes a photo, telling the person why when that is not possible.
+Future<GalleryAttachment?> takeChatPhoto(
+  BuildContext context, {
+  Future<GalleryAttachment?> Function()? capturePhoto,
+}) async {
+  try {
+    return await (capturePhoto ?? DeviceChatCamera().takePhoto)();
+  } on PlatformException catch (error) {
+    if (context.mounted) {
+      AppToast.error(
+        context,
+        error.code.toLowerCase().contains('access')
+            ? AppStrings.cameraAccessDenied
+            : AppStrings.cameraCaptureFailed,
+      );
+    }
+  } catch (_) {
+    if (context.mounted) {
+      AppToast.error(context, AppStrings.cameraCaptureFailed);
+    }
+  }
+  return null;
+}
+
 Future<ChatAttachmentSelection?> pickChatAttachment(
   BuildContext context, {
   GalleryCubit Function()? galleryFactory,
@@ -60,7 +84,7 @@ Future<ChatAttachmentSelection?> pickChatAttachment(
         );
         return photos == null ? null : ChatAttachmentSelection.photos(photos);
       case ChatAttachmentAction.camera:
-        final photo = await (capturePhoto ?? DeviceChatCamera().takePhoto)();
+        final photo = await takeChatPhoto(context, capturePhoto: capturePhoto);
         return photo == null ? null : ChatAttachmentSelection.photos([photo]);
       case ChatAttachmentAction.location:
         final selection = await showPostDialog<AddressSelection>(
@@ -79,15 +103,6 @@ Future<ChatAttachmentSelection?> pickChatAttachment(
         );
       case null:
         return null;
-    }
-  } on PlatformException catch (error) {
-    if (context.mounted) {
-      AppToast.error(
-        context,
-        error.code.toLowerCase().contains('access')
-            ? AppStrings.cameraAccessDenied
-            : AppStrings.cameraCaptureFailed,
-      );
     }
   } catch (_) {
     if (context.mounted) AppToast.error(context, AppStrings.mediaSendFailed);

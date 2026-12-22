@@ -146,6 +146,7 @@ class _TeamChatUnavailableViewState extends State<_TeamChatUnavailableView> {
                   focusNode: _messageFocusNode,
                   enabled: false,
                   onSend: () {},
+                  onCameraPressed: () {},
                   onEmojiPressed: () {},
                   onAttachmentPressed: () {},
                   onPhotosPressed: () {},

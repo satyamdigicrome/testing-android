@@ -66,6 +66,7 @@ class ProfilePostCard extends StatelessWidget {
             lineHeight(AppTextStyles.postCardHeading) * 2 +
             2 * textScale +
             lineHeight(AppTextStyles.profileCardMetadata) +
+            4 * textScale +
             2 * textScale +
             lineHeight(AppTextStyles.profileCardStock) +
             8 * textScale +
@@ -167,7 +168,7 @@ class ProfilePostCard extends StatelessWidget {
     double lineHeight(TextStyle style) => lineHeightFor(context, style);
 
     final titleHeight = lineHeight(headingStyle) * 2;
-    final metadataHeight = lineHeight(metadataStyle);
+    final metadataHeight = lineHeight(metadataStyle) + 4 * textScale;
     final stockHeight = lineHeight(stockStyle);
     final originalPriceHeight = lineHeight(originalPriceStyle);
     final priceHeight = lineHeight(priceStyle);
@@ -236,18 +237,37 @@ class ProfilePostCard extends StatelessWidget {
                         SizedBox(height: 2 * textScale),
                         SizedBox(
                           height: metadataHeight,
-                          child: Text(
-                            categoryLabel ??
-                                ProfileScreenStrings.postCategory(
-                                  post.category,
+                          child: Align(
+                            alignment: Alignment.centerRight,
+                            child: Container(
+                              constraints: BoxConstraints(
+                                maxWidth: double.infinity,
+                                maxHeight: metadataHeight,
+                              ),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 6 * textScale,
+                                vertical: 1 * textScale,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colors.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(
+                                  6 * textScale,
                                 ),
-                            textAlign: TextAlign.right,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: metadataStyle.copyWith(
-                              color: colors.onSurface.withValues(alpha: .45),
+                              ),
+                              child: Text(
+                                categoryLabel ??
+                                    ProfileScreenStrings.postCategory(
+                                      post.category,
+                                    ),
+                                textAlign: TextAlign.right,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: metadataStyle.copyWith(
+                                  color: Theme.of(context).hintColor,
+                                ),
+                                textDirection: TextDirection.rtl,
+                              ),
                             ),
-                            textDirection: TextDirection.rtl,
                           ),
                         ),
                         SizedBox(height: 2 * textScale),
@@ -316,16 +336,34 @@ class ProfilePostCard extends StatelessWidget {
                                           ),
                                           if (unit != null) ...[
                                             SizedBox(width: 4 * textScale),
-                                            Text(
-                                              unit,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: unitStyle.copyWith(
-                                                color: colors.onSurface
-                                                    .withValues(alpha: .55),
+                                            DecoratedBox(
+                                              decoration: BoxDecoration(
+                                                color: colors
+                                                    .surfaceContainerHighest,
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      5 * textScale,
+                                                    ),
                                               ),
-                                              textAlign: TextAlign.left,
-                                              textDirection: TextDirection.ltr,
+                                              child: Padding(
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 4 * textScale,
+                                                ),
+                                                child: Text(
+                                                  unit,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: unitStyle.copyWith(
+                                                    color: Theme.of(
+                                                      context,
+                                                    ).colorScheme.onSurface,
+                                                  ),
+                                                  textAlign: TextAlign.left,
+                                                  textDirection:
+                                                      TextDirection.ltr,
+                                                ),
+                                              ),
                                             ),
                                           ],
                                         ],

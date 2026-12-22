@@ -19,16 +19,16 @@ class SearchPostSuggestionRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           textDirection: TextDirection.rtl,
           children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 42,
+              height: 42,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: colors.onSurface, width: 0.8),
+                border: Border.all(color: colors.outlineVariant, width: 1.5),
               ),
               child: const Center(child: AppIcon(AppIcons.search, size: 16)),
             ),

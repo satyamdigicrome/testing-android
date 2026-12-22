@@ -34,7 +34,7 @@ class ReviewSummaryHeader extends StatelessWidget {
                             ),
                             style: TextStyle(
                               fontSize: 12,
-                              color: scheme.outline,
+                              color: scheme.onSurface.withValues(alpha: .6),
                             ),
                           ),
                         ),
@@ -74,7 +74,10 @@ class ReviewSummaryHeader extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 ReviewStrings.count(summary.count),
-                style: TextStyle(fontSize: 12, color: scheme.outline),
+                style: TextStyle(
+                  fontSize: 12,
+                  color: scheme.onSurface.withValues(alpha: .6),
+                ),
                 textDirection: TextDirection.rtl,
               ),
             ],

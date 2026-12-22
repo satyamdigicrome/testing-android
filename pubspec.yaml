@@ -103,6 +103,11 @@ flutter:
       fonts:
         - asset: assets/fonts/YekanBakh-FaNum-Regular.ttf
           weight: 400
+    # Same typeface with Latin digits, for Gregorian dates.
+    - family: YekanBakhLatin
+      fonts:
+        - asset: assets/fonts/YekanBakh-Regular.ttf
+          weight: 400
     - family: ProfileCard
       fonts:
         - asset: assets/fonts/Roboto-Regular-FaNum.ttf
@@ -135,6 +140,7 @@ flutter:
     - assets/icons/development/
     - assets/icons/editor/
     - assets/icons/education/
+    - assets/icons/vectors/site/
     - assets/icons/vectors/arrows/
     - assets/icons/vectors/files/
     - assets/icons/vectors/interface/

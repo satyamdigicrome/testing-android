@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/responsiveness/app_responsiveness/app_responsiveness.dart';
+import 'package:hywork/features/profile/presentation/widgets/account/profile_stats.dart';
 
 import 'app_shimmer.dart';
 
@@ -30,30 +31,26 @@ class ProfileSkeleton extends StatelessWidget {
                     children: [
                       for (var i = 0; i < 3; i++)
                         Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                AppSkeletonBox(
-                                  width: 32,
-                                  height: textScale.scale(14),
-                                  radius: 3,
-                                ),
-                                const SizedBox(height: 10),
-                                AppSkeletonBox(
-                                  width: 50,
-                                  height: textScale.scale(10),
-                                  radius: 3,
-                                ),
-                              ],
-                            ),
+                          child: Column(
+                            children: [
+                              AppSkeletonBox(
+                                width: 32,
+                                height: textScale.scale(14),
+                                radius: 3,
+                              ),
+                              const SizedBox(height: 10),
+                              AppSkeletonBox(
+                                width: 50,
+                                height: textScale.scale(10),
+                                radius: 3,
+                              ),
+                            ],
                           ),
                         ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: ProfileStats.avatarGap),
                 AppSkeletonBox(width: avatar, height: avatar, isCircle: true),
               ],
             ),

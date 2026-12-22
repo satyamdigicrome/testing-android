@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/search_strings.dart';
 import 'package:hywork/features/search/presentation/cubit/search_cubit.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 import 'search_location_map.dart';
 import 'search_location_result_carousel.dart';
@@ -136,6 +137,7 @@ class _Banner extends StatelessWidget {
             color: colors.onSurface.withValues(alpha: .7),
             height: 1.35,
           ),
+          textDirection: typingDirectionOf(message),
         ),
       ),
     );

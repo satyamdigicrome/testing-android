@@ -1,9 +1,5 @@
 import 'package:hywork/features/profile/presentation/pages/profile_settings_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hywork/features/notifications/cubit/notifications_cubit.dart';
-import 'package:hywork/features/notifications/utils/open_notifications.dart';
-import 'package:hywork/features/notifications/widgets/notifications_button/notifications_button.dart';
 
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/profile_screen_strings.dart';
@@ -30,14 +26,8 @@ class ProfileHeaderActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
+      // Notifications are on the home page's header, so not repeated here.
       children: [
-        BlocBuilder<NotificationsCubit, NotificationsState>(
-          builder: (context, state) => NotificationsButton(
-            unreadCount: state.badgeCount,
-            onPressed: () => openNotifications(context),
-          ),
-        ),
-        const SizedBox(width: 8),
         ChatInboxButton(onPressed: onMessagesPressed),
 
         const SizedBox(width: 8),

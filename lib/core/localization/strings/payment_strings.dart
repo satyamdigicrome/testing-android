@@ -1,4 +1,5 @@
 abstract final class PaymentStrings {
+  static const sellerInformation = 'اطلاعات فروشنده';
   static const checkout = 'تسویه حساب';
   static const orderDetails = 'جزئیات سفارش';
   static const buyerInformation = 'اطلاعات خریدار';

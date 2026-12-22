@@ -7,9 +7,7 @@ abstract final class ProfileScreenStrings {
   static const moreOptions = 'گزینه‌های بیشتر';
   static const posts = 'پست‌ها';
   static const sales = 'فروش';
-  static const customers = 'مشتریان';
-  static const followers = 'دنبال‌کنندگان';
-  static const following = 'دنبال‌شونده';
+  static const customers = 'تعداد مشتریان';
   static const follow = 'دنبال کردن';
   static const unfollow = 'دنبال‌شده';
   static const message = 'پیام';

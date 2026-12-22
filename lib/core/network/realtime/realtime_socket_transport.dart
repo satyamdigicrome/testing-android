@@ -21,6 +21,7 @@ abstract class RealtimeSocketTransport {
 }
 
 class SocketIoRealtimeTransport implements RealtimeSocketTransport {
+  final _handlers = <String, List<void Function(dynamic data)>>{};
   io.Socket? _socket;
 
   @override
@@ -45,6 +46,11 @@ class SocketIoRealtimeTransport implements RealtimeSocketTransport {
           .build(),
     );
     _socket = socket;
+    _handlers.forEach((event, handlers) {
+      for (final handler in handlers) {
+        socket.on(event, handler);
+      }
+    });
     socket.connect();
   }
 
@@ -59,15 +65,20 @@ class SocketIoRealtimeTransport implements RealtimeSocketTransport {
   }
 
   @override
-  void dispose() => disconnect();
+  void dispose() {
+    _handlers.clear();
+    disconnect();
+  }
 
   @override
   void on(String event, void Function(dynamic data) handler) {
+    _handlers.putIfAbsent(event, () => []).add(handler);
     _socket?.on(event, handler);
   }
 
   @override
   void off(String event) {
+    _handlers.remove(event);
     _socket?.off(event);
   }
 

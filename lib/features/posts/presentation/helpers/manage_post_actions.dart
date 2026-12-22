@@ -16,9 +16,15 @@ Future<void> managePostActions(
   BuildContext context,
   PostItem post, {
   ValueChanged<PostItem>? onEdit,
+  VoidCallback? onAnalytics,
 }) async {
   if (post.metadata['backend'] == true) {
-    await _manageBackendPost(context, post, onEdit: onEdit);
+    await _manageBackendPost(
+      context,
+      post,
+      onEdit: onEdit,
+      onAnalytics: onAnalytics,
+    );
     return;
   }
 
@@ -32,7 +38,7 @@ Future<void> managePostActions(
     if (!context.mounted) return;
   }
   if (!posts.state.canManage(post) || posts.state.isBusy) return;
-  final action = await showPostOwnerActions(context);
+  final action = await showPostOwnerActions(context, onAnalytics: onAnalytics);
   if (!context.mounted || action == null || !posts.state.canManage(post)) {
     return;
   }
@@ -59,6 +65,7 @@ Future<void> _manageBackendPost(
   BuildContext context,
   PostItem post, {
   ValueChanged<PostItem>? onEdit,
+  VoidCallback? onAnalytics,
 }) async {
   final repository = context.read<ApiPostsRepository>();
   final status = post.metadata['backendStatus'] as String?;
@@ -73,6 +80,7 @@ Future<void> _manageBackendPost(
     context,
     allowEdit: editable,
     allowResubmit: status == 'changes_requested',
+    onAnalytics: onAnalytics,
   );
   if (!context.mounted || action == null) return;
 

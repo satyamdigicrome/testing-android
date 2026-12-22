@@ -37,6 +37,7 @@ class DisputeScreen extends StatelessWidget {
           actionLabel: ReceiptStrings.dispute,
           successMessage: ReceiptStrings.disputeOpened,
           localNotice: '',
+          photoLimit: ApiOrdersRepository.disputePhotosMax,
           readOnly: !state.canDispute || state.actionPending,
           onSubmit: (text, attachments) =>
               _submitRemote(context, text, attachments),
@@ -131,7 +132,7 @@ class DisputeScreen extends StatelessWidget {
                 child: Text(
                   ReceiptStrings.unavailable,
                   textAlign: TextAlign.right,
-                  textDirection: TextDirection.ltr,
+                  textDirection: TextDirection.rtl,
                 ),
               ),
             )

@@ -10,6 +10,7 @@ import 'package:hywork/features/chat/utils/open_seller_conversation.dart';
 import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/profile_settings/presentation/cubit/user_profile_cubit.dart';
 import 'package:hywork/features/profile_settings/presentation/widgets/common/settings_empty_state.dart';
+import 'package:hywork/shared/widgets/app_header_title/app_header_title.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/skeleton/profile_skeleton.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
@@ -55,34 +56,38 @@ class SellerProfileScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          actions: [
-            if (profile != null &&
-                !_isOwn(context, profile) &&
-                context.read<SessionCubit?>()?.state.status ==
-                    SessionStatus.authenticated)
-              IconButton(
-                tooltip: ProfileScreenStrings.moreOptions,
-                onPressed: state.blocking
-                    ? null
-                    : () => showSellerModerationActions(context),
-                icon: const AppIcon(AppIcons.more, size: 24),
-              ),
-            if (profile != null)
-              TextButton(
-                onPressed: () => ReviewsScreen.open(
-                  context,
-                  ReviewsScreen.seller(userId: profile.seller.id),
+          titleSpacing: AppHeaderTitle.spacing,
+          title: AppHeaderTitle(
+            buttons: [
+              if (profile != null &&
+                  !_isOwn(context, profile) &&
+                  context.read<SessionCubit?>()?.state.status ==
+                      SessionStatus.authenticated)
+                IconButton(
+                  tooltip: ProfileScreenStrings.moreOptions,
+                  onPressed: state.blocking
+                      ? null
+                      : () => showSellerModerationActions(context),
+                  icon: const AppIcon(AppIcons.more, size: 24),
                 ),
-                child: const Text(ReviewStrings.reviews),
+              if (profile != null)
+                TextButton(
+                  onPressed: () => ReviewsScreen.open(
+                    context,
+                    ReviewsScreen.seller(userId: profile.seller.id),
+                  ),
+                  child: const Text(ReviewStrings.reviews),
+                ),
+              IconButton(
+                tooltip: ProfileScreenStrings.message,
+                onPressed: profile == null
+                    ? null
+                    : () => openSellerConversation(context, profile.seller),
+                icon: const AppIcon(AppIcons.send, size: 30),
               ),
-            IconButton(
-              tooltip: ProfileScreenStrings.message,
-              onPressed: profile == null
-                  ? null
-                  : () => openSellerConversation(context, profile.seller),
-              icon: const AppIcon(AppIcons.send, size: 30),
-            ),
-            const SizedBox(width: 8),
+            ],
+          ),
+          actions: [
             IconButton(
               tooltip: ProfileScreenStrings.back,
               onPressed: () => Navigator.of(context).pop(),
@@ -120,6 +125,7 @@ class SellerProfileScreen extends StatelessWidget {
                     physics: const AlwaysScrollableScrollPhysics(),
                     child: SellerProfileContent(
                       profile: profile,
+                      salesCount: state.salesCount,
                       onFollow: state.blocking ? null : follow,
                       following: state.following || state.blocking,
                       posts: state.posts,

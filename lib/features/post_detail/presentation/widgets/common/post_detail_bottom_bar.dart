@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/post_detail_strings.dart';
+import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/features/cart/models/cart_item.dart';
 import 'package:hywork/features/cart/cubit/cart_cubit.dart';
@@ -44,6 +45,17 @@ class PostDetailBottomBar extends StatelessWidget {
     context.read<PostDetailCubit>().selectQuantity(value);
   }
 
+  Future<void> _remove(BuildContext context) async {
+    final cart = context.read<CartCubit>();
+    final removed = await cart.remove(post.id);
+    if (!context.mounted) return;
+    if (removed) {
+      AppToast.success(context, PostDetailStrings.cartRemoved);
+    } else {
+      AppToast.error(context, PostDetailStrings.cartStorageError);
+    }
+  }
+
   Future<void> _chooseQuantity(
     BuildContext context,
     CartItem item,
@@ -64,7 +76,6 @@ class PostDetailBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final selectedQuantity = context.select(
       (PostDetailCubit cubit) => cubit.state.quantity,
     );
@@ -77,27 +88,30 @@ class PostDetailBottomBar extends StatelessWidget {
     final maximum = cart != null && !cart.state.loading
         ? (inCart ?? item)?.maxQuantity ?? 0
         : 0;
+    final onRemove = inCart != null && maximum > 0
+        ? () => _remove(context)
+        : null;
+    // A dark pill that floats over the page in both themes.
     return Theme(
-      data: Theme.of(context).brightness == Brightness.dark
-          ? AppTheme.light
-          : AppTheme.dark,
-      child: ColoredBox(
-        color: colors.onSurface,
-        child: SafeArea(
-          top: false,
-          child: Center(
-            heightFactor: 1,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
+      data: AppTheme.dark,
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(8, 0, 8, 10),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Material(
+              color: AppColors.postBar,
+              borderRadius: BorderRadius.circular(28),
+              clipBehavior: Clip.antiAlias,
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 22,
-                  vertical: 6,
-                ),
+                padding: const EdgeInsets.fromLTRB(22, 5, 5, 5),
                 child: post.isService
                     ? PostServicePurchaseActions(
                         post: post,
                         trailing: trailing,
+                        onRemove: onRemove,
                         quantity: quantity,
                         maximum: maximum,
                         onQuantityChanged: (value) =>
@@ -113,6 +127,7 @@ class PostDetailBottomBar extends StatelessWidget {
                       )
                     : PostPurchaseActions(
                         post: post,
+                        onRemove: onRemove,
                         quantity: quantity,
                         maximum: maximum,
                         onQuantityChanged: (value) =>

@@ -7,6 +7,7 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/cubit/cart_cubit.dart';
 import 'package:hywork/features/cart/models/cart_snapshot.dart';
 import 'package:hywork/shared/cubits/countdown_cubit.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class CartUndoNotice extends StatelessWidget {
   const CartUndoNotice({super.key, required this.removal});
@@ -22,8 +23,8 @@ class CartUndoNotice extends StatelessWidget {
     return BlocProvider(
       create: (_) => CountdownCubit(remaining, startImmediately: true),
       child: Material(
-        color: colors.inverseSurface,
-        borderRadius: BorderRadius.circular(12),
+        color: colors.onSurface,
+        borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: AppResponsiveBuilder(
@@ -37,13 +38,13 @@ class CartUndoNotice extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.right,
-                    style: AppTextStyles.bodyEmphasis.copyWith(color: colors.onInverseSurface),
-                    textDirection: TextDirection.ltr,
+                    style: AppTextStyles.bodyEmphasis.copyWith(color: colors.surface),
+                    textDirection: typingDirectionOf(removal.item.title),
                   ),
                   Text(
                     CartStrings.removed,
                     textAlign: TextAlign.right,
-                    style: AppTextStyles.helper.copyWith(color: colors.onInverseSurface),
+                    style: AppTextStyles.helper.copyWith(color: colors.surface),
                     textDirection: TextDirection.ltr,
                   ),
                 ],
@@ -55,8 +56,8 @@ class CartUndoNotice extends StatelessWidget {
                   TextButton(
                     onPressed: () => context.read<CartCubit>().undoRemove(removal.item.id),
                     style: TextButton.styleFrom(
-                      foregroundColor: colors.onInverseSurface,
-                      textStyle: AppTextStyles.button.copyWith(
+                      foregroundColor: colors.surface,
+                      textStyle: AppTextStyles.labelBold.copyWith(
                         fontFamily: AppTextStyles.fontFamily,
                       ),
                     ),
@@ -69,8 +70,10 @@ class CartUndoNotice extends StatelessWidget {
                   BlocBuilder<CountdownCubit, CountdownState>(
                     builder: (context, state) => Text(
                       CartStrings.undoCountdown(state.seconds),
-                      style: AppTextStyles.labelEmphasis.copyWith(color: colors.onInverseSurface),
-                      textDirection: TextDirection.ltr,
+                      style: AppTextStyles.label.copyWith(
+                        color: colors.surface.withValues(alpha: .65),
+                      ),
+                      textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
                     ),
                   ),

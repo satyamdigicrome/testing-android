@@ -36,7 +36,7 @@ class PostDeleteActions extends StatelessWidget {
             deleting
                 ? ProfilePostStrings.deleting
                 : ProfilePostStrings.deletePost,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
           ),
         ),

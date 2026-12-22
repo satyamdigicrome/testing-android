@@ -39,7 +39,6 @@ class PostBasicDetailsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         PostCategorySelector(
-          english: true,
           backendCategories: true,
           hasError: categoryError,
         ),

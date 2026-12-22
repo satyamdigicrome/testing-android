@@ -35,59 +35,69 @@ class _CaptionEditorState extends State<CaptionEditor> {
       FlutterQuillLocalizations.delegate,
     ],
     child: Builder(
-      builder: (context) => DecoratedBox(
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: widget.hasError
-                ? Theme.of(context).colorScheme.error
-                : Theme.of(context).colorScheme.outline,
-          ),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            QuillSimpleToolbar(
-              controller: widget.controller,
-              config: QuillSimpleToolbarConfig(
-                buttonOptions: clientCaptionButtons(context),
-                multiRowsDisplay: false,
-                showFontFamily: false,
-                showFontSize: false,
-                showSmallButton: false,
-                showInlineCode: false,
-                showColorButton: false,
-                showBackgroundColorButton: false,
-                showHeaderStyle: false,
-                showListCheck: false,
-                showCodeBlock: false,
-                showQuote: false,
-                showSubscript: false,
-                showSuperscript: false,
-                showSearchButton: false,
-                showAlignmentButtons: true,
-                showDirection: true,
-              ),
+      builder: (context) {
+        final placeholder = DefaultStyles.getInstance(context).placeHolder!;
+        return DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: widget.hasError
+                  ? Theme.of(context).colorScheme.error
+                  : Theme.of(context).colorScheme.outline,
             ),
-            const Divider(height: 1),
-            SizedBox(
-              height: 180,
-              child: Directionality(
-                textDirection: TextDirection.ltr,
-                child: QuillEditor.basic(
-                  controller: widget.controller,
-                  focusNode: _focusNode,
-                  scrollController: _scrollController,
-                  config: QuillEditorConfig(
-                    placeholder: CreatePostStrings.writeCaption,
-                    padding: const EdgeInsets.all(12),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              QuillSimpleToolbar(
+                controller: widget.controller,
+                config: QuillSimpleToolbarConfig(
+                  buttonOptions: clientCaptionButtons(context),
+                  multiRowsDisplay: false,
+                  showFontFamily: false,
+                  showFontSize: false,
+                  showSmallButton: false,
+                  showInlineCode: false,
+                  showColorButton: false,
+                  showBackgroundColorButton: false,
+                  showHeaderStyle: false,
+                  showListCheck: false,
+                  showCodeBlock: false,
+                  showQuote: false,
+                  showSubscript: false,
+                  showSuperscript: false,
+                  showSearchButton: false,
+                  embedButtons: clientCaptionAlignmentButtons(context),
+                  showDirection: true,
+                ),
+              ),
+              const Divider(height: 1),
+              SizedBox(
+                height: 180,
+                child: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: QuillEditor.basic(
+                    controller: widget.controller,
+                    focusNode: _focusNode,
+                    scrollController: _scrollController,
+                    config: QuillEditorConfig(
+                      placeholder: CreatePostStrings.writeCaption,
+                      padding: const EdgeInsets.all(12),
+                      customStyles: DefaultStyles(
+                        placeHolder: placeholder.copyWith(
+                          style: placeholder.style.copyWith(
+                            color: Theme.of(context).hintColor,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     ),
   );
 }

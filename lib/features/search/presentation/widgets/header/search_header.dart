@@ -20,7 +20,7 @@ class SearchHeader extends StatelessWidget {
     required this.onClear,
     required this.showClose,
     required this.onClose,
-    this.showCity = true,
+    this.showCity = false,
   });
 
   final TextEditingController controller;

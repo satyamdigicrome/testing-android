@@ -1,58 +1,53 @@
 import 'dart:math' as math;
 
-import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
-
 import 'package:flutter/material.dart';
-
 import 'package:hywork/core/localization/app_string/app_string.dart';
+import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/chat/cubit/conversation_cubit.dart';
 import 'package:hywork/features/chat/cubit/voice_recording_cubit.dart';
 import 'package:hywork/features/chat/widgets/chat_message_composer/chat_emoji_panel.dart';
-import 'package:hywork/features/chat/widgets/conversation_empty_state/conversation_empty_state.dart';
-import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_message_bubble.dart';
 import 'package:hywork/features/chat/widgets/chat_message_composer/chat_message_composer.dart';
+import 'package:hywork/features/chat/widgets/chat_message_composer/chat_reply_bar.dart';
 import 'package:hywork/features/chat/widgets/voice_recording_panel/voice_recording_panel.dart';
 
+/// The [messages] with the message box, and any notices, around them.
 class ConversationBody extends StatelessWidget {
   const ConversationBody({
     super.key,
     required this.conversation,
+    required this.peerName,
+    required this.messages,
     required this.recording,
-    required this.scrollController,
     required this.messageController,
     required this.messageFocusNode,
-    required this.emojiVisible,
     required this.onUnblock,
-    required this.onStartSelection,
-    required this.onSelect,
-    required this.onOpenAttachment,
+    required this.onCancelReply,
     required this.onCancelRecording,
     required this.onStopRecording,
     required this.onSendVoice,
     required this.onSend,
+    required this.onCamera,
     required this.onRecord,
     required this.onEmoji,
     required this.onKeyboard,
     required this.onFiles,
     required this.onPhotos,
-    this.pickingAttachment = false,
     this.composerEnabled = true,
-    this.restrictionLabel,
   });
   final ConversationState conversation;
+  final String peerName;
+  final Widget messages;
   final VoiceRecordingState recording;
-  final ScrollController scrollController;
   final TextEditingController messageController;
   final FocusNode messageFocusNode;
-  final bool emojiVisible, pickingAttachment, composerEnabled;
-  final String? restrictionLabel;
-  final ValueChanged<String> onStartSelection, onSelect;
+  final bool composerEnabled;
   final VoidCallback onUnblock,
-      onOpenAttachment,
+      onCancelReply,
       onCancelRecording,
       onStopRecording,
       onSendVoice,
       onSend,
+      onCamera,
       onRecord,
       onEmoji,
       onKeyboard,
@@ -61,17 +56,14 @@ class ConversationBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recordingActive = recording.phase != VoiceRecordingPhase.idle;
-    final showBlockedBanner = conversation.blocked;
-    final showRestriction =
-        !conversation.canSend &&
-        !showBlockedBanner &&
-        restrictionLabel != null &&
-        restrictionLabel!.isNotEmpty;
-    final visible = conversation.visibleMessages;
+    final restriction = conversation.blocked
+        ? null
+        : conversation.restrictionLabel;
+    final replyTo = conversation.replyTo;
     return LayoutBuilder(
       builder: (context, constraints) => Column(
         children: [
-          if (showBlockedBanner)
+          if (conversation.blocked)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
@@ -79,13 +71,13 @@ class ConversationBody extends StatelessWidget {
                   const Expanded(
                     child: Text(
                       AppStrings.personBlocked,
-                      textDirection: TextDirection.ltr,
+                      textDirection: TextDirection.rtl,
                       style: AppTextStyles.label,
                       textAlign: TextAlign.right,
                     ),
                   ),
                   TextButton(
-                    onPressed: () => onUnblock(),
+                    onPressed: onUnblock,
                     child: const Text(
                       AppStrings.unblockPerson,
                       textDirection: TextDirection.ltr,
@@ -95,14 +87,14 @@ class ConversationBody extends StatelessWidget {
                 ],
               ),
             ),
-          if (showRestriction)
+          if (restriction != null && restriction.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Align(
                 alignment: Alignment.centerRight,
                 child: Text(
-                  restrictionLabel!,
-                  textDirection: TextDirection.ltr,
+                  restriction,
+                  textDirection: TextDirection.rtl,
                   style: AppTextStyles.label,
                   textAlign: TextAlign.right,
                 ),
@@ -120,36 +112,7 @@ class ConversationBody extends StatelessWidget {
                 ),
               ),
             ),
-          Expanded(
-            child: visible.isEmpty
-                ? const ConversationEmptyState()
-                : ListView.builder(
-                    controller: scrollController,
-                    reverse: true,
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
-                    keyboardDismissBehavior:
-                        ScrollViewKeyboardDismissBehavior.onDrag,
-                    itemCount: visible.length,
-                    itemBuilder: (context, index) {
-                      final message = visible[visible.length - 1 - index];
-                      return ChatMessageBubble(
-                        key: ValueKey(message.id),
-                        message: message,
-                        selected: conversation.selected.contains(message.id),
-                        selectionMode: conversation.selectionMode,
-                        onLongPress:
-                            recordingActive ||
-                                conversation.sendingMedia ||
-                                conversation.sending ||
-                                pickingAttachment
-                            ? null
-                            : () => onStartSelection(message.id),
-                        onSelect: () => onSelect(message.id),
-                        onOpenAttachment: () => onOpenAttachment(),
-                      );
-                    },
-                  ),
-          ),
+          Expanded(child: messages),
           ConstrainedBox(
             constraints: BoxConstraints(
               maxHeight: math.max(0, constraints.maxHeight - 60),
@@ -163,25 +126,36 @@ class ConversationBody extends StatelessWidget {
                       onStop: onStopRecording,
                       onSend: onSendVoice,
                     )
-                  : ChatMessageComposer(
-                      controller: messageController,
-                      focusNode: messageFocusNode,
-                      onSend: onSend,
-                      onRecord: onRecord,
-                      onEmojiPressed: onEmoji,
-                      onAttachmentPressed: () => onFiles(),
-                      onPhotosPressed: () => onPhotos(),
-                      onKeyboardRequested: onKeyboard,
-                      enabled: composerEnabled,
-                      busy: conversation.sendingMedia || conversation.sending,
-                      emojiVisible: emojiVisible,
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (replyTo != null && composerEnabled)
+                          ChatReplyBar(
+                            message: replyTo,
+                            peerName: peerName,
+                            onCancel: onCancelReply,
+                          ),
+                        ChatMessageComposer(
+                          controller: messageController,
+                          focusNode: messageFocusNode,
+                          onSend: onSend,
+                          onCameraPressed: onCamera,
+                          onRecord: onRecord,
+                          onEmojiPressed: onEmoji,
+                          onAttachmentPressed: onFiles,
+                          onPhotosPressed: onPhotos,
+                          onKeyboardRequested: onKeyboard,
+                          enabled: composerEnabled,
+                          busy: conversation.sendingMedia,
+                          emojiVisible: conversation.emojiVisible,
+                        ),
+                      ],
                     ),
             ),
           ),
-          if (emojiVisible &&
+          if (conversation.emojiVisible &&
               MediaQuery.viewInsetsOf(context).bottom == 0 &&
               composerEnabled &&
-              !conversation.selectionMode &&
               !recordingActive)
             ChatEmojiPanel(
               controller: messageController,

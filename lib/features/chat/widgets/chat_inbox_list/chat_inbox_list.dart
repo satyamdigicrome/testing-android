@@ -9,6 +9,7 @@ import 'package:hywork/features/chat/models/chat_conversation.dart';
 import 'package:hywork/features/chat/cubit/chat_inbox_cubit.dart';
 import 'package:hywork/features/chat/widgets/chat_conversation_tile/chat_conversation_tile.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 import 'package:hywork/shared/widgets/skeleton/app_shimmer.dart';
 import 'package:hywork/shared/widgets/skeleton/list_tile_skeleton.dart';
 
@@ -103,6 +104,7 @@ class _InboxScrollBody extends StatelessWidget {
         return ChatConversationTile(
           key: ValueKey(conversation.id),
           conversation: conversation,
+          typing: state.typing.contains(conversation.id),
           selected: selectedIds.contains(conversation.id),
           selecting: selectedIds.isNotEmpty,
           onTap: () => onOpenConversation(conversation),
@@ -144,7 +146,9 @@ class _InboxErrorView extends StatelessWidget {
         const SizedBox(height: 80),
         Text(
           message.isEmpty ? ChatStrings.loadFailed : message,
-          textDirection: TextDirection.ltr,
+          textDirection: typingDirectionOf(
+            message.isEmpty ? ChatStrings.loadFailed : message,
+          ),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),

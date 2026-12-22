@@ -18,6 +18,7 @@ import 'package:hywork/features/calls/presentation/widgets/display/call_avatar.d
 import 'package:hywork/features/calls/presentation/widgets/controls/call_controls.dart';
 import 'package:hywork/features/calls/presentation/widgets/display/call_video_stage.dart';
 import 'package:hywork/features/chat/models/chat_conversation.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
 class CallScreen extends StatelessWidget {
@@ -158,7 +159,9 @@ class _CallViewState extends State<_CallView> {
                                       color: foreground,
                                     ),
                                     textAlign: TextAlign.right,
-                                    textDirection: TextDirection.ltr,
+                                    textDirection: typingDirectionOf(
+                                      _status(state),
+                                    ),
                                   ),
                                 ),
                                 Expanded(
@@ -206,7 +209,9 @@ class _CallViewState extends State<_CallView> {
                                     style: AppTextStyles.comfortableBody
                                         .copyWith(color: foreground),
                                     textAlign: TextAlign.right,
-                                    textDirection: TextDirection.ltr,
+                                    textDirection: typingDirectionOf(
+                                      _status(state),
+                                    ),
                                   ),
                                 ),
                               ],

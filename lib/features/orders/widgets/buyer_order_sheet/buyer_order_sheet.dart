@@ -46,7 +46,7 @@ class BuyerOrderSheet extends StatelessWidget {
           content: const Text(
             ReceiptStrings.confirmCompletionHelp,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
           ),
           actions: [
             TextButton(

@@ -83,7 +83,6 @@ class _IranLocationPickerState extends State<IranLocationPicker> {
               hint: widget.cities
                   ? CreatePostStrings.searchCities
                   : CreatePostStrings.searchProvinces,
-              textDirection: TextDirection.ltr,
               suffixIcon: const Center(
                 widthFactor: 1,
                 heightFactor: 1,
@@ -106,7 +105,7 @@ class _IranLocationPickerState extends State<IranLocationPicker> {
                   return const Center(
                     child: Text(
                       CreatePostStrings.noLocationsFound,
-                      textDirection: TextDirection.ltr,
+                      textDirection: TextDirection.rtl,
                       textAlign: TextAlign.right,
                     ),
                   );

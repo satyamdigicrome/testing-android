@@ -46,7 +46,7 @@ class TeamRequestScreen extends StatelessWidget {
           content: Text(
             'عنوان کار، توضیحات و تاریخ شروع را وارد کنید.',
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
           ),
         ),
       );

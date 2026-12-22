@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:hywork/core/config/app_config/app_config.dart';
 
 abstract final class RealtimeSocketConfig {
-  static const path = '/api/socket.io';
+  static const path = AppConfig.socketPath;
 
   static String originFromApiBaseUrl([String? apiBaseUrl]) {
     final raw = (apiBaseUrl ?? AppConfig.apiBaseUrl).trim();

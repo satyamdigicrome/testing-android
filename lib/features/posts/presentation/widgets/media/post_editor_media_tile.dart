@@ -7,6 +7,8 @@ import 'package:hywork/shared/models/post/post_media.dart';
 import 'package:hywork/features/posts/presentation/widgets/media/post_media_view.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class PostEditorMediaTile extends StatelessWidget {
   const PostEditorMediaTile.existing({
@@ -37,8 +39,8 @@ class PostEditorMediaTile extends StatelessWidget {
         ),
         if (asset.type == AssetType.video)
           const Center(
-            child: Icon(
-              Icons.play_circle_outline,
+            child: AppIcon(
+              AppIcons.playCircle,
               color: AppColors.white,
               size: 32,
             ),
@@ -66,7 +68,7 @@ class PostEditorMediaTile extends StatelessWidget {
               minimumSize: const Size(32, 32),
               padding: const EdgeInsets.all(6),
             ),
-            icon: const Icon(Icons.close, size: 18),
+            icon: const AppIcon(AppIcons.close, size: 18),
           ),
         ),
       ],

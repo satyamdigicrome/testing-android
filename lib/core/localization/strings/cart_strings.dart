@@ -18,13 +18,14 @@ abstract final class CartStrings {
   static const discount = "تخفیف";
   static const charges = "هزینه‌ها";
   static const total = "مبلغ قابل پرداخت";
+  static String totalOf(int count) => 'جمع ${AppStrings.persianDigits(count)} مورد';
   static const method = "روش پرداخت";
   static const escrow = "حمایت از پرداخت خریدار";
   static const escrowHelp =
       "پس از اتصال پرداخت‌ها، های‌ورک مبلغ را تا زمانی که تکمیل کار را تأیید کنید به‌صورت امن نگه می‌دارد.";
   static const previewOrder = "مشاهده سفارش";
   static const quantity = "تعداد";
-  static const quantityHint = "e.g. 2";
+  static const quantityHint = "مثلاً ۲";
   static const increaseQuantity = 'افزایش تعداد';
   static const decreaseQuantity = 'کاهش تعداد';
   static const quantityHelp = "تعداد سفارش را وارد کنید.";
@@ -46,7 +47,7 @@ abstract final class CartStrings {
   static const no = 'خیر';
   static const removed = 'از سبد خرید حذف شد';
   static const undo = 'بازگردانی';
-  static String undoCountdown(int seconds) => '${seconds}s';
+  static String undoCountdown(int seconds) => '${AppStrings.persianDigits(seconds)} ثانیه';
   static const viewCart = AppStrings.viewCart;
   static const storageError = AppStrings.cartStorageError;
   static const retry = AppStrings.retry;

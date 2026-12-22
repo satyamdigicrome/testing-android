@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/dashboard_strings.dart';
+import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/user_dashboard/domain/user_dashboard.dart';
 import 'package:hywork/features/user_dashboard/presentation/cubit/dashboard_cubit.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class DashboardView extends StatelessWidget {
   const DashboardView({super.key});
@@ -25,6 +27,7 @@ class DashboardView extends StatelessWidget {
                   onPressed: cubit.load,
                   child: const Text(
                     '${DashboardStrings.loadFailed} ${AppStrings.retry}',
+                    textDirection: TextDirection.rtl,
                   ),
                 )
               : const CircularProgressIndicator(),
@@ -207,7 +210,10 @@ class _Grid extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: TextStyle(fontSize: 12, color: scheme.outline),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onSurface.withValues(alpha: .6),
+                      ),
                       textDirection: TextDirection.ltr,
                     ),
                     const SizedBox(height: 6),
@@ -271,13 +277,21 @@ class _Chart extends StatelessWidget {
     if (points.every((point) => point.sales == 0 && point.purchases == 0)) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 24),
-        child: Text(DashboardStrings.noData, textAlign: TextAlign.center),
+        child: Text(
+          DashboardStrings.noData,
+          textAlign: TextAlign.center,
+          textDirection: TextDirection.rtl,
+        ),
       );
     }
     final first = points.first.date.toLocal();
     final last = points.last.date.toLocal();
-    String label(DateTime value) =>
-        AppStrings.persianDigits('${value.month}/${value.day}');
+    final dateStyle = TextStyle(
+      fontFamily: AppTextStyles.latinDigitsFontFamily,
+      fontSize: 11,
+      color: scheme.onSurface.withValues(alpha: .6),
+    );
+    String label(DateTime value) => '${value.month}/${value.day}';
     return Column(
       children: [
         SizedBox(
@@ -287,7 +301,7 @@ class _Chart extends StatelessWidget {
             painter: _ChartPainter(
               points: points,
               sales: scheme.primary,
-              purchases: scheme.tertiary,
+              purchases: AppColors.analyticsOrders,
               grid: scheme.outlineVariant,
             ),
           ),
@@ -295,19 +309,16 @@ class _Chart extends StatelessWidget {
         const SizedBox(height: 6),
         Row(
           children: [
-            Text(
-              label(first),
-              style: TextStyle(fontSize: 11, color: scheme.outline),
-            ),
+            Text(label(first), style: dateStyle),
             const Spacer(),
-            _Legend(color: scheme.tertiary, label: DashboardStrings.purchases),
+            const _Legend(
+              color: AppColors.analyticsOrders,
+              label: DashboardStrings.purchases,
+            ),
             const SizedBox(width: 12),
             _Legend(color: scheme.primary, label: DashboardStrings.sales),
             const Spacer(),
-            Text(
-              label(last),
-              style: TextStyle(fontSize: 11, color: scheme.outline),
-            ),
+            Text(label(last), style: dateStyle),
           ],
         ),
       ],
@@ -416,7 +427,7 @@ class _TopPostTile extends StatelessWidget {
       title: Text(
         post.title,
         textAlign: TextAlign.right,
-        textDirection: TextDirection.ltr,
+        textDirection: typingDirectionOf(post.title),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),

@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 
 import 'package:flutter/material.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 enum AppToastType { success, error, warning, info }
 
@@ -24,20 +27,20 @@ class AppToast {
 
     dismiss();
 
-    final IconData icon;
+    final String icon;
 
     switch (type) {
       case AppToastType.success:
-        icon = Icons.check_circle_outline;
+        icon = AppIcons.success;
 
       case AppToastType.error:
-        icon = Icons.error_outline;
+        icon = AppIcons.error;
 
       case AppToastType.warning:
-        icon = Icons.warning_amber_rounded;
+        icon = AppIcons.warning;
 
       case AppToastType.info:
-        icon = Icons.info_outline;
+        icon = AppIcons.info;
     }
 
     late final OverlayEntry entry;
@@ -67,7 +70,11 @@ class AppToast {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(icon, color: colors.onInverseSurface, size: 22),
+                          AppIcon(
+                            icon,
+                            color: colors.onInverseSurface,
+                            size: 22,
+                          ),
                           const SizedBox(width: 10),
                           Flexible(
                             child: Text(
@@ -76,7 +83,7 @@ class AppToast {
                                 color: colors.onInverseSurface,
                               ),
                               textAlign: TextAlign.right,
-                              textDirection: TextDirection.ltr,
+                              textDirection: typingDirectionOf(message),
                             ),
                           ),
                         ],

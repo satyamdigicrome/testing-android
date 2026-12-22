@@ -2,6 +2,7 @@ class ChatConversation {
   const ChatConversation({
     required this.id,
     required this.name,
+    this.username,
     required this.lastMessage,
     required this.lastMessageAt,
     this.unreadCount = 0,
@@ -15,6 +16,7 @@ class ChatConversation {
 
   final String id;
   final String name;
+  final String? username;
   final String lastMessage;
   final DateTime lastMessageAt;
   final int unreadCount;
@@ -40,6 +42,7 @@ class ChatConversation {
     return ChatConversation(
       id: id,
       name: name ?? this.name,
+      username: username,
       lastMessage: lastMessage ?? this.lastMessage,
       lastMessageAt: lastMessageAt ?? this.lastMessageAt,
       unreadCount: unreadCount ?? this.unreadCount,

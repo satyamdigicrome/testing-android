@@ -5,8 +5,9 @@ import 'package:hywork/shared/models/post/post_unit.dart';
 abstract final class PostDetailStrings {
   static const quantity = 'تعداد';
   static const increaseQuantity = 'افزایش تعداد';
+  static const decreaseQuantity = 'کاهش تعداد';
   static const back = 'بازگشت';
-  static const message = 'پیام';
+  static const messageSeller = 'پیام به فروشنده';
   static const morePostOptions = 'گزینه‌های بیشتر پست';
   static const profile = 'پروفایل';
   static const viewAnalytics = 'مشاهده آمار';

@@ -1,13 +1,18 @@
-import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/features/chat/models/backend_chat.dart';
 import 'package:hywork/features/chat/models/chat_conversation.dart';
 import 'package:hywork/features/chat/models/chat_message.dart';
+import 'package:hywork/features/chat/utils/chat_message_labels.dart';
 
 ChatConversation chatConversationFromListItem(BackendChatListItem item) {
   return ChatConversation(
     id: item.id,
     name: _peerDisplayName(item.user),
-    lastMessage: backendChatMessagePreview(item.lastMessage),
+    username: item.user.username,
+    lastMessage: chatMessagePreview(
+      item.lastMessage == null
+          ? null
+          : chatMessageFromBackend(item.lastMessage!),
+    ),
     lastMessageAt:
         item.lastMessageAt ??
         item.lastMessage?.createdAt ??
@@ -24,6 +29,7 @@ ChatConversation chatConversationFromDetail(BackendChatDetail detail) {
   return ChatConversation(
     id: detail.id,
     name: _peerDisplayName(detail.user),
+    username: detail.user.username,
     lastMessage: '',
     lastMessageAt:
         detail.lastMessageAt ??
@@ -51,6 +57,7 @@ ChatMessage chatMessageFromBackend(BackendChatMessage message) {
     deliveryStatus: deliveryStatus,
     deleted: deleted,
     type: message.type,
+    location: deleted ? null : ChatLocation.fromText(message.text ?? ''),
     imageUrl: deleted ? null : message.imageUrl,
   );
 }
@@ -62,25 +69,6 @@ List<ChatMessage> chronologicalMessagesFromBackend(
     for (final message in newestFirst.reversed) chatMessageFromBackend(message),
   ];
   return List.unmodifiable(chronological);
-}
-
-String backendChatMessagePreview(BackendChatMessage? message) {
-  if (message == null || message.deleted) return AppStrings.noMessages;
-  if (!message.isKnownType) return AppStrings.noMessages;
-  switch (message.type) {
-    case BackendChatMessageType.image:
-      final text = message.text?.trim() ?? '';
-      return text.isEmpty ? AppStrings.photo : text;
-    case BackendChatMessageType.system:
-      return message.text?.trim().isNotEmpty == true
-          ? message.text!.trim()
-          : AppStrings.noMessages;
-    case BackendChatMessageType.text:
-      final text = message.text?.trim() ?? '';
-      return text.isEmpty ? AppStrings.noMessages : text;
-    default:
-      return AppStrings.noMessages;
-  }
 }
 
 String _peerDisplayName(BackendChatUser user) {

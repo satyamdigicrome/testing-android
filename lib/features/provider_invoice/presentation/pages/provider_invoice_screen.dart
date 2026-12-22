@@ -25,6 +25,7 @@ import 'package:hywork/features/payment/utils/receipt_navigation.dart';
 import 'package:hywork/features/payment/widgets/invoice/order_invoice_content.dart';
 import 'package:hywork/features/provider_invoice/presentation/widgets/common/provider_invoice_actions.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
+import 'package:hywork/shared/widgets/app_header_title/app_header_title.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
@@ -161,7 +162,12 @@ class _ProviderInvoiceScreenState extends State<ProviderInvoiceScreen> {
     final orderId = widget.orderId;
     if (orderId == null) {
       return const Scaffold(
-        body: Center(child: Text(ProviderOrderStrings.unavailable)),
+        body: Center(
+          child: Text(
+            ProviderOrderStrings.unavailable,
+            textDirection: TextDirection.rtl,
+          ),
+        ),
       );
     }
     final cart = context.watch<CartCubit>();
@@ -222,9 +228,54 @@ class _ProviderInvoiceScreenState extends State<ProviderInvoiceScreen> {
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: Align(
-            alignment: Alignment.centerRight,
-            child: const Text(
+          titleSpacing: AppHeaderTitle.spacing,
+          title: AppHeaderTitle(
+            buttons: [
+              if (contact != null)
+                IconButton(
+                  tooltip: ProviderOrderStrings.messageBuyer,
+                  icon: const AppIcon(AppIcons.send, size: 24),
+                  onPressed: _saving
+                      ? null
+                      : () => openOrderConversation(context, contact),
+                ),
+              if (disputeId != null)
+                TextButton(
+                  onPressed: _saving
+                      ? null
+                      : () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (_) => DisputeThreadScreen(
+                              api: context.read<ApiOrdersRepository>(),
+                              disputeId: disputeId,
+                            ),
+                          ),
+                        ),
+                  child: const Text(
+                    ReceiptStrings.viewDispute,
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.right,
+                  ),
+                ),
+              if (allowed &&
+                  order != null &&
+                  !widget.backend &&
+                  OrderAccess.isBuyer(
+                    order,
+                    context.read<CartCubit>().localUser.id,
+                  ))
+                TextButton(
+                  onPressed: _saving
+                      ? null
+                      : () => openSavedInvoice(context, order.id),
+                  child: const Text(
+                    ProviderOrderStrings.buyerInvoice,
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.right,
+                  ),
+                ),
+            ],
+            title: const Text(
               ReceiptStrings.invoice,
               style: AppTextStyles.screenTitle,
               textAlign: TextAlign.right,
@@ -233,49 +284,6 @@ class _ProviderInvoiceScreenState extends State<ProviderInvoiceScreen> {
           ),
           centerTitle: false,
           actions: [
-            if (allowed &&
-                order != null &&
-                !widget.backend &&
-                OrderAccess.isBuyer(
-                  order,
-                  context.read<CartCubit>().localUser.id,
-                ))
-              TextButton(
-                onPressed: _saving
-                    ? null
-                    : () => openSavedInvoice(context, order.id),
-                child: const Text(
-                  ProviderOrderStrings.buyerInvoice,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.right,
-                ),
-              ),
-            if (disputeId != null)
-              TextButton(
-                onPressed: _saving
-                    ? null
-                    : () => Navigator.of(context).push<void>(
-                        MaterialPageRoute(
-                          builder: (_) => DisputeThreadScreen(
-                            api: context.read<ApiOrdersRepository>(),
-                            disputeId: disputeId,
-                          ),
-                        ),
-                      ),
-                child: const Text(
-                  ReceiptStrings.viewDispute,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.right,
-                ),
-              ),
-            if (contact != null)
-              IconButton(
-                tooltip: ProviderOrderStrings.messageBuyer,
-                icon: const AppIcon(AppIcons.send, size: 24),
-                onPressed: _saving
-                    ? null
-                    : () => openOrderConversation(context, contact),
-              ),
             IconButton(
               tooltip: AppStrings.back,
               onPressed: _saving
@@ -295,7 +303,7 @@ class _ProviderInvoiceScreenState extends State<ProviderInvoiceScreen> {
                         child: Text(
                           ProviderOrderStrings.unavailable,
                           textAlign: TextAlign.right,
-                          textDirection: TextDirection.ltr,
+                          textDirection: TextDirection.rtl,
                         ),
                       ),
                     )
@@ -316,7 +324,7 @@ class _ProviderInvoiceScreenState extends State<ProviderInvoiceScreen> {
                             child: Text(
                               CartStrings.orderDetailError,
                               textAlign: TextAlign.right,
-                              textDirection: TextDirection.ltr,
+                              textDirection: TextDirection.rtl,
                               style: AppTextStyles.helper,
                             ),
                           ),
@@ -331,7 +339,7 @@ class _ProviderInvoiceScreenState extends State<ProviderInvoiceScreen> {
                   child: Text(
                     ProviderOrderStrings.unavailable,
                     textAlign: TextAlign.right,
-                    textDirection: TextDirection.ltr,
+                    textDirection: TextDirection.rtl,
                   ),
                 ),
               ),

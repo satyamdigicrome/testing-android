@@ -6,6 +6,7 @@ import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
 
 import 'package:hywork/features/notifications/models/app_notification.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
 
 class NotificationAvatar extends StatelessWidget {
   const NotificationAvatar({super.key, required this.notification});
@@ -47,8 +48,8 @@ class NotificationAvatar extends StatelessWidget {
                     : Image.network(
                         notification.imageUrl!,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Icon(
-                          Icons.fastfood_outlined,
+                        errorBuilder: (_, _, _) => AppIcon(
+                          AppIcons.image,
                           color: colors.onSurface,
                           size: 26,
                         ),

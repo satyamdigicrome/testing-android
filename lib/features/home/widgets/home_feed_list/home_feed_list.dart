@@ -74,7 +74,7 @@ class HomeFeedList extends StatelessWidget {
               onPressed: onRetry,
               child: const Text(HomeStrings.loadFailed),
             )
-          : const Text(HomeStrings.empty),
+          : const Text(HomeStrings.empty, textDirection: TextDirection.rtl),
     );
   }
 }

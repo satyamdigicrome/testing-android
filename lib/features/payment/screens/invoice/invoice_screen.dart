@@ -25,6 +25,7 @@ import 'package:hywork/features/payment/widgets/invoice/order_invoice_content.da
 import 'package:hywork/features/provider_invoice/presentation/helpers/open_provider_invoice.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
+import 'package:hywork/shared/widgets/app_header_title/app_header_title.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
@@ -54,7 +55,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
         content: const Text(
           ReceiptStrings.confirmCompletionHelp,
           textAlign: TextAlign.right,
-          textDirection: TextDirection.ltr,
+          textDirection: TextDirection.rtl,
         ),
         actions: [
           TextButton(
@@ -103,6 +104,17 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     }
   }
 
+  /// Orders past the point of confirming or raising a problem.
+  static bool _finished(CartOrder? order) => switch (order?.status) {
+    CartOrderStatus.completed ||
+    CartOrderStatus.canceled ||
+    CartOrderStatus.refunded ||
+    CartOrderStatus.returned ||
+    CartOrderStatus.failed ||
+    CartOrderStatus.unsuccessful => true,
+    _ => false,
+  };
+
   List<BackendOrderDetailItem> _reviewable(OrderDetailState state) {
     final detail = state.detail;
     if (detail == null || detail.role != BackendOrderRole.buyer)
@@ -120,6 +132,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
         ? items.first
         : await showModalBottomSheet<BackendOrderDetailItem>(
             context: context,
+            showDragHandle: true,
             builder: (sheetContext) => SafeArea(
               child: ListView(
                 shrinkWrap: true,
@@ -138,14 +151,18 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             ),
           );
     if (item == null || !mounted) return;
+    final seller = cubit.state.detail?.seller;
     final saved = await showReviewEditorSheet(
       context,
-      title: ReviewStrings.rateTitle,
-      onSubmit: (rating, text) => api.create(
+      api: api,
+      subject: seller?.name ?? seller?.username ?? item.title,
+      subjectImage: seller?.avatarUrl ?? item.image,
+      onSubmit: (rating, text, photos) => api.create(
         orderId: widget.orderId,
         postId: item.postId!,
         rating: rating,
         text: text,
+        photos: photos,
       ),
     );
     if (saved != null) await cubit.refresh();
@@ -203,6 +220,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             contact: contact,
             onRetry: () => context.read<OrderDetailCubit>().retry(),
             actionPending: state.actionPending,
+            hasDispute: state.disputeId != null,
           );
         },
       );
@@ -257,15 +275,43 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     required VoidCallback? onRetry,
     required bool actionPending,
     VoidCallback? onRate,
+    bool hasDispute = false,
   }) {
     return PopScope(
       canPop: !_saving,
       child: Scaffold(
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: Align(
-            alignment: Alignment.centerRight,
-            child: const Text(
+          titleSpacing: AppHeaderTitle.spacing,
+          title: AppHeaderTitle(
+            buttons: [
+              if (canDispute)
+                IconButton(
+                  tooltip: ReceiptStrings.problem,
+                  icon: const AppIcon(AppIcons.more, size: 20),
+                  onPressed: _saving ? null : _problem,
+                ),
+              if (contact != null)
+                IconButton(
+                  tooltip: ProviderOrderStrings.messageProvider,
+                  icon: const AppIcon(AppIcons.send, size: 24),
+                  onPressed: _saving
+                      ? null
+                      : () => openOrderConversation(context, contact),
+                ),
+              if (canManageSale && order != null)
+                TextButton(
+                  onPressed: _saving
+                      ? null
+                      : () => openProviderInvoice(context, order.id),
+                  child: const Text(
+                    ProviderOrderStrings.manageSale,
+                    textDirection: TextDirection.ltr,
+                    textAlign: TextAlign.right,
+                  ),
+                ),
+            ],
+            title: const Text(
               ReceiptStrings.invoice,
               style: AppTextStyles.screenTitle,
               textAlign: TextAlign.right,
@@ -274,31 +320,6 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
           ),
           centerTitle: false,
           actions: [
-            if (canManageSale && order != null)
-              TextButton(
-                onPressed: _saving
-                    ? null
-                    : () => openProviderInvoice(context, order.id),
-                child: const Text(
-                  ProviderOrderStrings.manageSale,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.right,
-                ),
-              ),
-            if (contact != null)
-              IconButton(
-                tooltip: ProviderOrderStrings.messageProvider,
-                icon: const AppIcon(AppIcons.send, size: 24),
-                onPressed: _saving
-                    ? null
-                    : () => openOrderConversation(context, contact),
-              ),
-            if (canDispute)
-              IconButton(
-                tooltip: ReceiptStrings.problem,
-                icon: const AppIcon(AppIcons.more, size: 20),
-                onPressed: _saving ? null : _problem,
-              ),
             IconButton(
               tooltip: AppStrings.back,
               onPressed: _saving
@@ -318,7 +339,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                         child: Text(
                           ReceiptStrings.unavailable,
                           textAlign: TextAlign.right,
-                          textDirection: TextDirection.ltr,
+                          textDirection: TextDirection.rtl,
                         ),
                       ),
                     )
@@ -339,7 +360,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                             child: Text(
                               CartStrings.orderDetailError,
                               textAlign: TextAlign.right,
-                              textDirection: TextDirection.ltr,
+                              textDirection: TextDirection.rtl,
                               style: AppTextStyles.helper,
                             ),
                           ),
@@ -368,7 +389,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                   child: Text(
                     ReceiptStrings.unavailable,
                     textAlign: TextAlign.right,
-                    textDirection: TextDirection.ltr,
+                    textDirection: TextDirection.rtl,
                   ),
                 ),
               ),
@@ -385,50 +406,97 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                   ),
                 ),
               )
-            : widget.backend && !canConfirm
+            : _finished(order)
             ? null
-            : SafeArea(
-                top: false,
-                child: Center(
-                  heightFactor: 1,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 600),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        children: [
-                          if (!widget.backend)
-                            Expanded(
-                              child: AppButton(
-                                label: order?.dispute == null
-                                    ? ReceiptStrings.problem
-                                    : ReceiptStrings.viewDispute,
-                                variant: AppButtonVariant.outlined,
-                                onPressed: !_saving && canDispute
-                                    ? _problem
-                                    : null,
-                              ),
-                            ),
-                          if (!widget.backend) const SizedBox(width: 10),
-                          Expanded(
-                            child: AppButton(
-                              label: canConfirm
-                                  ? ReceiptStrings.confirm
-                                  : order?.status?.label ??
-                                        ReceiptStrings.confirm,
-                              isLoading: _saving || actionPending,
-                              onPressed:
-                                  canConfirm && !_saving && !actionPending
-                                  ? _confirm
-                                  : null,
-                            ),
-                          ),
-                        ],
+            : _InvoiceActions(
+                canConfirm: canConfirm,
+                canDispute: canDispute,
+                hasDispute: order?.dispute != null || hasDispute,
+                busy: _saving || actionPending,
+                onConfirm: _confirm,
+                onProblem: _problem,
+              ),
+      ),
+    );
+  }
+}
+
+/// The invoice's bottom bar: "I have a problem" and "Confirm". Confirm works
+/// once the order can be completed; until then a short note says when.
+class _InvoiceActions extends StatelessWidget {
+  const _InvoiceActions({
+    required this.canConfirm,
+    required this.canDispute,
+    required this.hasDispute,
+    required this.busy,
+    required this.onConfirm,
+    required this.onProblem,
+  });
+
+  final bool canConfirm, canDispute, hasDispute, busy;
+  final VoidCallback onConfirm, onProblem;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.scaffoldBackgroundColor,
+        border: Border(top: BorderSide(color: theme.dividerColor, width: .5)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!canConfirm) ...[
+                    Text(
+                      ReceiptStrings.confirmLater,
+                      textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
+                      style: AppTextStyles.helper.copyWith(
+                        color: theme.hintColor,
                       ),
                     ),
+                    const SizedBox(height: 10),
+                  ],
+                  Row(
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: AppButton(
+                          key: const ValueKey('invoice-problem'),
+                          label: hasDispute
+                              ? ReceiptStrings.viewDispute
+                              : ReceiptStrings.haveProblem,
+                          variant: AppButtonVariant.outlined,
+                          onPressed: !busy && canDispute ? onProblem : null,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 3,
+                        child: AppButton(
+                          key: const ValueKey('invoice-confirm'),
+                          label: ReceiptStrings.confirm,
+                          isLoading: busy,
+                          onPressed: canConfirm && !busy ? onConfirm : null,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
+                ],
               ),
+            ),
+          ),
+        ),
       ),
     );
   }

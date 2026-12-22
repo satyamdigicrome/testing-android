@@ -1,102 +1,92 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/core/localization/strings/cart_strings.dart';
+import 'package:hywork/core/localization/strings/payment_strings.dart';
 import 'package:hywork/core/localization/strings/provider_order_strings.dart';
 import 'package:hywork/core/localization/strings/receipt_strings.dart';
-import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/features/cart/models/cart_order.dart';
 import 'package:hywork/features/payment/utils/receipt_details.dart';
-import 'package:hywork/features/payment/widgets/dispute/dispute_attachment_tile.dart';
-import 'package:hywork/features/payment/widgets/payment/payment_delivery.dart';
-import 'package:hywork/features/payment/widgets/payment/payment_escrow.dart';
-import 'package:hywork/features/payment/widgets/payment/payment_order_details.dart';
-import 'package:hywork/features/payment/widgets/payment/payment_summary.dart';
 
-import 'invoice_metadata.dart';
+import 'invoice_buyer.dart';
+import 'invoice_header_card.dart';
+import 'invoice_items.dart';
+import 'invoice_notice.dart';
+import 'invoice_summary.dart';
+import 'invoice_seller.dart';
 
 class OrderInvoiceContent extends StatelessWidget {
   const OrderInvoiceContent({super.key, required this.order, this.statusHint});
   final CartOrder order;
   final String? statusHint;
+
   @override
   Widget build(BuildContext context) {
     final details = receiptDetails(order);
+    final cancellation = order.cancellation;
+    final dispute = order.dispute;
+    final paidAt = order.paidAt;
+    final notices = [
+      if (statusHint != null)
+        InvoiceNotice(icon: AppIcons.clock, message: statusHint!),
+      if (cancellation != null)
+        InvoiceNotice(
+          icon: AppIcons.close,
+          color: AppColors.red,
+          title: ProviderOrderStrings.cancellationReason,
+          message: cancellation.reason,
+          attachments: cancellation.attachments,
+          footer: ProviderOrderStrings.localNotice,
+        ),
+      if (dispute != null)
+        InvoiceNotice(
+          icon: AppIcons.chat,
+          color: AppColors.red,
+          title: ReceiptStrings.dispute,
+          message: dispute.description,
+          attachments: dispute.attachments,
+        ),
+      if (order.isDemoPayment)
+        const InvoiceNotice(
+          icon: AppIcons.walletPayment,
+          message: ReceiptStrings.demoNotice,
+        ),
+    ];
     return Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 600),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              InvoiceMetadata(order: order),
-              const SizedBox(height: 20),
-              PaymentOrderDetails(details: details),
-              const SizedBox(height: 16),
-              PaymentDelivery(details: details),
-              const SizedBox(height: 20),
-              PaymentSummary(details: details),
-              const SizedBox(height: 20),
-              if (order.paidAt != null) ...[
-                InvoiceMetadata(order: order, payment: true),
-                const SizedBox(height: 20),
-              ],
-              if (order.status != null) ...[
-                Text(
-                  order.status!.label,
-                  textAlign: TextAlign.right,
-                  style: AppTextStyles.bodyBold,
-                  textDirection: TextDirection.ltr,
-                ),
+              InvoiceHeaderCard(order: order),
+              for (final notice in notices) ...[
                 const SizedBox(height: 12),
+                notice,
               ],
-              if (statusHint != null) ...[
-                Text(
-                  statusHint!,
-                  textAlign: TextAlign.right,
-                  style: AppTextStyles.bodyText,
-                  textDirection: TextDirection.ltr,
-                ),
+              const SizedBox(height: 24),
+              if (details.items.isNotEmpty) ...[
+                InvoiceItems(items: details.items),
+                const SizedBox(height: 24),
+              ],
+              if (order.provider case final seller?)
+                InvoiceSeller(sellers: [seller])
+              else
+                InvoiceSeller.ofItems(order.items),
+              InvoiceBuyer(details: details, buyer: order.buyer),
+              InvoiceSummary(details: details),
+              if (paidAt != null) ...[
                 const SizedBox(height: 12),
+                InvoicePaymentInfo(order: order, paidAt: paidAt),
               ],
-              if (order.cancellation != null) ...[
-                const Text(
-                  ProviderOrderStrings.cancellationReason,
-                  textAlign: TextAlign.right,
-                  style: AppTextStyles.sectionTitle,
-                  textDirection: TextDirection.ltr,
-                ),
-                Text(
-                  order.cancellation!.reason,
-                  textAlign: TextAlign.right,
-                  textDirection: TextDirection.ltr,
-                ),
-                for (final attachment in order.cancellation!.attachments)
-                  DisputeAttachmentTile(attachment: attachment),
-                const Text(
-                  ProviderOrderStrings.localNotice,
-                  textAlign: TextAlign.right,
-                  style: AppTextStyles.bodyText,
-                  textDirection: TextDirection.ltr,
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (order.dispute != null) ...[
-                const Text(
-                  ReceiptStrings.dispute,
-                  textAlign: TextAlign.right,
-                  style: AppTextStyles.sectionTitle,
-                  textDirection: TextDirection.ltr,
-                ),
-                Text(
-                  order.dispute!.description,
-                  textAlign: TextAlign.right,
-                  textDirection: TextDirection.ltr,
-                ),
-                for (final attachment in order.dispute!.attachments)
-                  DisputeAttachmentTile(attachment: attachment),
-                const SizedBox(height: 16),
-              ],
-              const PaymentEscrow(),
+              const SizedBox(height: 24),
+              const InvoiceNotice(
+                icon: AppIcons.shield,
+                title: PaymentStrings.buyerEscrowSecurity,
+                message: CartStrings.escrowHelp,
+              ),
             ],
           ),
         ),

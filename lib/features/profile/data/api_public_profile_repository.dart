@@ -110,6 +110,44 @@ class ApiPublicProfileRepository {
     );
   }
 
+  /// Adds up the units sold on every published post of [userId].
+  ///
+  /// Returns null when the total cannot be known for certain, so a partial sum
+  /// is never shown as the seller's sales.
+  Future<int?> loadSalesCount(String userId) async {
+    if (!ProfileCategory.isBackendId(userId)) return null;
+    const limit = 50, maxPages = 10;
+    final token = (await _tokenStore.getToken().timeout(
+      const Duration(seconds: 10),
+    ))?.trim();
+    final sales = <String, int>{};
+    for (var page = 1; page <= maxPages; page++) {
+      final response = await _apiClient.getPublic(
+        'users/${Uri.encodeComponent(userId)}/posts?page=$page&limit=$limit',
+        token: token == null || token.isEmpty ? null : token,
+      );
+      final data = response['data'];
+      if (response['success'] != true ||
+          data is! Map ||
+          data['items'] is! List ||
+          data['total'] is! int ||
+          data['page'] != page ||
+          data['limit'] != limit) {
+        return null;
+      }
+      for (final item in data['items'] as List) {
+        if (item is! Map) return null;
+        final id = item['id'], sold = item['sales'];
+        if (id is! String || sold is! int || sold < 0) return null;
+        sales[id] = sold;
+      }
+      if (page * limit >= (data['total'] as int)) {
+        return sales.values.fold<int>(0, (total, sold) => total + sold);
+      }
+    }
+    return null;
+  }
+
   Future<FollowPeoplePage> loadFollowers(
     String userId, {
     int page = 1,

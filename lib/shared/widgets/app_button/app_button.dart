@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_colors/app_colors.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
+
+import 'app_button_loader.dart';
 
 enum AppButtonVariant { primary, outlined, text }
 
@@ -12,6 +16,7 @@ class AppButton extends StatelessWidget {
     this.isExpanded = true,
     this.height = 48,
     this.icon,
+    this.destructive = false,
   });
 
   final String label;
@@ -25,36 +30,56 @@ class AppButton extends StatelessWidget {
   final double height;
   final Widget? icon;
 
+  /// A red [AppButtonVariant.primary] button, for deleting.
+  final bool destructive;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final contentColor = variant == AppButtonVariant.primary
-        ? colors.onPrimary
-        : colors.onSurface;
+    final contentColor = variant != AppButtonVariant.primary
+        ? colors.onSurface
+        : destructive
+        ? AppColors.white
+        : colors.onPrimary;
 
     final action = isLoading ? null : onPressed;
 
-    final Widget content = Row(
-      mainAxisSize: MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
+    // While loading, the ring takes the label's place in the middle. The label
+    // stays laid out, so the button keeps its size.
+    const fade = Duration(milliseconds: 180);
+    final Widget content = Stack(
+      alignment: Alignment.center,
       children: [
-        if (isLoading)
-          SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: contentColor,
+        AnimatedOpacity(
+          opacity: isLoading ? 0 : 1,
+          duration: fade,
+          alwaysIncludeSemantics: true,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ?icon,
+              if (icon != null) const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  textDirection: typingDirectionOf(label),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned.fill(
+          child: OverflowBox(
+            maxWidth: double.infinity,
+            maxHeight: double.infinity,
+            child: AnimatedSwitcher(
+              duration: fade,
+              child: isLoading
+                  ? AppButtonLoader(color: contentColor)
+                  : const SizedBox.shrink(),
             ),
-          )
-        else
-          ?icon,
-        if (isLoading || icon != null) const SizedBox(width: 8),
-        Flexible(
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
           ),
         ),
       ],
@@ -64,7 +89,18 @@ class AppButton extends StatelessWidget {
 
     switch (variant) {
       case AppButtonVariant.primary:
-        button = ElevatedButton(onPressed: action, child: content);
+        button = ElevatedButton(
+          onPressed: action,
+          style: destructive
+              ? const ButtonStyle(
+                  backgroundColor: WidgetStatePropertyAll(
+                    AppColors.destructive,
+                  ),
+                  foregroundColor: WidgetStatePropertyAll(AppColors.white),
+                )
+              : null,
+          child: content,
+        );
 
       case AppButtonVariant.outlined:
         button = OutlinedButton(onPressed: action, child: content);

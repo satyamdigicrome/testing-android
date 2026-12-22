@@ -5,6 +5,8 @@ import 'package:hywork/features/create_post/models/gallery_attachment.dart';
 import 'package:hywork/features/create_post/screens/create_post_gallery_screen.dart';
 import 'package:hywork/features/create_post/widgets/post_form_option_tile/post_form_option_tile.dart';
 import 'package:hywork/features/create_post/widgets/selected_media_grid/selected_media_grid.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 import 'file_list.dart';
 
@@ -61,7 +63,7 @@ class TeamAttachmentsSection extends StatelessWidget {
           child: PostFormOptionTile(
             title: TeamStrings.filesAndPictures,
             label: TeamStrings.uploadHint,
-            trailing: const Icon(Icons.cloud_upload_outlined),
+            trailing: const AppIcon(AppIcons.upload),
             onTap: () => _openGallery(context),
           ),
         ),

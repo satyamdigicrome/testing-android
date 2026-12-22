@@ -10,6 +10,8 @@ import 'package:hywork/features/reviews/presentation/widgets/review_tile.dart';
 typedef ReviewsLoader = Future<ReviewsPage> Function({
   required ReviewSort sort,
   required int page,
+  required int? rating,
+  required bool withPhotos,
 });
 
 class ReviewsList extends StatefulWidget {
@@ -19,12 +21,14 @@ class ReviewsList extends StatefulWidget {
     required this.load,
     this.showPost = false,
     this.showSummary = true,
+    this.showFilters = true,
   });
 
   final ApiReviewsRepository api;
   final ReviewsLoader load;
   final bool showPost;
   final bool showSummary;
+  final bool showFilters;
 
   @override
   State<ReviewsList> createState() => _ReviewsListState();
@@ -34,6 +38,8 @@ class _ReviewsListState extends State<ReviewsList> {
   final _items = <Review>[];
   ReviewSummary? _summary;
   ReviewSort _sort = ReviewSort.newest;
+  int? _rating;
+  bool _withPhotos = false;
   int _page = 0;
   bool _hasMore = true, _loading = false, _error = false;
   int _generation = 0;
@@ -47,6 +53,7 @@ class _ReviewsListState extends State<ReviewsList> {
   Future<void> _reload() async {
     _generation++;
     setState(() {
+      _loading = false;
       _items.clear();
       _page = 0;
       _hasMore = true;
@@ -60,7 +67,12 @@ class _ReviewsListState extends State<ReviewsList> {
     final generation = _generation;
     setState(() => _loading = true);
     try {
-      final page = await widget.load(sort: _sort, page: _page + 1);
+      final page = await widget.load(
+        sort: _sort,
+        page: _page + 1,
+        rating: _rating,
+        withPhotos: _withPhotos,
+      );
       if (!mounted || generation != _generation) return;
       setState(() {
         _items.addAll(page.items);
@@ -96,12 +108,19 @@ class _ReviewsListState extends State<ReviewsList> {
   Future<void> _edit(Review review) async {
     final updated = await showReviewEditorSheet(
       context,
-      title: ReviewStrings.editReview,
+      api: widget.api,
+      subject: review.post?.title ?? ReviewStrings.editReview,
+      subjectImage: review.post?.thumbnailUrl,
       initialRating: review.rating,
       initialText: review.text,
+      initialPhotos: review.photos,
       editing: true,
-      onSubmit: (rating, text) =>
-          widget.api.update(review.id, rating: rating, text: text),
+      onSubmit: (rating, text, photos) => widget.api.update(
+        review.id,
+        rating: rating,
+        text: text,
+        photos: photos,
+      ),
     );
     if (updated != null) _replace(updated);
   }
@@ -112,7 +131,10 @@ class _ReviewsListState extends State<ReviewsList> {
       return Center(
         child: TextButton(
           onPressed: _reload,
-          child: const Text('${ReviewStrings.loadFailed} ${AppStrings.retry}'),
+          child: const Text(
+            '${ReviewStrings.loadFailed} ${AppStrings.retry}',
+            textDirection: TextDirection.rtl,
+          ),
         ),
       );
     }
@@ -137,12 +159,29 @@ class _ReviewsListState extends State<ReviewsList> {
                 _reload();
               },
             ),
+            if (widget.showFilters)
+              _FilterBar(
+                rating: _rating,
+                withPhotos: _withPhotos,
+                onRating: (rating) {
+                  if (rating == _rating) return;
+                  _rating = rating;
+                  _reload();
+                },
+                onWithPhotos: (value) {
+                  _withPhotos = value;
+                  _reload();
+                },
+              ),
             if (_items.isEmpty && !_loading)
-              const Padding(
-                padding: EdgeInsets.all(40),
+              Padding(
+                padding: const EdgeInsets.all(40),
                 child: Text(
-                  ReviewStrings.noReviews,
+                  _rating != null || _withPhotos
+                      ? ReviewStrings.noMatches
+                      : ReviewStrings.noReviews,
                   textAlign: TextAlign.center,
+                  textDirection: TextDirection.rtl,
                 ),
               ),
             for (final review in _items) ...[
@@ -179,23 +218,81 @@ class _SortBar extends StatelessWidget {
       ReviewSort.highest: ReviewStrings.sortHighest,
       ReviewSort.lowest: ReviewStrings.sortLowest,
     };
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      reverse: true,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Row(
-        children: [
-          for (final sort in ReviewSort.values.reversed)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: ChoiceChip(
-                label: Text(labels[sort]!),
-                selected: value == sort,
-                onSelected: (_) => onChanged(sort),
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          children: [
+            for (final sort in ReviewSort.values)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: ChoiceChip(
+                  label: Text(labels[sort]!),
+                  selected: value == sort,
+                  onSelected: (_) => onChanged(sort),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({
+    required this.rating,
+    required this.withPhotos,
+    required this.onRating,
+    required this.onWithPhotos,
+  });
+
+  final int? rating;
+  final bool withPhotos;
+  final ValueChanged<int?> onRating;
+  final ValueChanged<bool> onWithPhotos;
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.rtl,
+    child: SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      child: Row(
+        children: [
+          _chip(
+            ReviewStrings.withPhotos,
+            selected: withPhotos,
+            onSelected: onWithPhotos,
+          ),
+          _chip(
+            ReviewStrings.allStars,
+            selected: rating == null,
+            onSelected: (_) => onRating(null),
+          ),
+          for (var star = 5; star >= 1; star--)
+            _chip(
+              ReviewStrings.stars(star),
+              selected: rating == star,
+              onSelected: (_) => onRating(star),
+            ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _chip(
+    String label, {
+    required bool selected,
+    required ValueChanged<bool> onSelected,
+  }) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 4),
+    child: ChoiceChip(
+      label: Text(label, textDirection: TextDirection.rtl),
+      selected: selected,
+      onSelected: onSelected,
+    ),
+  );
 }

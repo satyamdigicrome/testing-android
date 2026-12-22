@@ -5,25 +5,30 @@ import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
+QuillToolbarToggleStyleButtonOptions _toggle(String asset, String tooltip) =>
+    QuillToolbarToggleStyleButtonOptions(
+      tooltip: tooltip,
+      childBuilder: (dynamic _, dynamic value) {
+        final extra = value as QuillToolbarToggleStyleButtonExtraOptions;
+        return _CaptionIconButton(
+          asset: asset,
+          tooltip: tooltip,
+          selected: extra.isToggled,
+          onPressed: extra.onPressed,
+        );
+      },
+    );
+
 QuillSimpleToolbarButtonOptions clientCaptionButtons(BuildContext context) {
   final labels = FlutterQuillLocalizations.of(context)!;
-  QuillToolbarToggleStyleButtonOptions toggle(String asset, String tooltip) =>
-      QuillToolbarToggleStyleButtonOptions(
-        childBuilder: (dynamic _, dynamic value) {
-          final extra = value as QuillToolbarToggleStyleButtonExtraOptions;
-          return _CaptionIconButton(
-            asset: asset,
-            tooltip: tooltip,
-            selected: extra.isToggled,
-            onPressed: extra.onPressed,
-          );
-        },
-      );
   return QuillSimpleToolbarButtonOptions(
-    bold: toggle(AppIcons.bold, labels.bold),
-    italic: toggle(AppIcons.italic, labels.italic),
-    underLine: toggle(AppIcons.underline, labels.underline),
-    strikeThrough: toggle(AppIcons.strikethrough, labels.strikeThrough),
+    bold: _toggle(AppIcons.bold, labels.bold),
+    italic: _toggle(AppIcons.italic, labels.italic),
+    underLine: _toggle(AppIcons.underline, labels.underline),
+    strikeThrough: _toggle(AppIcons.strikethrough, labels.strikeThrough),
+    // The editor is already right to left, so this switches a line to left to
+    // right, for example for English text.
+    direction: _toggle(AppIcons.textDirection, labels.textDirection),
     undoHistory: QuillToolbarHistoryButtonOptions(
       tooltip: CreatePostStrings.undo,
       childBuilder: (dynamic _, dynamic value) {
@@ -74,6 +79,39 @@ QuillSimpleToolbarButtonOptions clientCaptionButtons(BuildContext context) {
       ),
     ),
   );
+}
+
+/// Captions are typed right to left, where Quill's "left" alignment means the
+/// start of the line: the right edge. These buttons swap the two so each one
+/// moves the text to the side its icon shows.
+List<EmbedButtonBuilder> clientCaptionAlignmentButtons(BuildContext context) {
+  final labels = FlutterQuillLocalizations.of(context)!;
+  final base = clientCaptionButtons(context).base;
+  EmbedButtonBuilder button(Attribute attribute, String icon, String label) =>
+      (context, embedContext) => QuillToolbarToggleStyleButton(
+        controller: embedContext.controller,
+        attribute: attribute,
+        baseOptions: base,
+        options: _toggle(icon, label),
+      );
+  return [
+    button(Attribute.rightAlignment, AppIcons.alignLeft, labels.alignLeft),
+    button(
+      Attribute.centerAlignment,
+      AppIcons.alignCenter,
+      labels.alignCenter,
+    ),
+    button(
+      Attribute.leftAlignment,
+      AppIcons.alignRight,
+      labels.alignRight,
+    ),
+    button(
+      Attribute.justifyAlignment,
+      AppIcons.alignJustify,
+      labels.alignJustify,
+    ),
+  ];
 }
 
 class _CaptionIconButton extends StatelessWidget {

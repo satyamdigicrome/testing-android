@@ -289,9 +289,9 @@ class HomePublishedPostCard extends StatelessWidget {
                 Text(
                   HomeStrings.postCategory(post.category),
                   textAlign: TextAlign.right,
+                  // The same solid gray as placeholders, not see-through.
                   style: AppTextStyles.heading.copyWith(
-                    color: Theme.of(context).colorScheme.onSurface
-                        .withValues(alpha: .3),
+                    color: Theme.of(context).hintColor,
                   ),
                   textDirection: TextDirection.ltr,
                 ),

@@ -70,7 +70,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                   child: const Text(
                     ReceiptStrings.demoNotice,
                     textAlign: TextAlign.right,
-                    textDirection: TextDirection.ltr,
+                    textDirection: TextDirection.rtl,
                   ),
                 ),
                 const SizedBox(height: 24),

@@ -14,6 +14,7 @@ class PostImageCarousel extends StatefulWidget {
     this.media = const [],
     this.mediaFit = BoxFit.contain,
     this.showIndicators = true,
+    this.indicatorOnImage = false,
     this.active = true,
     this.resetOnReturn = false,
   });
@@ -22,6 +23,9 @@ class PostImageCarousel extends StatefulWidget {
   final List<PostMedia> media;
   final BoxFit mediaFit;
   final bool showIndicators;
+
+  /// Puts the page dots on the photo, at its bottom left, instead of below it.
+  final bool indicatorOnImage;
   final bool active;
   final bool resetOnReturn;
 
@@ -109,6 +113,27 @@ class _PostImageCarouselState extends State<PostImageCarousel> with RouteAware {
       ),
     );
     if (!widget.showIndicators || count < 2) return images;
+    if (widget.indicatorOnImage) {
+      return Stack(
+        children: [
+          images,
+          Positioned(
+            left: 14,
+            bottom: 12,
+            child: IgnorePointer(
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: HomePostMediaIndicator(
+                  count: count,
+                  controller: _pageController,
+                  onImage: true,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
+import 'package:hywork/shared/widgets/app_textfield/app_field_error.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class ProfileEditField extends StatelessWidget {
   const ProfileEditField({
@@ -31,39 +33,41 @@ class ProfileEditField extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 16),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AppFieldTitle(label),
-        _field(context),
-      ],
+      children: [AppFieldTitle(label), _field(context)],
     ),
   );
 
-  Widget _field(BuildContext context) => TextFormField(
+  Widget _field(BuildContext context) => TypingDirection(
     controller: controller,
-    validator: validator,
-    enabled: enabled,
-    keyboardType: keyboardType,
-    maxLines: maxLines,
-    inputFormatters: [
-      if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
-    ],
-    textDirection: keyboardType == TextInputType.emailAddress
-        ? TextDirection.ltr
-        : TextDirection.ltr,
-    textAlign: TextAlign.right,
-    style: textStyle,
-    decoration: InputDecoration(
-      hintText: hint,
-      hintTextDirection: TextDirection.ltr,
-      hintStyle: AppTextStyles.caption.copyWith(
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .4),
-      ),
-      isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(9),
-        borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
+    builder: (context, controller, direction) => TextFormField(
+      controller: controller,
+      validator: validator,
+      errorBuilder: (_, message) => AppFieldError(message),
+      enabled: enabled,
+      keyboardType: keyboardType,
+      maxLines: maxLines,
+      inputFormatters: [
+        if (maxLength != null) LengthLimitingTextInputFormatter(maxLength),
+      ],
+      textDirection: direction,
+      textAlign: TextAlign.right,
+      style: textStyle,
+      decoration: InputDecoration(
+        hintText: hint,
+        hintTextDirection: typingDirectionOf(hint ?? ''),
+        hintStyle: AppTextStyles.caption.copyWith(
+          color: Theme.of(context).hintColor,
+        ),
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(9),
+          borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
+        ),
       ),
     ),
   );

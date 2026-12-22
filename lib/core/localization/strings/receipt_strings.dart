@@ -10,6 +10,7 @@ abstract final class ReceiptStrings {
   static const backToMyTeam = 'بازگشت به تیم من';
   static const viewInvoice = 'مشاهده فاکتور';
   static const invoice = 'فاکتور';
+  static const invoiceNumber = 'شماره فاکتور';
   static const invoiceDate = 'تاریخ فاکتور';
   static const orderId = 'شناسه سفارش';
   static const transactionId = 'شناسه تراکنش';
@@ -19,6 +20,8 @@ abstract final class ReceiptStrings {
   static const currency = 'واحد پول';
   static const copied = 'شماره فاکتور کپی شد';
   static const problem = 'مشکل';
+  static const haveProblem = 'مشکل دارم';
+  static const confirmLater = 'پس از دریافت سفارش می‌توانید آن را تأیید کنید.';
   static const confirm = 'تأیید';
   static const confirmReceipt = 'تأیید دریافت';
   static const confirmCompletion = 'تأیید تکمیل';

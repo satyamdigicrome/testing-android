@@ -12,6 +12,7 @@ class PostServicePurchaseActions extends StatelessWidget {
     required this.maximum,
     required this.onQuantityChanged,
     this.onEditQuantity,
+    this.onRemove,
     this.trailing,
   });
 
@@ -20,6 +21,7 @@ class PostServicePurchaseActions extends StatelessWidget {
   final int maximum;
   final ValueChanged<int> onQuantityChanged;
   final VoidCallback? onEditQuantity;
+  final VoidCallback? onRemove;
   final Widget? trailing;
 
   @override
@@ -37,16 +39,17 @@ class PostServicePurchaseActions extends StatelessWidget {
           ),
         );
         final selector = PostQuantitySelector(
-          compact: true,
           quantity: quantity,
           maximum: maximum,
           unitLabel: PostDetailStrings.unit(PostUnit.piece),
           onChanged: onQuantityChanged,
           onEdit: onEditQuantity,
+          onRemove: onRemove,
         );
         if (constraints.maxWidth < 220 ||
             MediaQuery.textScalerOf(context).scale(14) > 21) {
           return Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Align(alignment: Alignment.centerLeft, child: prices),

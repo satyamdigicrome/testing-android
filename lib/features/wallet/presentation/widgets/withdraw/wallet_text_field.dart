@@ -31,14 +31,14 @@ class WalletTextField extends StatelessWidget {
       controller: controller,
       onChanged: onChanged,
       keyboardType: keyboardType,
-      textDirection: TextDirection.ltr,
+      textDirection: TextDirection.rtl,
       textAlign: TextAlign.right,
       style: AppTextStyles.label,
       decoration: InputDecoration(
         hintText: hint == null ? null : AppStrings.persianDigits(hint!),
-        hintTextDirection: TextDirection.ltr,
+        hintTextDirection: TextDirection.rtl,
         hintStyle: AppTextStyles.helper.copyWith(
-          color: colors.onSurface.withValues(alpha: .35),
+          color: Theme.of(context).hintColor,
         ),
         isDense: true,
         contentPadding: const EdgeInsets.symmetric(

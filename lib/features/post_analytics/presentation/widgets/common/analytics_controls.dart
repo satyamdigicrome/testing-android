@@ -133,6 +133,7 @@ class AnalyticsTooltip extends StatelessWidget {
                   child: Text(
                     date,
                     style: AppTextStyles.smallPrint.copyWith(
+                      fontFamily: AppTextStyles.latinDigitsFontFamily,
                       color: Theme.of(context).colorScheme.onSurface
                           .withValues(alpha: .55),
                     ),
@@ -319,9 +320,8 @@ String analyticsNumber(double value) => AppStrings.persianDigits(
       ? value.toStringAsFixed(0)
       : value.toStringAsFixed(1),
 );
-String analyticsDate(DateTime date) => AppStrings.persianDigits(
-  '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}',
-);
+String analyticsDate(DateTime date) =>
+    '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
 
 typedef AnalyticsReportBuilder = PostAnalyticsReport Function(
   AnalyticsPeriod period,

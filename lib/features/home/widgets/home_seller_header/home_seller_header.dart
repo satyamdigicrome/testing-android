@@ -1,3 +1,4 @@
+import 'package:hywork/shared/models/post/post_attributes.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
@@ -50,7 +51,7 @@ class HomeSellerHeader extends StatelessWidget {
               ),
               if (seller.location.isNotEmpty)
                 Text(
-                  seller.location,
+                  shortPlaceName(seller.location),
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.right,
                   maxLines: 1,

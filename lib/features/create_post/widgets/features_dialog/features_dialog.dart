@@ -8,7 +8,9 @@ import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/features/create_post/models/post_options.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/app_field_button.dart';
 import 'package:hywork/shared/widgets/app_textfield/app_text_field.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class FeaturesDialog extends StatefulWidget {
   const FeaturesDialog({super.key, required this.initial});
@@ -49,31 +51,24 @@ class _FeaturesDialogState extends State<FeaturesDialog> {
     bloc: _draft,
     builder: (context, state) => PostDialog(
       title: CreatePostStrings.featuresHeading,
-      icon: AppIcons.form,
       actions: PostDialogActions(onDone: _done),
       child: SizedBox(
         height: MediaQuery.sizeOf(context).height * .58,
         child: Column(
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              // Level with the two boxes, below their titles.
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                IconButton.outlined(
-                  style: IconButton.styleFrom(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                  ),
-                  tooltip: _draft.state.editing == null
+                AppFieldButton(
+                  label: _draft.state.editing == null
                       ? CreatePostStrings.addFeature
                       : CreatePostStrings.saveFeature,
                   onPressed: _add,
-                  icon: AppIcon(
-                    _draft.state.editing == null
-                        ? AppIcons.add
-                        : AppIcons.check,
-                    size: 20,
-                  ),
+                  icon: _draft.state.editing == null
+                      ? AppIcons.add
+                      : AppIcons.check,
+                  iconSize: 20,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -104,7 +99,7 @@ class _FeaturesDialogState extends State<FeaturesDialog> {
                     _draft.state.error!,
                     style: AppTextStyles.label,
                     textAlign: TextAlign.right,
-                    textDirection: TextDirection.ltr,
+                    textDirection: typingDirectionOf(_draft.state.error!),
                   ),
                 ),
               ),
@@ -117,7 +112,7 @@ class _FeaturesDialogState extends State<FeaturesDialog> {
                         child: Text(
                           CreatePostStrings.firstFeatureHelp,
                           textAlign: TextAlign.right,
-                          textDirection: TextDirection.ltr,
+                          textDirection: TextDirection.rtl,
                         ),
                       ),
                     )

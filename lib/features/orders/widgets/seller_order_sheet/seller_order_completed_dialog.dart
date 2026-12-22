@@ -93,7 +93,7 @@ class _SellerOrderCompletedDialogState
             Text(
               ProviderOrderStrings.shippedNotice,
               textAlign: TextAlign.center,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
               style: AppTextStyles.body.copyWith(
                 color: colors.onSurface.withValues(alpha: .75),
               ),

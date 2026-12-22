@@ -1,6 +1,9 @@
 import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class PostFeatureEditorRow extends StatelessWidget {
   const PostFeatureEditorRow({
@@ -25,21 +28,24 @@ class PostFeatureEditorRow extends StatelessWidget {
               child: AppTitledField(
                 title: ProfilePostStrings.featureName,
                 direction: TextDirection.rtl,
-                child: TextFormField(
-                  initialValue: name,
-                  decoration: const InputDecoration(
-                    hintText: ProfilePostStrings.featureNameHint,
+                child: TypingDirection(
+                  initialText: name,
+                  builder: (context, controller, direction) => TextFormField(
+                    controller: controller,
+                    decoration: const InputDecoration(
+                      hintText: ProfilePostStrings.featureNameHint,
+                    ),
+                    onChanged: onNameChanged,
+                    textAlign: TextAlign.right,
+                    textDirection: direction,
                   ),
-                  onChanged: onNameChanged,
-                  textAlign: TextAlign.right,
-                  textDirection: TextDirection.ltr,
                 ),
               ),
             ),
             IconButton(
               tooltip: ProfilePostStrings.removeFeature,
               onPressed: onRemove,
-              icon: const Icon(Icons.remove_circle_outline),
+              icon: const AppIcon(AppIcons.removeCircle),
             ),
           ],
         ),
@@ -47,14 +53,17 @@ class PostFeatureEditorRow extends StatelessWidget {
         AppTitledField(
           title: ProfilePostStrings.featureValue,
           direction: TextDirection.rtl,
-          child: TextFormField(
-            initialValue: value,
-            decoration: const InputDecoration(
-              hintText: ProfilePostStrings.featureValueHint,
+          child: TypingDirection(
+            initialText: value,
+            builder: (context, controller, direction) => TextFormField(
+              controller: controller,
+              decoration: const InputDecoration(
+                hintText: ProfilePostStrings.featureValueHint,
+              ),
+              onChanged: onValueChanged,
+              textAlign: TextAlign.right,
+              textDirection: direction,
             ),
-            onChanged: onValueChanged,
-            textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
           ),
         ),
       ],

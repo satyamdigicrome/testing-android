@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/responsiveness/app_responsiveness/app_responsiveness.dart';
-import 'package:hywork/features/post_detail/presentation/widgets/common/post_author_header.dart';
+import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/post_detail/presentation/widgets/post_image_carousel/post_image_carousel.dart';
-import 'package:hywork/features/search/data/search_catalog.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 
 import 'app_shimmer.dart';
@@ -15,7 +14,6 @@ class DetailsSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppResponsiveBuilder(
     builder: (context, responsive) {
-      final seller = SearchCatalog.sellerFor(post);
       final scale = MediaQuery.textScalerOf(context);
       return Align(
         alignment: Alignment.topCenter,
@@ -31,16 +29,12 @@ class DetailsSkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PostAuthorHeader(
-                  name: seller?.name ?? '',
-                  location: seller?.location ?? '',
-                  avatarAsset: seller?.avatarAsset ?? '',
-                ),
                 if (post.media.isNotEmpty || post.imageAsset.isNotEmpty)
                   PostImageCarousel(
                     media: post.media,
                     images: [post.imageAsset],
                     mediaFit: BoxFit.cover,
+                    indicatorOnImage: true,
                   )
                 else
                   const AppShimmer(
@@ -50,14 +44,14 @@ class DetailsSkeleton extends StatelessWidget {
                     ),
                   ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 16, 22, 0),
+                  padding: const EdgeInsets.fromLTRB(16, 76, 16, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
                         post.title,
                         textAlign: TextAlign.right,
-                        style: Theme.of(context).textTheme.titleLarge,
+                        style: AppTextStyles.postPageTitle,
                       ),
                       if (post.price.isNotEmpty)
                         Text(post.price, textAlign: TextAlign.right),

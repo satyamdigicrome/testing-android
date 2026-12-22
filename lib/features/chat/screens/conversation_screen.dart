@@ -12,6 +12,7 @@ import 'package:hywork/features/calls/presentation/pages/call_screen.dart';
 import 'package:hywork/features/chat/data/api_chats_repository.dart';
 import 'package:hywork/features/chat/models/chat_conversation.dart';
 import 'package:hywork/features/chat/models/chat_message.dart';
+import 'package:hywork/features/chat/models/chat_thread.dart';
 import 'package:hywork/features/chat/services/chat_audio_player.dart';
 import 'package:hywork/features/chat/services/chat_media_store.dart';
 import 'package:hywork/features/chat/services/voice_recorder.dart';
@@ -20,15 +21,24 @@ import 'package:hywork/features/chat/cubit/voice_playback_cubit.dart';
 import 'package:hywork/features/chat/cubit/voice_recording_cubit.dart';
 import 'package:hywork/features/chat/utils/active_conversation_registration.dart';
 import 'package:hywork/features/chat/utils/chat_attachment_flow.dart';
-import 'package:hywork/features/chat/utils/chat_composer_draft.dart';
 import 'package:hywork/features/chat/utils/conversation_bloc_scope.dart';
+import 'package:hywork/features/chat/utils/open_chat_profile.dart';
+import 'package:hywork/features/chat/utils/save_chat_photo.dart';
 import 'package:hywork/features/chat/widgets/chat_dialogs/chat_action_dialog.dart';
-import 'package:hywork/features/chat/widgets/chat_dialogs/chat_message_delete_sheet.dart';
+import 'package:hywork/features/chat/widgets/chat_forward_sheet/chat_forward_sheet.dart';
+import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_message_bubble.dart';
+import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_photo.dart';
+import 'package:hywork/features/chat/widgets/chat_message_menu/chat_message_menu.dart';
+import 'package:hywork/features/chat/widgets/chat_message_menu/chat_reactions_sheet.dart';
 import 'package:hywork/features/chat/widgets/conversation_body/conversation_body.dart';
+import 'package:hywork/features/chat/widgets/conversation_body/conversation_messages.dart';
 import 'package:hywork/features/chat/widgets/conversation_header/conversation_header.dart';
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
 import 'package:hywork/features/create_post/cubit/gallery_cubit.dart';
 import 'package:hywork/features/profile/data/api_public_profile_repository.dart';
+import 'package:hywork/features/reports/data/api_reports_repository.dart';
+import 'package:hywork/features/reports/presentation/helpers/open_report_sheet.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
 class ConversationScreen extends StatelessWidget {
@@ -279,11 +289,10 @@ class _ConversationViewState extends State<_ConversationView>
   }
 
   String? _headerSubtitle(ConversationState conversation) {
-    if (conversation.peerTyping) {
-      final english = Localizations.localeOf(context).languageCode == 'en';
-      return ChatStrings.typingLabel(english: english);
-    }
-    return widget.subtitle;
+    if (conversation.peerTyping) return ChatStrings.typing;
+    final username = widget.conversation.username?.trim() ?? '';
+    return widget.subtitle ??
+        (username == widget.conversation.name ? null : username);
   }
 
   void _scrollToNewest() {
@@ -301,17 +310,18 @@ class _ConversationViewState extends State<_ConversationView>
     if (_conversation.state.emojiVisible) _conversation.showEmoji(false);
   }
 
-  Future<void> _sendText() async {
-    final text = _messageController.text;
-    _conversation.setComposerTyping(false);
+  void _sendText() {
     _scrollToNewestAfterSend = true;
-    final sent = await _conversation.sendMessage(text);
-    if (!mounted) return;
-    if (!sent) {
-      if (!_nearLatestMessages) _scrollToNewestAfterSend = false;
-      return;
+    if (_conversation.sendMessage(_messageController.text)) {
+      _messageController.clear();
+    } else {
+      _scrollToNewestAfterSend = false;
     }
-    clearSentComposerDraft(_messageController, text);
+  }
+
+  void _replyTo(ChatThreadEntry entry) {
+    _conversation.replyTo(entry.message);
+    if (!_conversation.state.emojiVisible) _messageFocusNode.requestFocus();
   }
 
   Future<void> _toggleEmoji() async {
@@ -360,9 +370,25 @@ class _ConversationViewState extends State<_ConversationView>
     await _playback.pause();
     if (!mounted) return;
     final selected = await pickChatGallery(context, tab);
-    if (mounted && selected != null && selected.isNotEmpty) {
-      await _conversation.sendAttachments(selected);
-    }
+    if (mounted && selected != null) await _sendPhotos(selected);
+  }
+
+  Future<void> _openCamera() async {
+    if (!_conversation.canSend || _recording.active) return;
+    _messageFocusNode.unfocus();
+    _dismissComposerChrome();
+    await _playback.pause();
+    if (!mounted) return;
+    final photo = await takeChatPhoto(
+      context,
+      capturePhoto: widget.capturePhoto,
+    );
+    if (mounted && photo != null) await _sendPhotos([photo]);
+  }
+
+  Future<void> _sendPhotos(List<GalleryAttachment> photos) async {
+    _scrollToNewestAfterSend = true;
+    await _conversation.sendAttachments(photos);
   }
 
   Future<void> _openAttachments() async {
@@ -384,9 +410,10 @@ class _ConversationViewState extends State<_ConversationView>
       );
       if (!mounted || result == null || !_conversation.canSend) return;
       if (result.location != null) {
+        _scrollToNewestAfterSend = true;
         _conversation.sendLocation(result.location!);
       } else if (result.photos.isNotEmpty) {
-        await _conversation.sendAttachments(result.photos);
+        await _sendPhotos(result.photos);
       }
     } finally {
       if (mounted) _conversation.pickingAttachment(false);
@@ -407,52 +434,107 @@ class _ConversationViewState extends State<_ConversationView>
     );
   }
 
-  Future<void> _onMessageLongPress(String id) async {
-    _messageFocusNode.unfocus();
-    _dismissComposerChrome();
-    final message = _conversation.state.messages
-        .where((item) => item.id == id && !item.deleted)
-        .firstOrNull;
-    if (message == null) return;
-
-    if (!message.isMine) {
-      _conversation.startSelection(id);
+  Future<void> _openMessageMenu(ChatThreadEntry entry, Rect anchor) async {
+    final message = entry.message;
+    final photo = chatPhotoSource(message);
+    final onServer = message.isOnServer;
+    final canSend = onServer && _conversation.canSend;
+    final choice = await showChatMessageMenu(
+      context,
+      anchor: anchor,
+      isMine: message.isMine,
+      message: ChatMessageBubble(entry: entry),
+      canReact: canSend,
+      currentReaction: entry.reactions.mine,
+      actions: [
+        if (message.deliveryStatus == ChatDeliveryStatus.failed)
+          ChatMessageAction.retry,
+        if (canSend) ChatMessageAction.reply,
+        if (entry.body.trim().isNotEmpty) ChatMessageAction.copy,
+        if (onServer) ChatMessageAction.forward,
+        if (photo != null) ChatMessageAction.download,
+        if (onServer && !message.isMine) ChatMessageAction.report,
+        if (message.deliveryStatus != ChatDeliveryStatus.sending)
+          ChatMessageAction.delete,
+      ],
+    );
+    if (!mounted || choice == null) return;
+    if (choice.emoji case final emoji?) {
+      _react(entry, emoji);
       return;
     }
+    switch (choice.action!) {
+      case ChatMessageAction.retry:
+        _conversation.retry(message.id);
+      case ChatMessageAction.reply:
+        _replyTo(entry);
+      case ChatMessageAction.copy:
+        await Clipboard.setData(ClipboardData(text: entry.body.trim()));
+        if (mounted) AppToast.success(context, AppStrings.copiedMessage);
+      case ChatMessageAction.forward:
+        await showChatForwardSheet(
+          context,
+          repository: _conversation.repository,
+          isCurrentAccount: _conversation.isCurrentAccount,
+          onSend: (chat) => _conversation.forward(message, chat.id),
+        );
+      case ChatMessageAction.download:
+        await saveChatPhoto(context, photo!);
+      case ChatMessageAction.report:
+        await openReportSheet(
+          context,
+          title: ChatStrings.reportMessage,
+          targetType: ReportTargetType.message,
+          targetId: message.id,
+        );
+      case ChatMessageAction.delete:
+        await _delete({message.id});
+    }
+  }
 
-    final action = await showChatMessageDeleteSheet(context);
-    if (!mounted || action == null) return;
-    _conversation.startSelection(id);
-    await _deleteSelected();
+  /// Puts [emoji] on the message, or takes it back when it is already there.
+  void _react(ChatThreadEntry entry, String emoji) => _conversation.react(
+    entry.message,
+    entry.reactions.mine == emoji ? null : emoji,
+  );
+
+  Future<void> _showReactions(ChatThreadEntry entry) async {
+    final remove = await showChatReactionsSheet(
+      context,
+      reactions: entry.reactions,
+      conversation: widget.conversation,
+    );
+    if (mounted && remove) _conversation.react(entry.message, null);
   }
 
   Future<void> _deleteSelected() async {
     final selected = _conversation.state.selected;
-    final deletable = [
-      for (final message in _conversation.state.messages)
-        if (selected.contains(message.id) && message.isMine && !message.deleted)
-          message,
-    ];
-    if (deletable.isEmpty) {
-      _conversation.cancelSelection();
-      return;
-    }
+    await _delete(selected);
+    if (mounted) _conversation.cancelSelection();
+  }
 
+  Future<void> _delete(Set<String> ids) async {
+    final messages = [
+      for (final message in _conversation.state.visibleMessages)
+        if (ids.contains(message.id)) message,
+    ];
+    if (messages.isEmpty) return;
+    final others = messages.any((message) => !message.isMine);
+    final mine = messages.any((message) => message.isMine);
     final confirmed = await confirmChatAction(
       context,
-      title: deletable.length == 1
+      title: messages.length == 1
           ? AppStrings.deleteMyMessageQuestion
-          : AppStrings.deleteMessageQuestion(deletable.length),
-      description: ChatStrings.deleteMyMessageHelp,
+          : AppStrings.deleteMessageQuestion(messages.length),
+      description: [
+        if (mine) ChatStrings.deleteMyMessageHelp,
+        if (others) ChatStrings.deleteOthersMessageHelp,
+      ].join(' '),
       confirmLabel: AppStrings.delete,
     );
-    if (!mounted || !confirmed) {
-      _conversation.cancelSelection();
-      return;
-    }
+    if (!mounted || !confirmed) return;
     await _playback.pause();
-    if (!mounted) return;
-    await _conversation.deleteSelected();
+    if (mounted) await _conversation.delete(ids);
   }
 
   Future<void> _action(ConversationAction action) async {
@@ -493,8 +575,8 @@ class _ConversationViewState extends State<_ConversationView>
               _conversation.state.selected.contains(message.id) &&
               !message.deleted,
         );
-        if (messages.length == 1 && messages.single.text.isNotEmpty) {
-          await Clipboard.setData(ClipboardData(text: messages.single.text));
+        if (messages.length == 1 && messages.single.body.isNotEmpty) {
+          await Clipboard.setData(ClipboardData(text: messages.single.body));
           if (mounted) AppToast.success(context, AppStrings.copiedMessage);
         }
     }
@@ -530,7 +612,7 @@ class _ConversationViewState extends State<_ConversationView>
       titleContent: widget.headerTitle,
       bottom: widget.headerBottom,
       allowBlocking: interactive && widget.allowBlocking,
-      peerTyping: interactive && conversation.peerTyping,
+      onViewProfile: chatProfileOpener(context, widget.conversation),
       selectionMode: interactive && conversation.selectionMode,
       selectedCount: interactive ? conversation.selected.length : 0,
       blocked: interactive && conversation.blocked,
@@ -538,14 +620,13 @@ class _ConversationViewState extends State<_ConversationView>
       busy: !interactive
           ? conversation.loading
           : conversation.sendingMedia ||
-                conversation.sending ||
                 recordingActive ||
                 conversation.pickingAttachment,
       canCopy:
           interactive &&
           selected.length == 1 &&
           !selected.single.deleted &&
-          selected.single.text.isNotEmpty,
+          selected.single.body.isNotEmpty,
       onBack: interactive ? _back : () => Navigator.of(context).maybePop(),
       onDelete: interactive ? _deleteSelected : () {},
       onSelectAll: interactive ? _conversation.selectAll : () {},
@@ -568,7 +649,9 @@ class _ConversationViewState extends State<_ConversationView>
             Text(
               conversation.error ?? ChatStrings.messagesLoadFailed,
               textAlign: TextAlign.center,
-              textDirection: TextDirection.ltr,
+              textDirection: typingDirectionOf(
+                conversation.error ?? ChatStrings.messagesLoadFailed,
+              ),
             ),
             const SizedBox(height: 16),
             TextButton(
@@ -661,25 +744,36 @@ class _ConversationViewState extends State<_ConversationView>
                     body: interactive
                         ? ConversationBody(
                             conversation: conversation,
-                            pickingAttachment: conversation.pickingAttachment,
+                            peerName: widget.conversation.name,
+                            messages: ConversationMessages(
+                              peer: widget.conversation,
+                              conversation: conversation,
+                              scrollController: _scrollController,
+                              onMenu: _openMessageMenu,
+                              onReply: _replyTo,
+                              onLike: (entry) => _react(entry, '❤️'),
+                              onReactions: _showReactions,
+                              onRetry: _conversation.retry,
+                              onSelect: _conversation.toggleSelection,
+                              onOpen: () => unawaited(_playback.pause()),
+                              onScrollToNewest: _scrollToNewest,
+                              onViewProfile: chatProfileOpener(
+                                context,
+                                widget.conversation,
+                              ),
+                            ),
                             recording: recording,
-                            scrollController: _scrollController,
                             messageController: _messageController,
                             messageFocusNode: _messageFocusNode,
-                            emojiVisible: conversation.emojiVisible,
                             composerEnabled: composerEnabled,
-                            restrictionLabel: conversation.restrictionLabel,
                             onUnblock: () =>
                                 unawaited(_conversation.setBlocked(false)),
-                            onStartSelection: (id) =>
-                                unawaited(_onMessageLongPress(id)),
-                            onSelect: _conversation.toggleSelection,
-                            onOpenAttachment: () =>
-                                unawaited(_playback.pause()),
+                            onCancelReply: _conversation.cancelReply,
                             onCancelRecording: _cancelRecording,
                             onStopRecording: _recording.stop,
                             onSendVoice: _sendVoice,
-                            onSend: () => unawaited(_sendText()),
+                            onSend: _sendText,
+                            onCamera: _openCamera,
                             onRecord: _startRecording,
                             onEmoji: _toggleEmoji,
                             onKeyboard: _dismissComposerChrome,

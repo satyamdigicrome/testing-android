@@ -4,6 +4,7 @@ import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart
 import 'package:hywork/features/posts/presentation/widgets/actions/post_owner_action_tile.dart';
 import 'package:hywork/features/reports/data/api_reports_repository.dart';
 import 'package:hywork/features/reports/presentation/helpers/open_report_sheet.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
 
 Future<void> showPostReportMenu(
   BuildContext context, {
@@ -18,7 +19,7 @@ Future<void> showPostReportMenu(
         padding: const EdgeInsets.only(bottom: 16),
         child: PostOwnerActionTile(
           label: ReportStrings.reportPost,
-          icon: Icons.flag_outlined,
+          icon: AppIcons.report,
           onTap: () => Navigator.of(sheetContext).pop(true),
         ),
       ),

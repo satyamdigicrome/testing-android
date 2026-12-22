@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class AppLoader extends StatelessWidget {
   const AppLoader({
@@ -36,7 +37,7 @@ class AppLoader extends StatelessWidget {
             label!,
             textAlign: TextAlign.center,
             style: theme.textTheme.bodyMedium,
-            textDirection: TextDirection.ltr,
+            textDirection: typingDirectionOf(label!),
           ),
         ],
       ],

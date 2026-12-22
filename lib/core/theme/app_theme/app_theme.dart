@@ -8,14 +8,48 @@ abstract final class AppTheme {
   static ThemeData get light => _build(Brightness.light);
   static ThemeData get dark => _build(Brightness.dark);
 
-  static ThemeData _build(Brightness brightness) {
+  /// The theme inside bottom sheets and dialogs: the same brightness as the
+  /// app, on the sheet colour.
+  static ThemeData sheet(Brightness brightness) =>
+      _build(brightness, sheet: true);
+
+  static Color sheetColor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? AppColors.darkSheet
+      : AppColors.lightSheet;
+
+  static Color sheetHandleColor(Brightness brightness) =>
+      brightness == Brightness.dark
+      ? AppColors.darkSheetHandle
+      : AppColors.lightSheetHandle;
+
+  /// Bottom sheets have large round top corners, as on Instagram.
+  static const sheetRadius = 36.0;
+  static const sheetBorderRadius = BorderRadius.vertical(
+    top: Radius.circular(sheetRadius),
+  );
+  static const sheetShape = RoundedRectangleBorder(
+    borderRadius: sheetBorderRadius,
+  );
+
+  static ThemeData _build(Brightness brightness, {bool sheet = false}) {
     final isDark = brightness == Brightness.dark;
     final foreground = isDark ? AppColors.white : AppColors.black;
-    final background = isDark ? AppColors.black : AppColors.white;
+    final sheetColor = AppTheme.sheetColor(brightness);
+    final background = sheet
+        ? sheetColor
+        : isDark
+        ? AppColors.black
+        : AppColors.white;
     final container = isDark
-        ? AppColors.darkSurfaceContainer
+        ? (sheet
+              ? AppColors.darkSheetContainer
+              : AppColors.darkSurfaceContainer)
         : AppColors.lightSurfaceContainer;
     final border = isDark ? AppColors.darkOutline : AppColors.lightOutline;
+    final placeholder = isDark
+        ? AppColors.placeholderOnDark
+        : AppColors.placeholderOnLight;
     final scheme =
         ColorScheme.fromSeed(
           seedColor: foreground,
@@ -80,27 +114,39 @@ abstract final class AppTheme {
       cardColor: background,
       dividerColor: border,
       disabledColor: foreground,
+      hintColor: placeholder,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: sheetColor,
+        modalBackgroundColor: sheetColor,
+        surfaceTintColor: AppColors.transparent,
+        shape: sheetShape,
+        clipBehavior: Clip.antiAlias,
+        dragHandleColor: sheetHandleColor(brightness),
+        dragHandleSize: const Size(32, 3),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: sheetColor,
+        surfaceTintColor: AppColors.transparent,
+      ),
       inputDecorationTheme: InputDecorationThemeData(
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: BorderSide(color: border),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: border, width: .8),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: BorderSide(color: border),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: border, width: .8),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(6),
-          borderSide: BorderSide(color: foreground),
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: foreground, width: 1),
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 12,
+          horizontal: 14,
+          vertical: 16,
         ),
         labelStyle: AppTextStyles.inherit.copyWith(color: foreground),
-        hintStyle: AppTextStyles.inherit.copyWith(
-          color: foreground.withValues(alpha: .55),
-        ),
+        hintStyle: AppTextStyles.inherit.copyWith(color: placeholder),
         prefixIconColor: foreground,
         suffixIconColor: foreground,
       ),
@@ -141,7 +187,7 @@ abstract final class AppTheme {
         ),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: background,
+        color: sheetColor,
         surfaceTintColor: AppColors.transparent,
         textStyle: AppTextStyles.inherit.copyWith(
           color: foreground,

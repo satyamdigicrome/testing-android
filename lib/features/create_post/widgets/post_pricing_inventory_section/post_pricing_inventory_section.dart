@@ -73,7 +73,7 @@ class PostPricingInventorySection extends StatelessWidget {
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: .55),
           ),
-          textDirection: TextDirection.ltr,
+          textDirection: TextDirection.rtl,
         ),
         const SizedBox(height: 8),
         AppTextField(
@@ -147,7 +147,7 @@ class _DiscountFieldState extends State<_DiscountField> {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
               percent,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
               style: theme.textTheme.bodyMedium,
             ),
           ),
@@ -159,7 +159,7 @@ class _DiscountFieldState extends State<_DiscountField> {
                 decimal: true,
               ),
               textAlign: TextAlign.right,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
               style: theme.textTheme.bodyMedium,
               decoration: InputDecoration(
                 isDense: true,
@@ -173,7 +173,7 @@ class _DiscountFieldState extends State<_DiscountField> {
                 hintText: CreatePostStrings.discountHint,
                 hintTextDirection: TextDirection.ltr,
                 hintStyle: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurface.withValues(alpha: .35),
+                  color: theme.hintColor,
                 ),
               ),
               onChanged: widget.onChanged,

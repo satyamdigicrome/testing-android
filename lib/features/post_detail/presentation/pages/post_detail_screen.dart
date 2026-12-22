@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:hywork/shared/models/post/post_seller.dart';
-import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/animations/screen_entrance/screen_entrance.dart';
@@ -9,6 +10,8 @@ import 'package:hywork/core/localization/strings/post_detail_strings.dart';
 import 'package:hywork/features/post_analytics/presentation/pages/post_analytics_screen.dart';
 import 'package:hywork/features/post_analytics/presentation/widgets/metrics/post_activity_tracking.dart';
 import 'package:hywork/features/post_detail/presentation/cubit/post_detail_cubit.dart';
+import 'package:hywork/features/post_detail/presentation/helpers/show_post_detail_menu.dart';
+import 'package:hywork/features/post_detail/presentation/widgets/common/post_author_header.dart';
 import 'package:hywork/features/post_detail/presentation/widgets/common/post_detail_bottom_bar.dart';
 import 'package:hywork/features/post_detail/presentation/widgets/content/post_detail_body.dart';
 import 'package:hywork/features/posts/presentation/cubit/posts_cubit.dart';
@@ -22,10 +25,11 @@ import 'package:hywork/features/profile/presentation/helpers/open_account_profil
 import 'package:hywork/features/home/data/home_post_data.dart';
 import 'package:hywork/features/home/utils/home_post_navigation.dart';
 import 'package:hywork/features/chat/utils/open_seller_conversation.dart';
+import 'package:hywork/shared/models/post/post_attributes.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
+import 'package:hywork/shared/widgets/app_header_title/app_header_title.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
-import 'package:hywork/features/reports/presentation/helpers/show_post_report_menu.dart';
 import 'package:hywork/features/search/data/search_catalog.dart';
 import 'package:hywork/shared/widgets/skeleton/detail_skeleton.dart';
 
@@ -49,8 +53,8 @@ class PostDetailScreen extends StatelessWidget {
   final VoidCallback? onSellerPressed;
   final List<String>? galleryImages;
 
-  final VoidCallback? onCommentsPressed;
-  final VoidCallback? onSharePressed;
+  final FutureOr<void> Function()? onCommentsPressed;
+  final FutureOr<void> Function()? onSharePressed;
   final VoidCallback? onMorePressed;
 
   final ValueChanged<PostItem>? onEditPressed;
@@ -74,7 +78,10 @@ class PostDetailScreen extends StatelessWidget {
           builder: (context, state) {
             if (state.loadingDetail) {
               return Scaffold(
-                appBar: _postDetailAppBar(context),
+                appBar: _postDetailAppBar(
+                  context,
+                  header: _loadingHeader(post),
+                ),
                 body: DetailsSkeleton(post: post),
               );
             }
@@ -87,7 +94,10 @@ class PostDetailScreen extends StatelessWidget {
                       repository,
                       post.id,
                     ),
-                    child: const Text(PostDetailStrings.unavailable),
+                    child: const Text(
+                      PostDetailStrings.unavailable,
+                      textDirection: TextDirection.rtl,
+                    ),
                   ),
                 ),
               );
@@ -137,6 +147,41 @@ class PostDetailScreen extends StatelessWidget {
         allowOwnerActions &&
         (posts?.canManage(post) == true || post.metadata['backend'] == true);
     final canViewAnalytics = posts?.canViewAnalytics(post) == true;
+    void openAnalytics() {
+      if (context.read<PostsCubit?>()?.state.canViewAnalytics(post) != true) {
+        return;
+      }
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PostAnalyticsScreen(post: post),
+        ),
+      );
+    }
+
+    final messageSeller = !isOwnSeller && author != null
+        ? () => openSellerConversation(context, author)
+        : null;
+    final reportPostId = post.metadata['backend'] == true && !isOwnSeller
+        ? post.id
+        : null;
+    // The message and statistics buttons sit in the ⋮ menu, so the header
+    // keeps to the author.
+    final openMenu = canManage
+        ? () => managePostActions(
+            context,
+            post,
+            onEdit: onEditPressed,
+            onAnalytics: canViewAnalytics ? openAnalytics : null,
+          )
+        : onMorePressed ??
+              (messageSeller != null || reportPostId != null || canViewAnalytics
+                  ? () => showPostDetailMenu(
+                      context,
+                      onMessage: messageSeller,
+                      onAnalytics: canViewAnalytics ? openAnalytics : null,
+                      reportPostId: reportPostId,
+                    )
+                  : null);
     var openAuthorProfile = onSellerPressed;
     if (isOwnSeller && openAuthorProfile == null) {
       openAuthorProfile = allowOwnerActions
@@ -156,37 +201,21 @@ class PostDetailScreen extends StatelessWidget {
           extendBody: true,
           appBar: _postDetailAppBar(
             context,
-            actions: [
-              if (canViewAnalytics)
-                Flexible(
-                  child: TextButton.icon(
-                    onPressed: () {
-                      if (context.read<PostsCubit?>()?.state.canViewAnalytics(
-                            post,
-                          ) !=
-                          true) {
-                        return;
-                      }
-                      Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => PostAnalyticsScreen(post: post),
-                        ),
-                      );
-                    },
-                    icon: const AppIcon(AppIcons.analytics, size: 17),
-                    label: const Text(
-                      PostDetailStrings.viewAnalytics,
-                      style: AppTextStyles.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textDirection: TextDirection.ltr,
-                      textAlign: TextAlign.right,
-                    ),
-                  ),
-                ),
-            ],
+            header: StaggeredEntrance(
+              distance: 8,
+              child: PostAuthorHeader(
+                onMorePressed: openMenu,
+                onProfilePressed: openAuthorProfile,
+                name: author == null
+                    ? PostDetailStrings.profile
+                    : author.name.isEmpty
+                    ? author.username
+                    : author.name,
+                location: shortPlaceName(author?.location ?? ''),
+                avatarAsset: author?.avatarAsset ?? '',
+              ),
+            ),
           ),
-
           bottomNavigationBar: PostDetailBottomBar(
             post: post,
             seller: author,
@@ -195,10 +224,6 @@ class PostDetailScreen extends StatelessWidget {
           body: PostDetailBody(
             post: post,
             seller: author,
-            onSellerPressed: openAuthorProfile,
-            onMessagePressed: !isOwnSeller && author != null
-                ? () => openSellerConversation(context, author)
-                : null,
             images: images,
             onCommentsPressed:
                 onCommentsPressed ??
@@ -217,12 +242,6 @@ class PostDetailScreen extends StatelessWidget {
                     post.caption,
                   ].where((text) => text.trim().isNotEmpty).join('\n\n'),
                 ),
-            onMorePressed: canManage
-                ? () => managePostActions(context, post, onEdit: onEditPressed)
-                : onMorePressed ??
-                      (post.metadata['backend'] == true && !isOwnSeller
-                          ? () => showPostReportMenu(context, postId: post.id)
-                          : null),
           ),
         ),
       ),
@@ -238,15 +257,30 @@ class PostDetailScreen extends StatelessWidget {
     );
   }
 
+  /// The author as the feed already knows them, while the post loads.
+  Widget _loadingHeader(PostItem post) {
+    final author = SearchCatalog.sellerFor(post) ?? seller;
+    return PostAuthorHeader(
+      name: author == null
+          ? ''
+          : author.name.isEmpty
+          ? author.username
+          : author.name,
+      location: shortPlaceName(author?.location ?? ''),
+      avatarAsset: author?.avatarAsset ?? '',
+    );
+  }
+
   PreferredSizeWidget _postDetailAppBar(
     BuildContext context, {
-    List<Widget> actions = const [],
+    Widget? header,
   }) => AppBar(
     elevation: 0,
-    toolbarHeight: 44,
+    toolbarHeight: PostAuthorHeader.height,
     automaticallyImplyLeading: false,
+    titleSpacing: AppHeaderTitle.spacing,
+    title: header,
     actions: [
-      ...actions,
       StaggeredEntrance(
         distance: 8,
         child: IconButton(

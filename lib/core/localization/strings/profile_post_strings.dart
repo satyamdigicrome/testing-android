@@ -38,6 +38,17 @@ abstract final class ProfilePostStrings {
   static const manageTabs = 'مدیریت دسته‌ها';
   static const noTabs =
       'هنوز دسته‌ای نیست. برای سازمان‌دهی پست‌ها یکی اضافه کنید.';
+  static const noTabsTitle = 'هنوز دسته‌ای ندارید';
+  static const noTabsHelp =
+      'با ساختن دسته، پست‌های پروفایل خود را مرتب کنید تا مشتری‌ها راحت‌تر پیدایشان کنند.';
+  static const tabsHelp = 'برای دیدن پست‌های یک دسته، آن را انتخاب کنید.';
+  static const tabsHelpReorder =
+      'برای دیدن پست‌های یک دسته، آن را انتخاب کنید. برای تغییر ترتیب، کارت را نگه دارید و بکشید.';
+  static const moveTab = 'جابه‌جایی دسته';
+  static String tabCount(int count) =>
+      '${AppStrings.persianDigits(count)} دسته';
+  static String tabPosts(int count) =>
+      count == 0 ? 'بدون پست' : '${AppStrings.persianDigits(count)} پست';
   static const noPosts = 'در این دسته هنوز پستی نیست.';
   static const noPublishedPosts = 'هنوز پستی منتشر نشده است';
   static const publicProfile = 'پروفایل در دسترس نیست';

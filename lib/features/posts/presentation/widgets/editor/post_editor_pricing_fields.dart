@@ -5,6 +5,8 @@ import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/models/post_draft.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
 
 import '../../helpers/post_editor_validation.dart';
 
@@ -36,7 +38,7 @@ class PostEditorPricingFields extends StatelessWidget {
             validator: PostEditorValidation.price,
             onChanged: editor.updatePrice,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
           ),
         ),
         const SizedBox(height: 16),
@@ -52,7 +54,7 @@ class PostEditorPricingFields extends StatelessWidget {
             validator: PostEditorValidation.discount,
             onChanged: editor.updateDiscount,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
           ),
         ),
         const SizedBox(height: 16),
@@ -68,7 +70,7 @@ class PostEditorPricingFields extends StatelessWidget {
             validator: PostEditorValidation.stock,
             onChanged: editor.updateWarehouseStock,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
           ),
         ),
         const SizedBox(height: 16),
@@ -76,6 +78,7 @@ class PostEditorPricingFields extends StatelessWidget {
           title: ProfilePostStrings.unit,
           direction: TextDirection.rtl,
           child: DropdownButtonFormField<PostUnit>(
+            icon: const AppIcon(AppIcons.chevronDown, size: 18),
             initialValue: backend
                 ? PostUnit.fromName(
                     backendData?['unit'] is String

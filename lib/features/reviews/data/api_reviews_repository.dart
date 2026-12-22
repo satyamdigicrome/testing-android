@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:hywork/core/network/api_client/api_client.dart';
 import 'package:hywork/core/security/secure_token/secure_token.dart';
@@ -10,6 +12,7 @@ class ApiReviewsRepository {
     required this.tokens,
     required this.isCurrentAccount,
     required this.onUnauthorized,
+    required this.uploadPhoto,
   });
 
   factory ApiReviewsRepository.from(ApiOrdersRepository orders) =>
@@ -18,14 +21,17 @@ class ApiReviewsRepository {
         tokens: orders.tokens,
         isCurrentAccount: orders.isCurrentAccount,
         onUnauthorized: orders.onUnauthorized,
+        uploadPhoto: (file) => orders.uploadPhoto(file, purpose: 'review'),
       );
 
   final ApiClient client;
   final SecureTokenStore tokens;
   final bool Function() isCurrentAccount;
   final Future<void> Function() onUnauthorized;
+  final Future<String> Function(File file) uploadPhoto;
 
   static const textMax = 1000;
+  static const photosMax = 5;
   static const pageSize = 20;
 
   Future<Review> create({
@@ -33,6 +39,7 @@ class ApiReviewsRepository {
     required String postId,
     required int rating,
     String? text,
+    List<String> photos = const [],
   }) async {
     final body = text?.trim();
     final response = await _send(
@@ -44,13 +51,19 @@ class ApiReviewsRepository {
           'postId': postId,
           'rating': rating.clamp(1, 5),
           if (body != null && body.isNotEmpty) 'text': body,
+          if (photos.isNotEmpty) 'photos': photos,
         },
       ),
     );
     return _review(response);
   }
 
-  Future<Review> update(String id, {required int rating, String? text}) async {
+  Future<Review> update(
+    String id, {
+    required int rating,
+    required List<String> photos,
+    String? text,
+  }) async {
     final body = text?.trim();
     final response = await _send(
       (token) => client.patch(
@@ -59,6 +72,7 @@ class ApiReviewsRepository {
         data: {
           'rating': rating.clamp(1, 5),
           'text': body == null || body.isEmpty ? null : body,
+          'photos': photos,
         },
       ),
     );
@@ -91,11 +105,13 @@ class ApiReviewsRepository {
     String postId, {
     ReviewSort sort = ReviewSort.newest,
     int? rating,
+    bool withPhotos = false,
     int page = 1,
   }) => _public(
     'posts/${Uri.encodeComponent(postId)}/reviews',
     sort: sort,
     rating: rating,
+    withPhotos: withPhotos,
     page: page,
   );
 
@@ -103,11 +119,13 @@ class ApiReviewsRepository {
     String userId, {
     ReviewSort sort = ReviewSort.newest,
     int? rating,
+    bool withPhotos = false,
     int page = 1,
   }) => _public(
     'users/${Uri.encodeComponent(userId)}/reviews',
     sort: sort,
     rating: rating,
+    withPhotos: withPhotos,
     page: page,
   );
 
@@ -115,9 +133,15 @@ class ApiReviewsRepository {
     String path, {
     required ReviewSort sort,
     required int? rating,
+    required bool withPhotos,
     required int page,
   }) async {
-    final query = _query(sort: sort, page: page, rating: rating);
+    final query = _query(
+      sort: sort,
+      page: page,
+      rating: rating,
+      withPhotos: withPhotos,
+    );
     final token = await _optionalToken();
     try {
       final response = await client.getPublic('$path?$query', token: token);
@@ -127,15 +151,20 @@ class ApiReviewsRepository {
     }
   }
 
-  String _query({required ReviewSort sort, required int page, int? rating}) =>
-      Uri(
-        queryParameters: {
-          'sort': sort.wire,
-          'page': '$page',
-          'limit': '$pageSize',
-          if (rating != null) 'rating': '$rating',
-        },
-      ).query;
+  String _query({
+    required ReviewSort sort,
+    required int page,
+    int? rating,
+    bool withPhotos = false,
+  }) => Uri(
+    queryParameters: {
+      'sort': sort.wire,
+      'page': '$page',
+      'limit': '$pageSize',
+      if (rating != null) 'rating': '$rating',
+      if (withPhotos) 'withPhotos': 'true',
+    },
+  ).query;
 
   Future<String?> _optionalToken() async {
     if (!isCurrentAccount()) return null;

@@ -7,6 +7,9 @@ import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/models/post_draft.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
 import 'package:hywork/features/create_post/widgets/caption_editor/caption_editor.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
 
 import '../../helpers/post_editor_validation.dart';
 
@@ -30,6 +33,7 @@ class PostEditorBasicFields extends StatelessWidget {
             title: ProfilePostStrings.type,
             direction: TextDirection.rtl,
             child: DropdownButtonFormField<CreatePostType>(
+              icon: const AppIcon(AppIcons.chevronDown, size: 18),
               initialValue: editor.state.postType,
               decoration: const InputDecoration(
                 hintText: ProfilePostStrings.typeHint,
@@ -63,15 +67,18 @@ class PostEditorBasicFields extends StatelessWidget {
         AppTitledField(
           title: ProfilePostStrings.title,
           direction: TextDirection.rtl,
-          child: TextFormField(
-            initialValue: editor.state.title,
-            decoration: const InputDecoration(
-              hintText: ProfilePostStrings.titleHint,
+          child: TypingDirection(
+            initialText: editor.state.title,
+            builder: (context, controller, direction) => TextFormField(
+              controller: controller,
+              decoration: const InputDecoration(
+                hintText: ProfilePostStrings.titleHint,
+              ),
+              validator: PostEditorValidation.requiredText,
+              onChanged: editor.updateTitle,
+              textAlign: TextAlign.right,
+              textDirection: direction,
             ),
-            validator: PostEditorValidation.requiredText,
-            onChanged: editor.updateTitle,
-            textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
           ),
         ),
         const SizedBox(height: 16),
@@ -92,7 +99,7 @@ class PostEditorBasicFields extends StatelessWidget {
                     style: AppTextStyles.inherit.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
-                    textDirection: TextDirection.ltr,
+                    textDirection: typingDirectionOf(field.errorText!),
                     textAlign: TextAlign.right,
                   ),
                 ),

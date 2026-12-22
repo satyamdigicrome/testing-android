@@ -6,6 +6,7 @@ import 'package:hywork/features/create_post/widgets/selected_media_grid/selected
 import 'package:hywork/features/team/domain/team_request.dart';
 import 'package:hywork/features/team/presentation/widgets/member_request/team_request_provider_list.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class TeamRequestSummary extends StatelessWidget {
   const TeamRequestSummary({
@@ -21,7 +22,6 @@ class TeamRequestSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final dates = MaterialLocalizations.of(context);
     final start = request.schedule!.startsAt;
     final media = request.attachments.where((item) => !item.isFile).toList();
     final files = request.attachments.where((item) => item.isFile).toList();
@@ -50,14 +50,14 @@ class TeamRequestSummary extends StatelessWidget {
                 request.title,
                 textAlign: TextAlign.right,
                 style: AppTextStyles.bodyBold,
-                textDirection: TextDirection.ltr,
+                textDirection: typingDirectionOf(request.title),
               ),
               SizedBox(height: spacing),
               Text(
                 request.description,
                 textAlign: TextAlign.right,
                 style: AppTextStyles.bodyText,
-                textDirection: TextDirection.ltr,
+                textDirection: typingDirectionOf(request.description),
               ),
               SizedBox(height: spacing * 2),
               Row(
@@ -65,7 +65,7 @@ class TeamRequestSummary extends StatelessWidget {
                 children: [
                   Flexible(
                     child: Text(
-                      '${formatSolarDate(start)} · ${dates.formatTimeOfDay(TimeOfDay.fromDateTime(start))}',
+                      '${formatSolarDate(start)} · ${formatClockTime(TimeOfDay.fromDateTime(start))}',
                       textAlign: TextAlign.right,
                       textDirection: TextDirection.ltr,
                     ),

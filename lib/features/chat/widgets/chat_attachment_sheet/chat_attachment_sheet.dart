@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
+import 'package:hywork/shared/widgets/app_sheet/app_sheet_header.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
@@ -12,6 +14,7 @@ import 'package:hywork/features/create_post/cubit/gallery_cubit.dart';
 import 'package:hywork/features/create_post/widgets/gallery_grid/gallery_grid.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 
 enum ChatAttachmentAction { document, location, camera, gallery }
 
@@ -32,13 +35,16 @@ Future<ChatAttachmentSheetResult?> showChatAttachmentSheet(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
-    backgroundColor: Theme.of(context).colorScheme.surface,
+    backgroundColor: popupSheetTheme(context).colorScheme.surface,
     constraints: const BoxConstraints(maxWidth: 560),
-    shape: const RoundedRectangleBorder(),
+    shape: AppTheme.sheetShape,
     clipBehavior: Clip.antiAlias,
-    builder: (_) => BlocProvider(
-      create: (_) => (galleryFactory?.call() ?? GalleryCubit())..load(),
-      child: const ChatAttachmentSheet(),
+    builder: (_) => Theme(
+      data: popupSheetTheme(context),
+      child: BlocProvider(
+        create: (_) => (galleryFactory?.call() ?? GalleryCubit())..load(),
+        child: const ChatAttachmentSheet(),
+      ),
     ),
   );
 }
@@ -48,7 +54,6 @@ class ChatAttachmentSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final height =
         MediaQuery.sizeOf(context).height -
         MediaQuery.paddingOf(context).vertical -
@@ -64,13 +69,8 @@ class ChatAttachmentSheet extends StatelessWidget {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                const SizedBox(height: 14),
-                Container(
-                  width: 34,
-                  height: 2,
-                  color: colors.onSurface.withValues(alpha: .8),
-                ),
-                const SizedBox(height: 16),
+                const AppSheetHandle(),
+                const SizedBox(height: 18),
                 Row(
                   children: [
                     _AttachmentOption(

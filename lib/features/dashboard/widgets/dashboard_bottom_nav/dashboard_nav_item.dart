@@ -38,15 +38,13 @@ class DashboardNavItem extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         child: Material(
-          color: isSelected
-              ? AppColors.bottomNavHighlight
-              : AppColors.transparent,
+          color: AppColors.transparent,
           shape: const StadiumBorder(),
           child: InkWell(
             customBorder: const StadiumBorder(),
-            hoverColor: AppColors.bottomNavHighlight,
-            focusColor: AppColors.bottomNavHighlight,
-            highlightColor: AppColors.bottomNavHighlight,
+            hoverColor: AppColors.transparent,
+            focusColor: AppColors.transparent,
+            highlightColor: AppColors.transparent,
             splashColor: AppColors.white.withValues(alpha: .12),
             onTap: () => onTabSelected(tab),
             child: SizedBox(
@@ -86,16 +84,19 @@ class DashboardNavItem extends StatelessWidget {
   Widget _iconFor(BuildContext context, DashboardTab tab, bool isSelected) {
     switch (tab) {
       case DashboardTab.home:
-        return const AppIcon(AppIcons.home, size: 32);
+        return AppIcon(
+          isSelected ? AppIcons.homeFilled : AppIcons.home,
+          size: 28,
+        );
 
       case DashboardTab.cart:
         return DashboardCartIcon(selected: isSelected, count: cartCount);
 
       case DashboardTab.create:
-        return const AppIcon(AppIcons.add, size: 42);
+        return const AppIcon(AppIcons.createPost, size: 27);
 
       case DashboardTab.search:
-        return const AppIcon(AppIcons.search, size: 35);
+        return const AppIcon(AppIcons.search, size: 27);
 
       case DashboardTab.profile:
         return Container(

@@ -14,7 +14,7 @@ Future<bool> confirmDiscardPostChanges(BuildContext context) async =>
           ),
           content: const Text(
             ProfilePostStrings.unsavedHelp,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
           ),
           actions: [

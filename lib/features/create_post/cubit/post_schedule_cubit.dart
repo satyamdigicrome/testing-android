@@ -7,6 +7,7 @@ import 'package:hywork/features/create_post/models/post_options.dart';
 class PostScheduleState {
   const PostScheduleState({
     required this.date,
+    required this.endDate,
     required this.from,
     required this.to,
     this.editingFrom = true,
@@ -14,12 +15,14 @@ class PostScheduleState {
     this.error,
   });
   final DateTime date;
+  final DateTime endDate;
   final TimeOfDay from, to;
   final bool editingFrom;
   final int tab;
   final String? error;
   PostScheduleState copyWith({
     DateTime? date,
+    DateTime? endDate,
     TimeOfDay? from,
     TimeOfDay? to,
     bool? editingFrom,
@@ -28,6 +31,7 @@ class PostScheduleState {
     bool clearError = false,
   }) => PostScheduleState(
     date: date ?? this.date,
+    endDate: endDate ?? this.endDate,
     from: from ?? this.from,
     to: to ?? this.to,
     editingFrom: editingFrom ?? this.editingFrom,
@@ -51,6 +55,11 @@ class PostScheduleCubit extends Cubit<PostScheduleState> {
         : nextHour;
     return PostScheduleState(
       date: DateUtils.dateOnly(start),
+      endDate: DateUtils.dateOnly(
+        initial != null && initial.endsAt.isAfter(start)
+            ? initial.endsAt
+            : start.add(const Duration(hours: 1)),
+      ),
       from: TimeOfDay.fromDateTime(start),
       to: TimeOfDay.fromDateTime(
         initial != null && initial.endsAt.isAfter(start)
@@ -65,8 +74,13 @@ class PostScheduleCubit extends Cubit<PostScheduleState> {
   }
 
   void editFrom(bool from) => emit(state.copyWith(editingFrom: from));
-  void changeDate(DateTime date) =>
-      emit(state.copyWith(date: date, clearError: true));
+  void changeDate(DateTime date, {required bool from}) => emit(
+    state.copyWith(
+      date: from ? DateUtils.dateOnly(date) : null,
+      endDate: from ? null : DateUtils.dateOnly(date),
+      clearError: true,
+    ),
+  );
   void changeTime(DateTime date, {required bool from}) {
     final time = TimeOfDay.fromDateTime(date);
     emit(
@@ -87,18 +101,17 @@ class PostScheduleCubit extends Cubit<PostScheduleState> {
       state.from.hour,
       state.from.minute,
     );
-    var end = DateTime(
-      date.year,
-      date.month,
-      date.day,
+    final end = DateTime(
+      state.endDate.year,
+      state.endDate.month,
+      state.endDate.day,
       state.to.hour,
       state.to.minute,
     );
-    if (state.from == state.to) {
+    if (!end.isAfter(start)) {
       emit(state.copyWith(error: CreatePostStrings.differentTimesRequired));
       return null;
     }
-    if (!end.isAfter(start)) end = end.add(const Duration(days: 1));
     if (!start.isAfter(_clock())) {
       emit(state.copyWith(error: CreatePostStrings.futureTimeRequired));
       return null;

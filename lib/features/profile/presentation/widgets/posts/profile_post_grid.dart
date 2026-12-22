@@ -144,7 +144,7 @@ class _ProfilePostGridState extends State<ProfilePostGrid> {
                   child: Text(
                     ProfileScreenStrings.savedPostsLoadFailed,
                     textAlign: TextAlign.right,
-                    textDirection: TextDirection.ltr,
+                    textDirection: TextDirection.rtl,
                   ),
                 ),
                 TextButton(
@@ -168,7 +168,7 @@ class _ProfilePostGridState extends State<ProfilePostGrid> {
             child: Text(
               ProfilePostStrings.noPosts,
               textAlign: TextAlign.right,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
             ),
           ),
         AppResponsiveBuilder(

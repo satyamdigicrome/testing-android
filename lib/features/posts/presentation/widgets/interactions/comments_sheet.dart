@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/shared/widgets/app_sheet/app_sheet_header.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/features/post_detail/presentation/cubit/post_detail_cubit.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/shared/widgets/app_textfield/app_text_field.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 Future<void> openPostCommentsSheet(
   BuildContext context, {
@@ -123,45 +128,24 @@ class _CommentsSheetState extends State<CommentsSheet> {
 
     final isDark = theme.brightness == Brightness.dark;
 
-    final background = isDark ? AppColors.white : AppColors.black;
+    // Gray in dark mode and white in light mode, as on Instagram.
+    final background = AppTheme.sheetColor(theme.brightness);
 
-    final foreground = isDark ? AppColors.black : AppColors.white;
+    final foreground = isDark ? AppColors.white : AppColors.black;
+    final pill = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(999),
+      borderSide: BorderSide(color: theme.colorScheme.outline),
+    );
 
     return Material(
       color: background,
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: AppTheme.sheetBorderRadius,
       clipBehavior: Clip.antiAlias,
       child: SafeArea(
         top: false,
         child: Column(
           children: [
-            const SizedBox(height: 10),
-
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: foreground.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-
-            const SizedBox(height: 12),
-
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  'comments',
-                  style: AppTextStyles.bodyText.copyWith(color: foreground),
-                  textAlign: TextAlign.right,
-                  textDirection: TextDirection.ltr,
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 12),
+            AppSheetHeader(title: 'comments', color: foreground),
 
             Expanded(
               child: widget.backend
@@ -208,7 +192,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
                                           textAlign: TextAlign.right,
                                           style: AppTextStyles.bodyText
                                               .copyWith(color: foreground),
-                                          textDirection: TextDirection.ltr,
+                                          textDirection: typingDirectionOf(
+                                            comment.text,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -229,8 +215,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     ),
             ),
 
-            Divider(height: 1, color: foreground.withValues(alpha: 0.2)),
-
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
               child: Theme(
@@ -241,13 +225,23 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   ),
                   inputDecorationTheme: theme.inputDecorationTheme.copyWith(
                     filled: true,
-                    fillColor: foreground.withValues(alpha: 0.1),
+                    fillColor: foreground.withValues(alpha: 0.03),
                     hintStyle: AppTextStyles.bodyText.copyWith(
-                      color: foreground.withValues(alpha: 0.55),
+                      color: isDark
+                          ? AppColors.placeholderOnDark
+                          : AppColors.placeholderOnLight,
                     ),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                    // A round pill with a thin gray edge, as on Instagram.
+                    border: pill,
+                    enabledBorder: pill,
+                    focusedBorder: pill.copyWith(
+                      borderSide: BorderSide(
+                        color: foreground.withValues(alpha: .6),
+                      ),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 18,
+                      vertical: 12,
                     ),
                   ),
                 ),
@@ -256,13 +250,12 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   hint: 'نظری بنویسید...',
                   textStyle: AppTextStyles.bodyText.copyWith(color: foreground),
                   textAlign: TextAlign.right,
-                  textDirection: TextDirection.ltr,
                   textInputAction: TextInputAction.send,
                   onSubmitted: (_) => _addComment(),
                   suffixIcon: IconButton(
                     onPressed: _addComment,
                     tooltip: 'افزودن نظر',
-                    icon: Icon(Icons.send_rounded, color: foreground),
+                    icon: AppIcon(AppIcons.send, color: foreground),
                   ),
                 ),
               ),
@@ -276,7 +269,9 @@ class _CommentsSheetState extends State<CommentsSheet> {
   Widget _backendComments(Color foreground) {
     final cubit = widget.cubit;
     if (cubit == null) {
-      return const Center(child: Text('نظرات در دسترس نیست.'));
+      return const Center(
+        child: Text('نظرات در دسترس نیست.', textDirection: TextDirection.rtl),
+      );
     }
     return BlocBuilder<PostDetailCubit, PostDetailState>(
       bloc: cubit,
@@ -290,6 +285,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
               onPressed: cubit.loadComments,
               child: const Text(
                 'بارگذاری نظرات ممکن نشد. برای تلاش دوباره بزنید.',
+                textDirection: TextDirection.rtl,
               ),
             ),
           );
@@ -299,6 +295,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
             child: Text(
               'هنوز نظری نیست.',
               style: AppTextStyles.bodyText.copyWith(color: foreground),
+              textDirection: TextDirection.rtl,
             ),
           );
         }
@@ -334,8 +331,20 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       children: [
                         Align(
                           alignment: Alignment.centerRight,
-                          child: Text(
-                            '${comment.createdAt.toLocal().toString().split('.').first}  ${comment.authorName}',
+                          child: Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: comment.createdAt
+                                      .toLocal()
+                                      .toString()
+                                      .split('.')
+                                      .first,
+                                  style: AppTextStyles.latinDigits,
+                                ),
+                                TextSpan(text: '  ${comment.authorName}'),
+                              ],
+                            ),
                             textAlign: TextAlign.right,
                             style: AppTextStyles.caption.copyWith(
                               color: foreground.withValues(alpha: 0.55),
@@ -352,7 +361,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                             style: AppTextStyles.bodyText.copyWith(
                               color: foreground,
                             ),
-                            textDirection: TextDirection.ltr,
+                            textDirection: typingDirectionOf(comment.text),
                           ),
                         ),
                       ],

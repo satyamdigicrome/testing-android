@@ -1,3 +1,6 @@
+
+import 'dart:async';
+
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/features/reviews/presentation/widgets/post_reviews_section.dart';
@@ -10,7 +13,6 @@ import 'package:hywork/core/animations/staggered_animation/staggered_animation.d
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/post_detail_strings.dart';
 import 'package:hywork/core/responsiveness/app_responsiveness/app_responsiveness.dart';
-import 'package:hywork/features/post_detail/presentation/widgets/common/post_author_header.dart';
 import 'package:hywork/features/post_detail/presentation/widgets/content/post_content.dart';
 import 'package:hywork/features/post_detail/presentation/widgets/common/post_engagement_bar.dart';
 import 'package:hywork/features/post_detail/presentation/widgets/common/post_features_table.dart';
@@ -25,20 +27,15 @@ class PostDetailBody extends StatefulWidget {
     required this.post,
     required this.images,
     this.seller,
-    this.onSellerPressed,
-    this.onMessagePressed,
     this.onCommentsPressed,
     this.onSharePressed,
-    this.onMorePressed,
     this.showPurchaseActions = true,
   });
 
   final PostItem post;
   final PostSeller? seller;
-  final VoidCallback? onSellerPressed;
-  final VoidCallback? onMessagePressed;
   final List<String> images;
-  final VoidCallback? onCommentsPressed, onSharePressed, onMorePressed;
+  final FutureOr<void> Function()? onCommentsPressed, onSharePressed;
   final bool showPurchaseActions;
 
   @override
@@ -65,7 +62,7 @@ class _PostDetailBodyState extends State<PostDetailBody> {
             cart.state.storageError
                 ? PostDetailStrings.cartStorageError
                 : PostDetailStrings.cartStockExceeded,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
             textAlign: TextAlign.right,
           ),
         ),
@@ -127,7 +124,7 @@ class _PostDetailBodyState extends State<PostDetailBody> {
               '۱ ${PostDetailStrings.unit(post.details.unit ?? PostUnit.session)}',
             ),
             if (post.details.address?.address.isNotEmpty == true)
-              (PostDetailStrings.serviceArea, post.details.address!.address),
+              (PostDetailStrings.serviceArea, post.details.address!.place),
           ]
         : post.features;
     return SafeArea(
@@ -154,21 +151,6 @@ class _PostDetailBodyState extends State<PostDetailBody> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     StaggeredEntrance(
-                      child: PostAuthorHeader(
-                        onMorePressed: widget.onMorePressed,
-                        onProfilePressed: widget.onSellerPressed,
-                        onMessagePressed: widget.onMessagePressed,
-                        name: seller == null
-                            ? PostDetailStrings.profile
-                            : seller.name.isEmpty
-                            ? seller.username
-                            : seller.name,
-                        location: seller?.location ?? '',
-                        avatarAsset: seller?.avatarAsset ?? '',
-                      ),
-                    ),
-
-                    StaggeredEntrance(
                       index: 1,
                       child: PostImageCarousel(
                         key: ValueKey(
@@ -177,6 +159,7 @@ class _PostDetailBodyState extends State<PostDetailBody> {
                         images: images,
                         media: post.media,
                         mediaFit: BoxFit.cover,
+                        indicatorOnImage: true,
                       ),
                     ),
 

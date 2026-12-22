@@ -11,6 +11,21 @@ abstract final class AppColors {
   static const darkSurfaceContainer = Color(0xFF202020);
   static const lightOutline = Color(0xFFDADADA);
   static const darkOutline = Color(0xFF666666);
+
+  /// Bottom sheets and dialogs, as on Instagram: a slate gray in dark mode
+  /// (sampled from its comments sheet) and white in light mode.
+  static const darkSheet = Color(0xFF1B1C21);
+  static const darkSheetContainer = Color(0xFF2A2B31);
+  static const lightSheet = white;
+
+  /// The short bar at the top of a bottom sheet.
+  static const darkSheetHandle = Color(0xFFA8A8AE);
+  static const lightSheetHandle = Color(0xFFC7C7CC);
+
+  /// Placeholder text. Solid, because translucent Persian text shows darker
+  /// patches where the joined letters overlap.
+  static const placeholderOnDark = Color(0xFF9E9E9E);
+  static const placeholderOnLight = Color(0xFF757575);
   static const bottomNavHighlight = Color(0xFF26292E);
 
   static const skeletonLightBase = Color(0xFFE5E5E5);
@@ -22,12 +37,21 @@ abstract final class AppColors {
   static const walletCredit = Color(0xFF00D600);
   static const walletPending = Color(0xFFFFB000);
 
-  static const Color chatReadReceipt = Color(0xFF53BDEB);
+  static const chatOwnBubble = profileFollow;
+  static const destructive = Color(0xFFED4956);
+  static const photoScrim = Color(0x59000000);
   static const notificationBadge = Color(0xFFFF0000);
   static const cartBadge = Color(0xFFFF2020);
   static const stockBadgeBackground = Color(0xFFFFEEEE);
   static const authorOnline = Color(0xFF00CB28);
+
+  /// The single post page's floating price bar, dark in both themes, and the
+  /// quantity pill inside it.
+  static const postBar = Color(0xFF262626);
+  static const postBarControl = Color(0xFF424242);
+
   static const profileFollow = Color(0xFF4C5BFF);
+  static const mapPin = profileFollow;
   static const profileMessageBackground = Color(0xFFE7E7E7);
   static const analyticsOnline = Color(0xFF00C83C);
 

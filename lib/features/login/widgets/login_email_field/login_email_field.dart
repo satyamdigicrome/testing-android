@@ -5,6 +5,7 @@ import 'package:hywork/core/localization/strings/auth_strings.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 import 'package:hywork/features/login/models/email_address.dart';
+import 'package:hywork/shared/widgets/app_textfield/app_field_error.dart';
 
 class LoginEmailField extends StatelessWidget {
   const LoginEmailField({
@@ -23,7 +24,7 @@ class LoginEmailField extends StatelessWidget {
   Widget _field() => TextFormField(
     controller: controller,
     textAlign: TextAlign.right,
-    textDirection: TextDirection.ltr,
+    textDirection: TextDirection.rtl,
     keyboardType: TextInputType.emailAddress,
     textInputAction: TextInputAction.done,
     autofillHints: const [AutofillHints.email],
@@ -35,6 +36,7 @@ class LoginEmailField extends StatelessWidget {
       }
       return isValidEmailAddress(value) ? null : AuthStrings.invalidEmail;
     },
+    errorBuilder: (_, message) => AppFieldError(message),
     onFieldSubmitted: (_) => onSubmitted(),
     onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
     decoration: const InputDecoration(

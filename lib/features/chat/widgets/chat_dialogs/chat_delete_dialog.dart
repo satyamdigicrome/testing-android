@@ -15,14 +15,14 @@ Future<bool> showChatDeleteDialog(BuildContext context, {int count = 1}) async {
             backgroundColor: theme.colorScheme.surface,
             title: Text(
               several ? ChatStrings.deleteChatsTitle : AppStrings.deleteChat,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
               textAlign: TextAlign.right,
             ),
             content: Text(
               several
                   ? ChatStrings.deleteChats(count)
                   : AppStrings.deleteChatHelp,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
               textAlign: TextAlign.right,
             ),
             actions: [

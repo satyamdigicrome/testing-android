@@ -13,7 +13,7 @@ abstract final class OrderInformationStrings {
 
   static const nameHint = 'نام خود را وارد کنید';
   static const surnameHint = 'نام خانوادگی خود را وارد کنید';
-  static const mobileHint = 'e.g. 09121234567';
+  static const mobileHint = 'مثلاً ۰۹۱۲۱۲۳۴۵۶۷';
   static const cityHint = 'مثلاً تهران';
   static const provinceHint = 'مثلاً تهران';
   static const addressHint = 'خیابان، کوچه، ساختمان، واحد';

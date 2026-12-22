@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/core/localization/strings/profile_settings_strings.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
 import 'package:hywork/core/responsiveness/app_responsiveness/app_responsiveness.dart';
@@ -11,9 +12,13 @@ import 'package:hywork/features/posts/presentation/widgets/actions/post_delete_s
 import 'package:hywork/features/posts/presentation/cubit/backend_posts_cubit.dart';
 import 'package:hywork/features/create_post/cubit/post_operation_cubit.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
+import 'package:hywork/shared/widgets/lazy_load_more/lazy_load_more.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 import 'dart:async';
 
+import '../cubit/my_posts_cubit.dart';
 import '../cubit/settings_query_cubit.dart';
 import '../widgets/common/settings_page.dart';
 import '../widgets/common/settings_posts_content.dart';
@@ -55,12 +60,12 @@ class _ServerPosts extends StatefulWidget {
 }
 
 class _ServerPostsState extends State<_ServerPosts> {
-  late Future<MyPostsPage> _loading;
-  int _page = 1;
+  late final MyPostsCubit _posts;
   final _operation = PostOperationCubit();
 
   @override
   void dispose() {
+    _posts.close();
     _operation.close();
     super.dispose();
   }
@@ -86,7 +91,7 @@ class _ServerPostsState extends State<_ServerPosts> {
             builder: (_) => BackendEditPostScreen(postId: post.id),
           ),
         );
-        if (mounted && updated != null) _load(_page);
+        if (mounted && updated != null) unawaited(_posts.refresh());
       case PostOwnerAction.delete:
         final deleted = await showPostDeleteConfirmation(
           context,
@@ -98,7 +103,7 @@ class _ServerPostsState extends State<_ServerPosts> {
         final own = context.read<OwnPostsCubit?>();
         if (feed != null) unawaited(feed.refreshFromServer());
         if (own != null) unawaited(own.refresh());
-        _load(_page);
+        unawaited(_posts.refresh());
         AppToast.success(context, 'پست حذف شد.');
       case PostOwnerAction.resubmit:
         if (_operation.state.saving) return;
@@ -106,7 +111,7 @@ class _ServerPostsState extends State<_ServerPosts> {
         try {
           await repository.resubmitOwnedPost(post);
           if (!mounted) return;
-          _load(_page);
+          unawaited(_posts.refresh());
           AppToast.success(context, 'پست با موفقیت به‌روز شد.');
         } catch (error) {
           if (mounted)
@@ -136,189 +141,169 @@ class _ServerPostsState extends State<_ServerPosts> {
   @override
   void initState() {
     super.initState();
-    _loading = context.read<ApiPostsRepository>().loadMine();
+    final repository = context.read<ApiPostsRepository>();
+    _posts = MyPostsCubit(
+      (page) => repository.loadMine(page: page),
+      deletedPosts: repository.deletedPosts,
+    )..loadMore();
   }
 
-  void _load(int page) => setState(() {
-    _page = page;
-    _loading = context.read<ApiPostsRepository>().loadMine(page: page);
-  });
-
   @override
-  Widget build(BuildContext context) => FutureBuilder<MyPostsPage>(
-    future: _loading,
-    builder: (context, snapshot) {
-      if (snapshot.connectionState != ConnectionState.done &&
-          !snapshot.hasData) {
-        return const SettingsPostsGrid(
-          loading: true,
-          showStatus: true,
-          gridDirection: TextDirection.rtl,
-        );
-      }
-      if (snapshot.hasError || !snapshot.hasData) {
-        return Center(
-          child: TextButton(
-            onPressed: () => _load(_page),
-            child: const Text(
-              'بارگذاری پست‌های من ممکن نشد. برای تلاش دوباره بزنید.',
+  Widget build(BuildContext context) => BlocBuilder<MyPostsCubit, MyPostsState>(
+    bloc: _posts,
+    builder: (context, state) => BlocBuilder<SettingsQueryCubit, String>(
+      builder: (context, query) {
+        if (state.items.isEmpty && state.page == 0) {
+          return state.error
+              ? Center(
+                  child: TextButton(
+                    onPressed: _posts.retry,
+                    child: const Text(
+                      'بارگذاری پست‌های من ممکن نشد. برای تلاش دوباره بزنید.',
+                      textDirection: TextDirection.rtl,
+                    ),
+                  ),
+                )
+              : const SettingsPostsGrid(
+                  loading: true,
+                  showStatus: true,
+                  gridDirection: TextDirection.rtl,
+                );
+        }
+        final repository = context.read<ApiPostsRepository>();
+        final posts = state.items
+            .where(
+              (post) =>
+                  !repository.isDeleted(post.id) &&
+                  post.title.toLowerCase().contains(query),
+            )
+            .toList();
+        if (posts.isEmpty && !state.hasMore && !state.error) {
+          return Center(
+            child: Text(
+              query.isEmpty
+                  ? ProfilePostStrings.noPublishedPosts
+                  : ProfileSettingsStrings.noResults,
             ),
-          ),
+          );
+        }
+        return Column(
+          children: [
+            if (state.refreshing && posts.isNotEmpty)
+              const LinearProgressIndicator(minHeight: 2),
+            Expanded(child: _grid(posts, state)),
+          ],
         );
-      }
-      final result = snapshot.data!;
-      return BlocBuilder<SettingsQueryCubit, String>(
-        builder: (context, query) {
-          final posts = result.items
-              .where(
-                (p) =>
-                    !context.read<ApiPostsRepository>().isDeleted(p.id) &&
-                    p.title.toLowerCase().contains(query),
-              )
-              .toList();
-          return Column(
-            children: [
-              if (snapshot.connectionState != ConnectionState.done)
-                const LinearProgressIndicator(minHeight: 2),
-              Expanded(
-                child: posts.isEmpty
-                    ? const Center(child: Text('در این صفحه پستی نیست.'))
-                    : AppResponsiveBuilder(
-                        builder: (context, responsive) {
-                          final textScale =
-                              (MediaQuery.textScalerOf(context).scale(14) / 14)
-                                  .clamp(1.0, double.infinity);
-                          final columns = (responsive.width / (110 * textScale))
-                              .floor()
-                              .clamp(1, responsive.gridColumns.clamp(1, 3));
-                          final width =
-                              (responsive.width - (columns - 1) * 2) / columns;
-                          final scale = width / ProfilePostCard.referenceWidth;
-                          final detailsHeight =
-                              ProfilePostCard.detailsHeightFor(context, scale);
-                          return Directionality(
-                            textDirection: TextDirection.rtl,
-                            child: GridView.builder(
-                              itemCount: posts.length,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: columns,
-                                    crossAxisSpacing: 2,
-                                    mainAxisExtent: width + detailsHeight,
-                                  ),
-                              itemBuilder: (context, index) {
-                                final post = posts[index];
-                                final thumbnail = _imageUrl(
-                                  post.data['thumbnailUrl'],
-                                );
-                                final original = _imageUrl(post.data['image']);
-                                final preview =
-                                    thumbnail ??
-                                    original ??
-                                    _imageUrl(post.image);
-                                final price =
-                                    post.data['finalPrice'] ??
-                                    post.data['price'];
-                                final toman = price is int
-                                    ? (price % 10 == 0
-                                          ? '${price ~/ 10}'
-                                          : '${price ~/ 10}.${price % 10}')
-                                    : '';
-                                final category = post.data['category'];
-                                final label =
-                                    category is Map &&
-                                        category['label'] is String
-                                    ? category['label'] as String
-                                    : '';
-                                final card = PostItem(
-                                  id: post.id,
-                                  imageAsset: '',
-                                  title: post.title,
-                                  category: label,
-                                  stockCount: 0,
-                                  price: toman,
-                                  originalPrice: '',
-                                );
-                                return ProfilePostCard(
-                                  post: card,
-                                  onTap: () => _manage(post, card),
-                                  detailsHeight: detailsHeight,
-                                  contentScale: scale,
-                                  categoryLabel: label,
-                                  showStock: false,
-                                  imageOverride: preview != null
-                                      ? Image.network(
-                                          preview,
-                                          fit: BoxFit.cover,
-                                          errorBuilder: (_, _, _) =>
-                                              thumbnail != null &&
-                                                  original != null &&
-                                                  thumbnail != original
-                                              ? Image.network(
-                                                  original,
-                                                  fit: BoxFit.cover,
-                                                  errorBuilder: (_, _, _) =>
-                                                      const Icon(
-                                                        Icons.image_outlined,
-                                                      ),
-                                                )
-                                              : const Icon(
-                                                  Icons.image_outlined,
-                                                ),
-                                        )
-                                      : const Icon(Icons.image_outlined),
-                                  statusLabel: Tooltip(
-                                    message: [
-                                      post.status.replaceAll('_', ' '),
-                                      if (post.reviewNote != null &&
-                                          post.reviewNote!.isNotEmpty)
-                                        post.reviewNote!,
-                                      if (post.rejectionReason != null &&
-                                          post.rejectionReason!.isNotEmpty)
-                                        post.rejectionReason!.replaceAll(
-                                          '_',
-                                          ' ',
-                                        ),
-                                    ].join(' · '),
-                                    child: Text(
-                                      post.status.replaceAll('_', ' '),
-                                      textAlign: TextAlign.right,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelSmall,
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          );
-                        },
-                      ),
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  TextButton(
-                    onPressed: result.page > 1
-                        ? () => _load(result.page - 1)
-                        : null,
-                    child: const Text('قبلی'),
+      },
+    ),
+  );
+
+  Widget _grid(List<MyServerPost> posts, MyPostsState state) =>
+      AppResponsiveBuilder(
+        builder: (context, responsive) {
+          final textScale = (MediaQuery.textScalerOf(context).scale(14) / 14)
+              .clamp(1.0, double.infinity);
+          final columns = (responsive.width / (110 * textScale)).floor().clamp(
+            1,
+            responsive.gridColumns.clamp(1, 3),
+          );
+          final width = (responsive.width - (columns - 1) * 2) / columns;
+          final scale = width / ProfilePostCard.referenceWidth;
+          final detailsHeight = ProfilePostCard.detailsHeightFor(
+            context,
+            scale,
+          );
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: CustomScrollView(
+              slivers: [
+                SliverGrid.builder(
+                  itemCount: posts.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    crossAxisSpacing: 2,
+                    mainAxisExtent: width + detailsHeight,
                   ),
-                  Text('Page ${result.page}'),
-                  TextButton(
-                    onPressed: result.page * result.limit < result.total
-                        ? () => _load(result.page + 1)
-                        : null,
-                    child: const Text('بعدی'),
+                  itemBuilder: (context, index) =>
+                      _card(posts[index], scale, detailsHeight),
+                ),
+                if (state.error)
+                  SliverToBoxAdapter(
+                    child: TextButton(
+                      onPressed: _posts.retry,
+                      child: const Text('بارگذاری بیشتر ممکن نشد. تلاش دوباره'),
+                    ),
+                  )
+                else if (state.hasMore)
+                  SliverLazyLoadMore(
+                    loading: state.loading,
+                    onLoadMore: _posts.loadMore,
                   ),
-                ],
-              ),
-            ],
+              ],
+            ),
           );
         },
       );
-    },
-  );
+
+  Widget _card(MyServerPost post, double scale, double detailsHeight) {
+    final thumbnail = _imageUrl(post.data['thumbnailUrl']);
+    final original = _imageUrl(post.data['image']);
+    final preview = thumbnail ?? original ?? _imageUrl(post.image);
+    final price = post.data['finalPrice'] ?? post.data['price'];
+    final toman = price is int
+        ? (price % 10 == 0 ? '${price ~/ 10}' : '${price ~/ 10}.${price % 10}')
+        : '';
+    final category = post.data['category'];
+    final label = category is Map && category['label'] is String
+        ? category['label'] as String
+        : '';
+    final card = PostItem(
+      id: post.id,
+      imageAsset: '',
+      title: post.title,
+      category: label,
+      stockCount: 0,
+      price: toman,
+      originalPrice: '',
+    );
+    return ProfilePostCard(
+      post: card,
+      onTap: () => _manage(post, card),
+      detailsHeight: detailsHeight,
+      contentScale: scale,
+      categoryLabel: label,
+      showStock: false,
+      imageOverride: preview != null
+          ? Image.network(
+              preview,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) =>
+                  thumbnail != null && original != null && thumbnail != original
+                  ? Image.network(
+                      original,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) =>
+                          const AppIcon(AppIcons.image),
+                    )
+                  : const AppIcon(AppIcons.image),
+            )
+          : const AppIcon(AppIcons.image),
+      statusLabel: Tooltip(
+        message: [
+          post.status.replaceAll('_', ' '),
+          if (post.reviewNote != null && post.reviewNote!.isNotEmpty)
+            post.reviewNote!,
+          if (post.rejectionReason != null && post.rejectionReason!.isNotEmpty)
+            post.rejectionReason!.replaceAll('_', ' '),
+        ].join(' · '),
+        child: Text(
+          post.status.replaceAll('_', ' '),
+          textAlign: TextAlign.right,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.labelSmall,
+        ),
+      ),
+    );
+  }
 }

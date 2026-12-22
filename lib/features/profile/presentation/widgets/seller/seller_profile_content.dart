@@ -25,6 +25,7 @@ class SellerProfileContent extends StatelessWidget {
     this.onCategorySelected,
     this.onPostTap,
     this.onRetryPosts,
+    this.salesCount,
   });
 
   final PublicUserProfile profile;
@@ -37,6 +38,7 @@ class SellerProfileContent extends StatelessWidget {
   final ValueChanged<String?>? onCategorySelected;
   final ValueChanged<PostItem>? onPostTap;
   final VoidCallback? onRetryPosts;
+  final int? salesCount;
 
   @override
   Widget build(BuildContext context) => AppResponsiveBuilder(
@@ -62,6 +64,7 @@ class SellerProfileContent extends StatelessWidget {
               child: SellerProfileHeader(
                 profile: profile,
                 postCount: categories?.allCount,
+                salesCount: salesCount,
                 avatarSize: responsive.adaptive<double>(
                   compact: 104,
                   medium: 124,

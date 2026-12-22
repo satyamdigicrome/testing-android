@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class TeamFileList extends StatelessWidget {
   const TeamFileList({super.key, required this.files, required this.onRemove});
@@ -35,7 +37,7 @@ class TeamFileList extends StatelessWidget {
                     IconButton(
                       tooltip: "حذف فایل",
                       onPressed: () => onRemove(attachment.id),
-                      icon: const Icon(Icons.delete_outline),
+                      icon: const AppIcon(AppIcons.trash),
                     ),
 
                     Expanded(
@@ -72,8 +74,8 @@ class TeamFileList extends StatelessWidget {
 
                     const SizedBox(width: 12),
 
-                    Icon(
-                      Icons.picture_as_pdf_outlined,
+                    AppIcon(
+                      AppIcons.document,
                       color: attachment.file!.extension?.toLowerCase() == 'pdf'
                           ? AppColors.pdfBadge
                           : colors.onSurfaceVariant,

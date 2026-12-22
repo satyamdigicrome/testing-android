@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/review_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/reviews/domain/review.dart';
 import 'package:hywork/features/reviews/presentation/widgets/review_stars.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class ReviewTile extends StatelessWidget {
   const ReviewTile({
@@ -22,7 +23,10 @@ class ReviewTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final muted = TextStyle(fontSize: 12, color: scheme.outline);
+    final muted = TextStyle(
+      fontSize: 12,
+      color: scheme.onSurface.withValues(alpha: .6),
+    );
     final reply = review.sellerReply;
     final avatar = review.author.avatarUrl;
     return Padding(
@@ -33,8 +37,8 @@ class ReviewTile extends StatelessWidget {
           Row(
             children: [
               ReviewStars(rating: review.rating.toDouble(), size: 15),
-              const Spacer(),
-              Flexible(
+              const SizedBox(width: 12),
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
@@ -42,19 +46,27 @@ class ReviewTile extends StatelessWidget {
                       review.author.displayName,
                       style: AppTextStyles.bodyEmphasis,
                       textAlign: TextAlign.right,
-                      textDirection: TextDirection.ltr,
+                      textDirection: TextDirection.rtl,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    Text(
-                      [
-                        _date(review.createdAt),
-                        if (review.editedAt != null) ReviewStrings.edited,
-                        if (review.verifiedPurchase)
-                          ReviewStrings.verifiedPurchase,
-                      ].join(' · '),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: _date(review.createdAt),
+                            style: AppTextStyles.latinDigits,
+                          ),
+                          if (review.editedAt != null)
+                            const TextSpan(text: ' · ${ReviewStrings.edited}'),
+                          if (review.verifiedPurchase)
+                            const TextSpan(
+                              text: ' · ${ReviewStrings.verifiedPurchase}',
+                            ),
+                        ],
+                      ),
                       style: muted,
                       textAlign: TextAlign.right,
-                      textDirection: TextDirection.ltr,
+                      textDirection: TextDirection.rtl,
                     ),
                   ],
                 ),
@@ -65,7 +77,7 @@ class ReviewTile extends StatelessWidget {
                 backgroundColor: scheme.surfaceContainerHighest,
                 backgroundImage: avatar == null ? null : NetworkImage(avatar),
                 child: avatar == null
-                    ? Icon(Icons.person_rounded, color: scheme.outline)
+                    ? AppIcon(AppIcons.personOutline, color: scheme.outline)
                     : null,
               ),
             ],
@@ -76,7 +88,7 @@ class ReviewTile extends StatelessWidget {
               review.post!.title,
               style: muted.copyWith(fontSize: 13),
               textAlign: TextAlign.right,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
             ),
           ],
           if (review.text != null) ...[
@@ -84,7 +96,7 @@ class ReviewTile extends StatelessWidget {
             Text(
               review.text!,
               textAlign: TextAlign.right,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
             ),
           ],
           if (review.photos.isNotEmpty) ...[
@@ -125,13 +137,13 @@ class ReviewTile extends StatelessWidget {
                     ReviewStrings.sellerReply,
                     style: AppTextStyles.bodyEmphasis.copyWith(fontSize: 13),
                     textAlign: TextAlign.right,
-                    textDirection: TextDirection.ltr,
+                    textDirection: TextDirection.rtl,
                   ),
                   const SizedBox(height: 4),
                   Text(
                     reply.text,
                     textAlign: TextAlign.right,
-                    textDirection: TextDirection.ltr,
+                    textDirection: TextDirection.rtl,
                   ),
                 ],
               ),
@@ -167,8 +179,6 @@ class ReviewTile extends StatelessWidget {
 
   String _date(DateTime value) {
     final local = value.toLocal();
-    return AppStrings.persianDigits(
-      '${local.year}/${local.month.toString().padLeft(2, '0')}/${local.day.toString().padLeft(2, '0')}',
-    );
+    return '${local.year}/${local.month.toString().padLeft(2, '0')}/${local.day.toString().padLeft(2, '0')}';
   }
 }

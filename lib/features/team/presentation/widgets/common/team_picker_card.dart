@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/features/posts/presentation/widgets/common/seller_avatar.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class TeamPickerCard extends StatelessWidget {
   const TeamPickerCard({
@@ -67,7 +69,7 @@ class TeamPickerCard extends StatelessWidget {
 
               Row(
                 children: [
-                  Icon(Icons.chevron_left, color: colors.onSurface),
+                  AppIcon(AppIcons.back, color: colors.onSurface),
 
                   const SizedBox(width: 8),
 

@@ -24,7 +24,7 @@ class TeamHeader extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       leading: IconButton(
         tooltip: 'ایجاد تیم',
-        icon: const Icon(Icons.check),
+        icon: const AppIcon(AppIcons.check),
         onPressed: onSave,
       ),
       title: Align(

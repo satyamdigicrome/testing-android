@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/animations/screen_entrance/screen_entrance.dart';
@@ -18,6 +19,7 @@ import 'package:hywork/features/notifications/widgets/notification_delete_dialog
 import 'package:hywork/features/notifications/widgets/notification_header/notification_header.dart';
 import 'package:hywork/features/notifications/widgets/notification_list/notification_list.dart';
 import 'package:hywork/features/notifications/widgets/notification_search_field/notification_search_field.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -159,7 +161,9 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                                               Text(
                                                 state.error!,
                                                 textDirection:
-                                                    TextDirection.ltr,
+                                                    typingDirectionOf(
+                                                      state.error!,
+                                                    ),
                                                 textAlign: TextAlign.center,
                                               ),
                                               const SizedBox(height: 16),
@@ -176,6 +180,11 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                                             searching: state.query
                                                 .trim()
                                                 .isNotEmpty,
+                                            leading: kDebugMode &&
+                                                    state.items.isEmpty &&
+                                                    state.query.trim().isEmpty
+                                                ? const [_NotificationPreview()]
+                                                : const [],
                                             selectedIds: _selected,
                                             onRead: (id) async {
                                               if (_selected.isNotEmpty) {
@@ -211,6 +220,71 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       ),
     ),
   );
+}
+
+class _NotificationPreview extends StatelessWidget {
+  const _NotificationPreview();
+
+  static const _samples = [
+    ('مریم رضایی', 'پست شما را پسندید', 'اکنون', AppIcons.heartFilled),
+    ('علی احمدی', 'شروع به دنبال کردن شما کرد', '۱ ساعت پیش', AppIcons.personOutline),
+    ('سارا محمدی', 'به پست شما نظر داد', 'دیروز', AppIcons.postComment),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                child: Text(
+                  'نمونه نمایشی',
+                  textDirection: TextDirection.rtl,
+                  style: AppTextStyles.smallPrintMedium.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          for (final sample in _samples)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '${sample.$1} ${sample.$2} · ${sample.$3}',
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.right,
+                      style: AppTextStyles.notificationBody,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: colors.surfaceContainerHighest,
+                    child: AppIcon(sample.$4, size: 20),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _NotificationSelectionBar extends StatelessWidget {

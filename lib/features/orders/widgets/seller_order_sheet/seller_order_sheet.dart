@@ -132,7 +132,7 @@ class SellerOrderSheet extends StatelessWidget {
                                   const Text(
                                     ProviderOrderStrings.unavailable,
                                     textAlign: TextAlign.right,
-                                    textDirection: TextDirection.ltr,
+                                    textDirection: TextDirection.rtl,
                                   ),
                                   if (state.error) ...[
                                     const SizedBox(height: 12),

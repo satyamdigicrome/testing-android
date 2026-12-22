@@ -91,7 +91,8 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
       document: document,
       selection: const TextSelection.collapsed(offset: 0),
     );
-    document.format(0, document.length, quill.Attribute.rightAlignment);
+    // In the right-to-left caption editor "left" is the start: the right edge.
+    document.format(0, document.length, quill.Attribute.leftAlignment);
     document.history.clear();
     _captionSynchronizer = PostCaptionSynchronizer(
       controller: _captionController,

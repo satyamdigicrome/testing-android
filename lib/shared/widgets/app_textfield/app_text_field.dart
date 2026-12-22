@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 
+import 'app_field_error.dart';
+import 'typing_direction.dart';
+
 class AppTextField extends StatelessWidget {
   const AppTextField({
     super.key,
@@ -16,7 +19,7 @@ class AppTextField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.textAlign = TextAlign.right,
-    this.textDirection = TextDirection.ltr,
+    this.textDirection,
     this.decorationDirection,
     this.maxLines = 1,
     this.maxLength,
@@ -49,7 +52,10 @@ class AppTextField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final TextAlign textAlign;
-  final TextDirection textDirection;
+
+  /// Retained for callers that specify input conventions. The visible caret
+  /// stays at the left edge for both Persian and Latin entry.
+  final TextDirection? textDirection;
   final TextDirection? decorationDirection;
 
   final int? maxLines;
@@ -82,57 +88,62 @@ class AppTextField extends StatelessWidget {
     );
   }
 
-  Widget _field(BuildContext context) {
-    return Directionality(
-      textDirection: decorationDirection ?? textDirection,
-      child: TextFormField(
-        contextMenuBuilder: (context, editableTextState) =>
-            AdaptiveTextSelectionToolbar.editableText(
-              editableTextState: editableTextState,
-            ),
-        controller: controller,
-        focusNode: focusNode,
-        keyboardType: keyboardType,
-        textInputAction: textInputAction,
-        textAlign: textAlign,
-        textDirection: textDirection,
-        maxLines: obscureText ? 1 : maxLines,
-        maxLength: maxLength,
-        obscureText: obscureText,
-        enabled: enabled,
-        readOnly: readOnly,
-        autofocus: autofocus,
-        autovalidateMode: autovalidateMode,
-        inputFormatters: inputFormatters,
-        validator: validator,
-        onChanged: onChanged,
-        onTap: onTap,
-        onFieldSubmitted: onSubmitted,
-        onSaved: onSaved,
-        style: textStyle ?? Theme.of(context).textTheme.bodyMedium,
-        decoration: InputDecoration(
-          hintText: hint,
-          hintTextDirection: textDirection,
-          prefixIcon: prefixIcon,
-          suffixIcon: suffixIcon,
-          enabledBorder: hasError
-              ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(6),
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                )
-              : null,
-          focusedBorder: hasError
-              ? OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(6),
-                  borderSide: BorderSide(
-                    color: Theme.of(context).colorScheme.error,
-                  ),
-                )
-              : null,
+  Widget _field(BuildContext context) => TypingDirection(
+    controller: controller,
+    builder: (context, controller, direction) => ListenableBuilder(
+      listenable: controller,
+      builder: (context, _) => Directionality(
+        textDirection: decorationDirection ?? TextDirection.ltr,
+        child: TextFormField(
+          contextMenuBuilder: (context, editableTextState) =>
+              AdaptiveTextSelectionToolbar.editableText(
+                editableTextState: editableTextState,
+              ),
+          controller: controller,
+          focusNode: focusNode,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          textAlign: textAlign,
+          textDirection: TextDirection.rtl,
+          maxLines: obscureText ? 1 : maxLines,
+          maxLength: maxLength,
+          obscureText: obscureText,
+          enabled: enabled,
+          readOnly: readOnly,
+          autofocus: autofocus,
+          autovalidateMode: autovalidateMode,
+          inputFormatters: inputFormatters,
+          validator: validator,
+          errorBuilder: (_, message) => AppFieldError(message),
+          onChanged: onChanged,
+          onTap: onTap,
+          onFieldSubmitted: onSubmitted,
+          onSaved: onSaved,
+          style: textStyle ?? Theme.of(context).textTheme.bodyMedium,
+          decoration: InputDecoration(
+            hintText: hint,
+            hintTextDirection: TextDirection.rtl,
+            prefixIcon: prefixIcon,
+            suffixIcon: suffixIcon,
+            enabledBorder: hasError
+                ? OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(6),
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  )
+                : null,
+            focusedBorder: hasError
+                ? OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(6),
+                    borderSide: BorderSide(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  )
+                : null,
+          ),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

@@ -19,7 +19,7 @@ abstract final class WalletStrings {
   static const password = "رمز یک‌بارمصرف";
   static const otp = "رمز پویا";
 
-  static const amountHint = "e.g. 500000";
+  static const amountHint = "مثلاً ۵۰۰۰۰۰";
   static const passwordHint = "رمز یک‌بارمصرف را وارد کنید";
   static const verificationCode = "کد تأیید";
   static const verificationCodeHint = "کد ارسال‌شده را وارد کنید";

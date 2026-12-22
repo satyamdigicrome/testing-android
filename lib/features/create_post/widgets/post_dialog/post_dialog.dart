@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/shared/widgets/app_sheet/app_sheet_header.dart';
 
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
@@ -8,10 +8,10 @@ import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
+/// The theme for bottom sheets and dialogs opened from [context]: gray in dark
+/// mode and white in light mode, as on Instagram.
 ThemeData popupSheetTheme(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.light
-    ? AppTheme.dark
-    : AppTheme.light;
+    AppTheme.sheet(Theme.of(context).brightness);
 
 Future<T?> showAppBottomSheet<T>(
   BuildContext context, {
@@ -29,12 +29,9 @@ Future<T?> showAppBottomSheet<T>(
     isDismissible: isDismissible,
     enableDrag: enableDrag,
     isScrollControlled: isScrollControlled,
-    showDragHandle: showDragHandle,
     backgroundColor: AppColors.transparent,
     constraints: const BoxConstraints(maxWidth: 560),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-    ),
+    shape: AppTheme.sheetShape,
     clipBehavior: Clip.antiAlias,
     builder: (sheetContext) {
       final theme = popupSheetTheme(context);
@@ -45,7 +42,16 @@ Future<T?> showAppBottomSheet<T>(
           child: Localizations.override(
             context: sheetContext,
             locale: const Locale('en'),
-            child: builder(sheetContext),
+            child: showDragHandle
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const AppSheetHandle(),
+                      const SizedBox(height: 12),
+                      Flexible(child: builder(sheetContext)),
+                    ],
+                  )
+                : builder(sheetContext),
           ),
         ),
       );
@@ -76,15 +82,13 @@ class PostDialog extends StatelessWidget {
     super.key,
     required this.title,
     required this.child,
-    this.icon,
     this.actions,
-    this.textDirection = TextDirection.ltr,
+    this.textDirection,
   });
   final String title;
-  final String? icon;
   final Widget child;
   final Widget? actions;
-  final TextDirection textDirection;
+  final TextDirection? textDirection;
 
   @override
   Widget build(BuildContext context) {
@@ -97,35 +101,12 @@ class PostDialog extends StatelessWidget {
         maxHeight: (available * .94).clamp(0, double.infinity),
       ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 42,
-              height: 2,
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-            const SizedBox(height: 24),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Flexible(
-                  child: Text(
-                    title,
-                    textDirection: textDirection,
-                    textAlign: TextAlign.right,
-                    style: Theme.of(context).textTheme.titleLarge
-                        ?.copyWith(fontWeight: AppTextStyles.semiBold),
-                  ),
-                ),
-                if (icon != null) ...[
-                  const SizedBox(width: 8),
-                  AppIcon(icon!, size: 22),
-                ],
-              ],
-            ),
-            const SizedBox(height: 22),
+            // Instagram's sheet top: the handle and the title in the middle.
+            AppSheetHeader(title: title, textDirection: textDirection),
             child,
             if (actions != null) ...[const SizedBox(height: 24), actions!],
           ],
@@ -207,19 +188,16 @@ class PostChoiceDialog<T> extends StatelessWidget {
     required this.values,
     required this.label,
     this.selected,
-    this.icon,
     this.tall = false,
   });
   final String title;
   final List<T> values;
   final String Function(T) label;
   final T? selected;
-  final String? icon;
   final bool tall;
   @override
   Widget build(BuildContext context) => PostDialog(
     title: title,
-    icon: icon,
     child: SizedBox(
       height: tall ? MediaQuery.sizeOf(context).height * .7 : null,
       child: ListView(

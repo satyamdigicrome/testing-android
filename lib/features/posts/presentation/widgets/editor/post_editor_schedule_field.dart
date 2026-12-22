@@ -6,6 +6,7 @@ import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
 import 'package:hywork/shared/models/post/post_attributes.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 import 'package:hywork/shared/widgets/calendar/app_calendar.dart';
 
 class PostEditorScheduleField extends StatefulWidget {
@@ -27,10 +28,8 @@ class _PostEditorScheduleFieldState extends State<PostEditorScheduleField> {
       lastDate: DateTime(now.year + 100),
     );
     if (date == null || !mounted) return null;
-    final time = await showTimePicker(
+    final time = await showAppTimePicker(
       context: context,
-      builder: (context, child) =>
-          Directionality(textDirection: TextDirection.ltr, child: child!),
       initialTime: TimeOfDay.fromDateTime(initial ?? now),
     );
     if (time == null) return null;
@@ -53,94 +52,94 @@ class _PostEditorScheduleFieldState extends State<PostEditorScheduleField> {
         : null;
   }
 
-  String _label(BuildContext context, String title, DateTime? value) {
+  String _label(String title, DateTime? value) {
     if (value == null) return title;
     return AppStrings.persianDigits(
-      '$title: ${formatSolarDate(value)} · ${TimeOfDay.fromDateTime(value).format(context)}',
+      '$title: ${formatSolarDate(value)} · ${formatClockTime(TimeOfDay.fromDateTime(value))}',
     );
   }
 
   @override
-  Widget build(
-    BuildContext context,
-  ) => BlocBuilder<PostEditorFieldsCubit, PostEditorFieldsState>(
-    bloc: _fields,
-    builder: (context, state) => FormField<bool>(
-      validator: _validate,
-      onSaved: (_) => context.read<CreatePostCubit>().setSchedule(
-        _fields.state.startsAt == null || _fields.state.endsAt == null
-            ? null
-            : PostSchedule(
-                startsAt: _fields.state.startsAt!,
-                endsAt: _fields.state.endsAt!,
+  Widget build(BuildContext context) =>
+      BlocBuilder<PostEditorFieldsCubit, PostEditorFieldsState>(
+        bloc: _fields,
+        builder: (context, state) => FormField<bool>(
+          validator: _validate,
+          onSaved: (_) => context.read<CreatePostCubit>().setSchedule(
+            _fields.state.startsAt == null || _fields.state.endsAt == null
+                ? null
+                : PostSchedule(
+                    startsAt: _fields.state.startsAt!,
+                    endsAt: _fields.state.endsAt!,
+                  ),
+          ),
+          builder: (field) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                ProfilePostStrings.schedule,
+                style: Theme.of(context).textTheme.titleMedium,
+                textDirection: TextDirection.ltr,
+                textAlign: TextAlign.right,
               ),
-      ),
-      builder: (field) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            ProfilePostStrings.schedule,
-            style: Theme.of(context).textTheme.titleMedium,
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.right,
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton(
-            onPressed: () async {
-              final value = await _pick(_fields.state.startsAt);
-              if (value != null && mounted) {
-                _fields.start(value);
-                field.didChange(true);
-              }
-            },
-            child: Text(
-              _label(context, ProfilePostStrings.start, _fields.state.startsAt),
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.right,
-            ),
-          ),
-          OutlinedButton(
-            onPressed: () async {
-              final value = await _pick(
-                _fields.state.endsAt ?? _fields.state.startsAt,
-              );
-              if (value != null && mounted) {
-                _fields.end(value);
-                field.didChange(true);
-              }
-            },
-            child: Text(
-              _label(context, ProfilePostStrings.end, _fields.state.endsAt),
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.right,
-            ),
-          ),
-          if (_fields.state.startsAt != null || _fields.state.endsAt != null)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(
-                onPressed: () {
-                  _fields.clearSchedule();
-                  field.didChange(true);
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: () async {
+                  final value = await _pick(_fields.state.startsAt);
+                  if (value != null && mounted) {
+                    _fields.start(value);
+                    field.didChange(true);
+                  }
                 },
-                child: const Text(
-                  ProfilePostStrings.clearSchedule,
+                child: Text(
+                  _label(ProfilePostStrings.start, _fields.state.startsAt),
                   textDirection: TextDirection.ltr,
                   textAlign: TextAlign.right,
                 ),
               ),
-            ),
-          if (field.hasError)
-            Text(
-              field.errorText!,
-              style: AppTextStyles.inherit.copyWith(
-                color: Theme.of(context).colorScheme.error,
+              OutlinedButton(
+                onPressed: () async {
+                  final value = await _pick(
+                    _fields.state.endsAt ?? _fields.state.startsAt,
+                  );
+                  if (value != null && mounted) {
+                    _fields.end(value);
+                    field.didChange(true);
+                  }
+                },
+                child: Text(
+                  _label(ProfilePostStrings.end, _fields.state.endsAt),
+                  textDirection: TextDirection.ltr,
+                  textAlign: TextAlign.right,
+                ),
               ),
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.right,
-            ),
-        ],
-      ),
-    ),
-  );
+              if (_fields.state.startsAt != null ||
+                  _fields.state.endsAt != null)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () {
+                      _fields.clearSchedule();
+                      field.didChange(true);
+                    },
+                    child: const Text(
+                      ProfilePostStrings.clearSchedule,
+                      textDirection: TextDirection.ltr,
+                      textAlign: TextAlign.right,
+                    ),
+                  ),
+                ),
+              if (field.hasError)
+                Text(
+                  field.errorText!,
+                  style: AppTextStyles.inherit.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                  textDirection: typingDirectionOf(field.errorText!),
+                  textAlign: TextAlign.right,
+                ),
+            ],
+          ),
+        ),
+      );
 }

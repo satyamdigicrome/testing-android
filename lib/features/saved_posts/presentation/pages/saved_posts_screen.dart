@@ -97,7 +97,7 @@ class SavedPostsScreen extends StatelessWidget {
                                           : SavedPostsStrings.saveFailed,
                                       textAlign: TextAlign.right,
                                       style: AppTextStyles.body,
-                                      textDirection: TextDirection.ltr,
+                                      textDirection: TextDirection.rtl,
                                     ),
                                     TextButton(
                                       onPressed: state.loading || state.saving
@@ -135,7 +135,7 @@ class SavedPostsScreen extends StatelessWidget {
                                       SavedPostsStrings.emptyHelp,
                                       textAlign: TextAlign.center,
                                       style: AppTextStyles.body,
-                                      textDirection: TextDirection.ltr,
+                                      textDirection: TextDirection.rtl,
                                     ),
                                   ],
                                 ),

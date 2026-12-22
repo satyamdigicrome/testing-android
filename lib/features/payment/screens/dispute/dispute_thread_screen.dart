@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
+import 'package:hywork/core/localization/strings/photo_strings.dart';
 import 'package:hywork/core/localization/strings/receipt_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/orders/data/api_orders_repository.dart';
 import 'package:hywork/features/orders/domain/backend_dispute.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
+import 'package:hywork/shared/widgets/photo_attachments/photo_attachments.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class DisputeThreadScreen extends StatefulWidget {
   const DisputeThreadScreen({
@@ -25,7 +28,8 @@ class DisputeThreadScreen extends StatefulWidget {
 class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
   final _message = TextEditingController();
   BackendDisputeDetail? _dispute;
-  bool _loading = true, _error = false, _sending = false;
+  final _photos = <PhotoAttachment>[];
+  bool _loading = true, _error = false, _sending = false, _picking = false;
 
   @override
   void initState() {
@@ -60,20 +64,41 @@ class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
     }
   }
 
+  Future<void> _addPhotos() async {
+    if (_sending || _picking) return;
+    setState(() => _picking = true);
+    try {
+      final photos = await pickPhotoAttachments(
+        remaining: ApiOrdersRepository.disputePhotosMax - _photos.length,
+      );
+      if (mounted) setState(() => _photos.addAll(photos));
+    } catch (_) {
+      if (mounted) AppToast.warning(context, PhotoStrings.pickFailed);
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
+  }
+
   Future<void> _send() async {
     final text = _message.text.trim();
-    if (_sending || text.isEmpty) return;
+    if (_sending || _picking || (text.isEmpty && _photos.isEmpty)) return;
     FocusScope.of(context).unfocus();
     setState(() => _sending = true);
     try {
+      final photos = await uploadPhotoAttachments(
+        _photos,
+        widget.api.uploadDisputePhoto,
+      );
       final updated = await widget.api.sendDisputeMessage(
         widget.disputeId,
         message: text,
+        photos: photos,
       );
       if (!mounted) return;
       _message.clear();
       setState(() {
         _dispute = updated;
+        _photos.clear();
         _sending = false;
       });
     } on OrdersApiException catch (error) {
@@ -104,7 +129,7 @@ class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
             ReceiptStrings.dispute,
             style: AppTextStyles.pageTitle,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
           ),
         ),
         actions: [
@@ -137,7 +162,7 @@ class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
                               child: Text(
                                 ReceiptStrings.disputeNoMessages,
                                 textAlign: TextAlign.center,
-                                textDirection: TextDirection.ltr,
+                                textDirection: TextDirection.rtl,
                               ),
                             ),
                           for (final message in dispute.messages)
@@ -149,8 +174,13 @@ class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
                   if (dispute.canReply)
                     _Composer(
                       controller: _message,
+                      photos: _photos,
                       sending: _sending,
+                      picking: _picking,
                       onSend: _send,
+                      onAddPhotos: _addPhotos,
+                      onRemovePhoto: (photo) =>
+                          setState(() => _photos.remove(photo)),
                     )
                   else
                     const Padding(
@@ -158,7 +188,7 @@ class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
                       child: Text(
                         ReceiptStrings.disputeReplyClosed,
                         textAlign: TextAlign.center,
-                        textDirection: TextDirection.ltr,
+                        textDirection: TextDirection.rtl,
                       ),
                     ),
                 ],
@@ -192,12 +222,12 @@ class _Summary extends StatelessWidget {
           Row(
             children: [
               _StatusChip(dispute: dispute),
-              const Spacer(),
-              Flexible(
+              const SizedBox(width: 12),
+              Expanded(
                 child: Text(
                   ReceiptStrings.disputeOrder(dispute.order.orderNumber),
                   textAlign: TextAlign.right,
-                  textDirection: TextDirection.ltr,
+                  textDirection: TextDirection.rtl,
                   style: AppTextStyles.bodyEmphasis,
                 ),
               ),
@@ -208,21 +238,21 @@ class _Summary extends StatelessWidget {
             Text(
               dispute.order.title!,
               textAlign: TextAlign.right,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
             ),
           ],
           const SizedBox(height: 12),
           const Text(
             ReceiptStrings.disputeReason,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
             style: AppTextStyles.bodyEmphasis,
           ),
           const SizedBox(height: 4),
           Text(
             dispute.reason,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
           ),
           if (dispute.photos.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -233,14 +263,14 @@ class _Summary extends StatelessWidget {
             Text(
               decision,
               textAlign: TextAlign.right,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
               style: AppTextStyles.bodyEmphasis,
             ),
             if (dispute.decisionNote != null)
               Text(
                 dispute.decisionNote!,
                 textAlign: TextAlign.right,
-                textDirection: TextDirection.ltr,
+                textDirection: TextDirection.rtl,
               ),
           ],
         ],
@@ -276,7 +306,7 @@ class _StatusChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        textDirection: TextDirection.ltr,
+        textDirection: TextDirection.rtl,
         style: TextStyle(color: color, fontSize: 13),
       ),
     );
@@ -330,7 +360,7 @@ class _MessageBubble extends StatelessWidget {
               Text(
                 name,
                 textAlign: TextAlign.right,
-                textDirection: TextDirection.ltr,
+                textDirection: TextDirection.rtl,
                 style: AppTextStyles.bodyEmphasis.copyWith(fontSize: 13),
               ),
               if (message.message.isNotEmpty) ...[
@@ -338,7 +368,7 @@ class _MessageBubble extends StatelessWidget {
                 Text(
                   message.message,
                   textAlign: TextAlign.right,
-                  textDirection: TextDirection.ltr,
+                  textDirection: TextDirection.rtl,
                 ),
               ],
               if (message.photos.isNotEmpty) ...[
@@ -350,7 +380,11 @@ class _MessageBubble extends StatelessWidget {
                 stamp,
                 textAlign: TextAlign.right,
                 textDirection: TextDirection.ltr,
-                style: TextStyle(fontSize: 11, color: scheme.outline),
+                style: TextStyle(
+                  fontFamily: AppTextStyles.latinDigitsFontFamily,
+                  fontSize: 11,
+                  color: scheme.onSurface.withValues(alpha: .6),
+                ),
               ),
             ],
           ),
@@ -382,7 +416,7 @@ class _Photos extends StatelessWidget {
               errorBuilder: (_, _, _) => const SizedBox(
                 width: 80,
                 height: 80,
-                child: Icon(Icons.broken_image_outlined),
+                child: AppIcon(AppIcons.imageUnavailable),
               ),
             ),
           ),
@@ -394,45 +428,79 @@ class _Photos extends StatelessWidget {
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.controller,
+    required this.photos,
     required this.sending,
+    required this.picking,
     required this.onSend,
+    required this.onAddPhotos,
+    required this.onRemovePhoto,
   });
 
   final TextEditingController controller;
+  final List<PhotoAttachment> photos;
   final bool sending;
+  final bool picking;
   final VoidCallback onSend;
+  final VoidCallback onAddPhotos;
+  final ValueChanged<PhotoAttachment> onRemovePhoto;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            tooltip: ReceiptStrings.disputeSend,
-            onPressed: sending ? null : onSend,
-            icon: sending
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.send_rounded),
-          ),
-          Expanded(
-            child: TextField(
-              controller: controller,
-              enabled: !sending,
-              minLines: 1,
-              maxLines: 4,
-              maxLength: ApiOrdersRepository.disputeMessageMax,
-              textAlign: TextAlign.right,
-              textDirection: TextDirection.ltr,
-              decoration: const InputDecoration(
-                hintText: ReceiptStrings.disputeMessageHint,
-                counterText: '',
+          if (photos.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: PhotoAttachmentStrip(
+                photos: photos,
+                onRemove: sending ? null : onRemovePhoto,
               ),
             ),
+          Row(
+            children: [
+              IconButton(
+                tooltip: ReceiptStrings.disputeSend,
+                onPressed: sending || picking ? null : onSend,
+                icon: sending
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const AppIcon(AppIcons.send),
+              ),
+              IconButton(
+                tooltip: PhotoStrings.add,
+                onPressed:
+                    sending ||
+                        picking ||
+                        photos.length >= ApiOrdersRepository.disputePhotosMax
+                    ? null
+                    : onAddPhotos,
+                icon: const AppIcon(AppIcons.image, size: 22),
+              ),
+              Expanded(
+                child: TypingDirection(
+                  controller: controller,
+                  builder: (context, controller, direction) => TextField(
+                    controller: controller,
+                    enabled: !sending,
+                    minLines: 1,
+                    maxLines: 4,
+                    maxLength: ApiOrdersRepository.disputeMessageMax,
+                    textAlign: TextAlign.right,
+                    textDirection: direction,
+                    decoration: const InputDecoration(
+                      hintText: ReceiptStrings.disputeMessageHint,
+                      counterText: '',
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -453,7 +521,7 @@ class _ErrorView extends StatelessWidget {
           const Text(
             ReceiptStrings.disputeLoadFailed,
             textAlign: TextAlign.center,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
           ),
           const SizedBox(height: 10),
           TextButton(onPressed: onRetry, child: const Text(AppStrings.retry)),

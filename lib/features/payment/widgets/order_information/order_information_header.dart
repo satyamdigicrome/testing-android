@@ -6,6 +6,7 @@ import 'package:hywork/core/localization/strings/cart_strings.dart';
 import 'package:hywork/core/localization/strings/order_information_strings.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/shared/widgets/app_header_title/app_header_title.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class OrderInformationHeader extends StatelessWidget
@@ -36,9 +37,16 @@ class OrderInformationHeader extends StatelessWidget
       borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
     ),
     clipBehavior: Clip.antiAlias,
-    title: Align(
-      alignment: Alignment.centerRight,
-      child: const Text(
+    titleSpacing: AppHeaderTitle.spacing,
+    title: AppHeaderTitle(
+      buttons: [
+        IconButton(
+          tooltip: chargesTooltip,
+          onPressed: onCharges,
+          icon: const AppIcon(AppIcons.more, size: 22, color: AppColors.white),
+        ),
+      ],
+      title: const Text(
         OrderInformationStrings.title,
         style: AppTextStyles.pageTitle,
         textAlign: TextAlign.right,
@@ -47,12 +55,6 @@ class OrderInformationHeader extends StatelessWidget
     ),
     centerTitle: false,
     actions: [
-      IconButton(
-        tooltip: chargesTooltip,
-        onPressed: onCharges,
-        icon: const AppIcon(AppIcons.more, size: 22, color: AppColors.white),
-      ),
-
       IconButton(
         tooltip: AppStrings.back,
         onPressed: onBack,

@@ -116,7 +116,7 @@ class _ProfileBirthFieldState extends State<ProfileBirthField> {
       hintText: ProfileEditStrings.birthHint,
       hintTextDirection: TextDirection.ltr,
       hintStyle: AppTextStyles.caption.copyWith(
-        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .4),
+        color: Theme.of(context).hintColor,
       ),
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

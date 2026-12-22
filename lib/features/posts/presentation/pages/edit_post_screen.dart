@@ -63,7 +63,10 @@ class _BackendEditPostScreenState extends State<BackendEditPostScreen> {
         return Scaffold(
           appBar: _editPostAppBar(context),
           body: const Center(
-            child: Text('بارگذاری این پست برای ویرایش ممکن نشد.'),
+            child: Text(
+              'بارگذاری این پست برای ویرایش ممکن نشد.',
+              textDirection: TextDirection.rtl,
+            ),
           ),
         );
       }
@@ -75,7 +78,10 @@ class _BackendEditPostScreenState extends State<BackendEditPostScreen> {
         return Scaffold(
           appBar: _editPostAppBar(context),
           body: const Center(
-            child: Text('بارگذاری این پست برای ویرایش ممکن نشد.'),
+            child: Text(
+              'بارگذاری این پست برای ویرایش ممکن نشد.',
+              textDirection: TextDirection.rtl,
+            ),
           ),
         );
       }

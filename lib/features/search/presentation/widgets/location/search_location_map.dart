@@ -1,11 +1,16 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/location_strings.dart';
+import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/create_post/widgets/address_dialog/location_map.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
+import 'package:hywork/features/posts/presentation/widgets/common/seller_avatar.dart';
+import 'package:hywork/features/search/data/search_catalog.dart';
 import 'package:hywork/shared/cubits/map_tiles_cubit.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:latlong2/latlong.dart';
@@ -157,16 +162,22 @@ class _SearchLocationMapState extends State<SearchLocationMap> {
                 ),
                 MarkerLayer(
                   markers: [
-                    for (final post in widget.posts)
+                    // The selected pin last, so it is drawn on top.
+                    for (final post in [
+                      ...widget.posts.where((p) => p.id != widget.selectedId),
+                      ...widget.posts.where((p) => p.id == widget.selectedId),
+                    ])
                       if (_pointFor(post) case final point?)
                         Marker(
                           point: point,
-                          width: 36,
-                          height: 44,
+                          width: _SellerPin.width,
+                          height: _SellerPin.height,
                           alignment: Alignment.topCenter,
                           child: GestureDetector(
                             onTap: () => widget.onMarkerTap(post.id),
-                            child: _LocationPin(
+                            child: _SellerPin(
+                              avatar: SearchCatalog.sellerFor(post)?.avatarAsset ?? '',
+                              name: SearchCatalog.sellerFor(post)?.name ?? post.title,
                               selected: post.id == widget.selectedId,
                             ),
                           ),
@@ -210,6 +221,7 @@ class _SearchLocationMapState extends State<SearchLocationMap> {
                       LocationStrings.mapUnavailable,
                       style: AppTextStyles.helper,
                       textAlign: TextAlign.center,
+                      textDirection: TextDirection.rtl,
                     ),
                   ),
                 ),
@@ -221,47 +233,81 @@ class _SearchLocationMapState extends State<SearchLocationMap> {
   }
 }
 
-class _LocationPin extends StatelessWidget {
-  const _LocationPin({required this.selected});
+/// The seller's round photo with a short point below it. The point's tip is
+/// the bottom centre of the box, so place it with `Alignment.topCenter`.
+class _SellerPin extends StatelessWidget {
+  const _SellerPin({
+    required this.avatar,
+    required this.name,
+    required this.selected,
+  });
 
+  static const width = 50.0;
+  static const height = 60.0;
+  static const _tail = 9.0;
+
+  final String avatar, name;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected
-        ? Theme.of(context).colorScheme.primary
-        : const Color(0xFF2F80ED);
+    final ring = selected ? AppColors.black : AppColors.white;
+    final border = selected ? 3.5 : 2.5;
     return SizedBox(
-      width: 36,
-      height: 44,
+      width: width,
+      height: height,
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
-          Icon(
-            Icons.location_on,
-            size: selected ? 40 : 36,
-            color: color,
-            shadows: const [
-              Shadow(
-                blurRadius: 4,
-                color: Color(0x66000000),
-                offset: Offset(0, 1),
-              ),
-            ],
-          ),
           Positioned(
-            top: selected ? 11 : 10,
-            child: Container(
-              width: selected ? 9 : 8,
-              height: selected ? 9 : 8,
-              decoration: BoxDecoration(
-                color: selected ? Colors.white : const Color(0xFF111111),
-                shape: BoxShape.circle,
-              ),
+            bottom: 0,
+            child: CustomPaint(
+              size: const Size(16, _tail + 2),
+              painter: _PinTailPainter(ring),
+            ),
+          ),
+          Container(
+            width: width,
+            height: width,
+            padding: EdgeInsets.all(border),
+            decoration: BoxDecoration(
+              color: ring,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.black.withValues(alpha: .35),
+                  blurRadius: 5,
+                  offset: const Offset(0, 1.5),
+                ),
+              ],
+            ),
+            child: SellerAvatar(
+              asset: avatar,
+              name: name,
+              size: width - border * 2,
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _PinTailPainter extends CustomPainter {
+  const _PinTailPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = ui.Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close();
+    canvas.drawPath(path, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_PinTailPainter old) => old.color != color;
 }

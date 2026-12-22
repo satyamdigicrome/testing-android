@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:hywork/core/network/realtime/realtime_socket_client.dart';
+import 'package:hywork/core/security/account_storage/account_storage.dart';
 import 'package:hywork/features/chat/data/api_chats_repository.dart';
+import 'package:hywork/features/chat/data/hidden_messages_store.dart';
 import 'package:hywork/features/chat/services/device_voice_recorder.dart';
 import 'package:hywork/features/chat/services/just_audio_chat_player.dart';
 import 'package:hywork/features/chat/services/local_chat_media_store.dart';
@@ -23,6 +25,7 @@ class ConversationBlocScope extends StatelessWidget {
     required this.child,
     this.repository,
     this.mediaStore,
+    this.hidden,
     this.voiceRecorder,
     this.audioPlayer,
     this.recordingClock,
@@ -36,6 +39,7 @@ class ConversationBlocScope extends StatelessWidget {
   final Widget child;
   final ApiChatsRepository? repository;
   final ChatMediaStore? mediaStore;
+  final HiddenMessagesStore? hidden;
   final VoiceRecorder? voiceRecorder;
   final ChatAudioPlayer? audioPlayer;
   final DateTime Function()? recordingClock;
@@ -43,6 +47,11 @@ class ConversationBlocScope extends StatelessWidget {
   final bool Function()? isCurrentAccount;
   final String? Function()? currentUserId;
   final VoidCallback? onMarkedRead;
+
+  static HiddenMessagesStore? _hiddenMessages(String? userId) =>
+      userId == null || userId.isEmpty
+      ? null
+      : HiddenMessagesStore(() => AccountStorage(userId).directory());
 
   @override
   Widget build(BuildContext context) {
@@ -65,6 +74,7 @@ class ConversationBlocScope extends StatelessWidget {
             conversationId: conversationId,
             repository: repository ?? context.read<ApiChatsRepository>(),
             mediaStore: mediaStore ?? LocalChatMediaStore(),
+            hidden: hidden ?? _hiddenMessages(userId()),
             profiles: profiles ?? context.read<ApiPublicProfileRepository?>(),
             isCurrentAccount: current,
             currentUserId: userId,

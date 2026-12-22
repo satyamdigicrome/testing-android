@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:hywork/core/localization/strings/photo_strings.dart';
 import 'package:hywork/core/network/api_client/api_client.dart';
 import 'package:hywork/core/security/secure_token/secure_token.dart';
 import 'package:hywork/features/cart/domain/backend_cart.dart';
@@ -285,20 +286,21 @@ class ApiOrdersRepository {
     return _parseDispute(response);
   }
 
-  Future<String> uploadDisputePhoto(File file) async {
+  Future<String> uploadDisputePhoto(File file) =>
+      uploadPhoto(file, purpose: 'dispute');
+
+  Future<String> uploadPhoto(File file, {required String purpose}) async {
     if (!await file.exists()) {
-      throw const OrdersApiException('The photo file is missing.');
+      throw const OrdersApiException(PhotoStrings.missing);
     }
     final length = await file.length();
     if (length <= 0 || length > 5 * 1024 * 1024) {
-      throw const OrdersApiException('Each photo must be 5 MB or smaller.');
+      throw const OrdersApiException(PhotoStrings.tooLarge);
     }
     final name = p.basename(file.path);
     final ext = p.extension(name).toLowerCase().replaceFirst('.', '');
     if (!const {'jpg', 'jpeg', 'png', 'webp'}.contains(ext)) {
-      throw const OrdersApiException(
-        'Only JPG, PNG or WebP photos are allowed.',
-      );
+      throw const OrdersApiException(PhotoStrings.unsupported);
     }
     final format = ext == 'jpg' ? 'jpeg' : ext;
     final token = await _token();
@@ -309,7 +311,7 @@ class ApiOrdersRepository {
         contentType: DioMediaType('image', format),
       );
       return client.postMultipart(
-        'uploads?purpose=dispute',
+        'uploads?purpose=$purpose',
         token: token,
         data: FormData.fromMap({'file': multipart}),
       );

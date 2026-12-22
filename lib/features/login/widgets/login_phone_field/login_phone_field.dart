@@ -2,6 +2,9 @@ import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hywork/core/localization/strings/auth_strings.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/app_field_error.dart';
 
 class LoginPhoneField extends StatelessWidget {
   const LoginPhoneField({
@@ -20,7 +23,7 @@ class LoginPhoneField extends StatelessWidget {
     child: TextFormField(
       controller: controller,
       textAlign: TextAlign.right,
-      textDirection: TextDirection.ltr,
+      textDirection: TextDirection.rtl,
       keyboardType: TextInputType.phone,
       textInputAction: TextInputAction.done,
       autofillHints: const [AutofillHints.telephoneNumberNational],
@@ -30,13 +33,14 @@ class LoginPhoneField extends StatelessWidget {
       validator: (value) => value == null || value.trim().isEmpty
           ? AuthStrings.phoneRequired
           : null,
+      errorBuilder: (_, message) => AppFieldError(message),
       onFieldSubmitted: (_) => onSubmitted(),
       onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       decoration: InputDecoration(
         hintText: AuthStrings.mobileHint,
-        hintTextDirection: TextDirection.ltr,
+        hintTextDirection: TextDirection.rtl,
         contentPadding: const EdgeInsets.symmetric(vertical: 18),
-        suffixIcon: const Icon(Icons.phone_iphone_outlined, size: 20),
+        suffixIcon: const AppIcon(AppIcons.phone, size: 20),
         prefixIconConstraints: const BoxConstraints(
           minWidth: 100,
           maxWidth: 120,

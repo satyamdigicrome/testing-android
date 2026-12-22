@@ -24,7 +24,7 @@ class CartStorageNotice extends StatelessWidget {
           child: Text(
             CartStrings.storageError,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
             style: AppTextStyles.helper,
           ),
         ),

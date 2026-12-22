@@ -92,6 +92,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
           content: const Text(
             ProfileEditStrings.saveTextOnlyMessage,
             textAlign: TextAlign.right,
+            textDirection: TextDirection.rtl,
           ),
           actions: [
             TextButton(
@@ -192,7 +193,7 @@ class _ProfileEditScreenState extends State<ProfileEditScreen> {
                               const Text(
                                 ProfileEditStrings.loadFailed,
                                 textAlign: TextAlign.right,
-                                textDirection: TextDirection.ltr,
+                                textDirection: TextDirection.rtl,
                               ),
                               TextButton(
                                 onPressed: () =>

@@ -6,7 +6,10 @@ import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/post_detail_strings.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
+/// The post's author in the page's app bar: ⋮ at the far left, the name and
+/// place on the right, then the avatar beside the back button.
 class PostAuthorHeader extends StatelessWidget {
   const PostAuthorHeader({
     super.key,
@@ -15,85 +18,90 @@ class PostAuthorHeader extends StatelessWidget {
     this.avatarAsset = '',
     this.onMorePressed,
     this.onProfilePressed,
-    this.onMessagePressed,
   });
+
+  /// The app bar's height with this header in it.
+  static const height = 68.0;
 
   final String name;
   final String location;
   final String avatarAsset;
   final VoidCallback? onMorePressed, onProfilePressed;
-  final VoidCallback? onMessagePressed;
 
   @override
   Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 94),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-        child: Row(
-          children: [
-            if (onMessagePressed != null)
-              IconButton(
-                onPressed: onMessagePressed,
-                tooltip: PostDetailStrings.message,
-                icon: const AppIcon(AppIcons.chat, size: 22),
-              ),
-            if (onMorePressed != null)
-              IconButton(
-                onPressed: onMorePressed,
-                tooltip: PostDetailStrings.morePostOptions,
-                icon: const AppIcon(AppIcons.more, size: 24),
-              ),
-            Expanded(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Semantics(
-                    button: onProfilePressed != null,
-                    label: onProfilePressed == null
-                        ? null
-                        : PostDetailStrings.viewSellerProfile(name),
-                    child: InkWell(
-                      onTap: onProfilePressed,
-                      child: Text(
-                        name,
-                        textDirection: TextDirection.ltr,
+    final colors = Theme.of(context).colorScheme;
+    return Row(
+      textDirection: TextDirection.ltr,
+      children: [
+        if (onMorePressed != null)
+          IconButton(
+            onPressed: onMorePressed,
+            tooltip: PostDetailStrings.morePostOptions,
+            icon: const AppIcon(AppIcons.more, size: 22),
+          ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Semantics(
+              button: onProfilePressed != null,
+              label: onProfilePressed == null
+                  ? null
+                  : PostDetailStrings.viewSellerProfile(name),
+              child: InkWell(
+                onTap: onProfilePressed,
+                borderRadius: BorderRadius.circular(8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      name,
+                      textDirection: typingDirectionOf(name),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.authorName.copyWith(
+                        fontWeight: AppTextStyles.bold,
+                        height: 1.3,
+                        color: colors.onSurface,
+                      ),
+                      textAlign: TextAlign.right,
+                    ),
+                    if (location.isNotEmpty)
+                      Text(
+                        location,
+                        textDirection: typingDirectionOf(location),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.authorName,
+                        style: AppTextStyles.badgeLabel.copyWith(
+                          height: 1.4,
+                          color: colors.onSurface.withValues(alpha: .45),
+                        ),
                         textAlign: TextAlign.right,
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    location,
-                    textDirection: TextDirection.ltr,
-                    style: AppTextStyles.label,
-                    textAlign: TextAlign.right,
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: 10),
-            Container(
-              width: 43,
-              height: 43,
-              padding: const EdgeInsets.all(3),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.authorOnline, width: 2),
-              ),
-              child: SellerAvatar(
-                asset: avatarAsset,
-                name: name,
-                onPressed: onProfilePressed,
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+        const SizedBox(width: 10),
+        Container(
+          width: 42,
+          height: 42,
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: AppColors.authorOnline, width: 2),
+          ),
+          child: SellerAvatar(
+            asset: avatarAsset,
+            name: name,
+            onPressed: onProfilePressed,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -60,7 +60,7 @@ class PostOptionsSection extends StatelessWidget {
           builder: (context, schedule) {
             final scheduleLabel = schedule == null
                 ? null
-                : '${formatSolarDate(schedule.startsAt)} · ${TimeOfDay.fromDateTime(schedule.startsAt).format(context)} – ${TimeOfDay.fromDateTime(schedule.endsAt).format(context)}';
+                : '${formatSolarDate(schedule.startsAt)} · ${formatClockTime(TimeOfDay.fromDateTime(schedule.startsAt))} – ${formatClockTime(TimeOfDay.fromDateTime(schedule.endsAt))}';
             return PostFormOptionTile(
               title: CreatePostStrings.scheduledPosts,
               label: CreatePostStrings.scheduleHint,

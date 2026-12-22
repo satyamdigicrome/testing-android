@@ -39,7 +39,7 @@ class PostEditorActions extends StatelessWidget {
                     saving
                         ? ProfilePostStrings.saving
                         : ProfilePostStrings.saveChanges,
-                    textDirection: TextDirection.ltr,
+                    textDirection: TextDirection.rtl,
                     textAlign: TextAlign.right,
                   ),
                 ),

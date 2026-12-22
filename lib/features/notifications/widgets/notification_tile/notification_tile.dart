@@ -5,6 +5,7 @@ import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 import 'package:hywork/features/notifications/models/app_notification.dart';
 import 'package:hywork/features/notifications/widgets/notification_avatar/notification_avatar.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class NotificationTile extends StatelessWidget {
   const NotificationTile({
@@ -64,7 +65,11 @@ class NotificationTile extends StatelessWidget {
                       notification.localizedTitle(
                         Localizations.localeOf(context),
                       ),
-                      textDirection: TextDirection.ltr,
+                      textDirection: typingDirectionOf(
+                        notification.localizedTitle(
+                          Localizations.localeOf(context),
+                        ),
+                      ),
                       textAlign: TextAlign.right,
                       style: AppTextStyles.bodyBold,
                     ),
@@ -73,7 +78,11 @@ class NotificationTile extends StatelessWidget {
                       notification.localizedMessage(
                         Localizations.localeOf(context),
                       ),
-                      textDirection: TextDirection.ltr,
+                      textDirection: typingDirectionOf(
+                        notification.localizedMessage(
+                          Localizations.localeOf(context),
+                        ),
+                      ),
                       textAlign: TextAlign.right,
                       style: AppTextStyles.notificationBody,
                     ),

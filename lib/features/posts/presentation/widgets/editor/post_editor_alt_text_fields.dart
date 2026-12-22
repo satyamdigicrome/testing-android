@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 import '../../cubit/post_editor_media_cubit.dart';
 
@@ -33,19 +34,22 @@ class PostEditorAltTextFields extends StatelessWidget {
             child: AppTitledField(
               title: ProfilePostStrings.altText,
               direction: TextDirection.rtl,
-              child: TextFormField(
-                initialValue: editor.state.altTexts[entry.id] ?? entry.altText,
-                textDirection: TextDirection.ltr,
-                textAlign: TextAlign.right,
-                decoration: InputDecoration(
-                  hintText: ProfilePostStrings.altTextHint,
-                  helperText: entry.name,
-                  helperMaxLines: 2,
+              child: TypingDirection(
+                initialText: editor.state.altTexts[entry.id] ?? entry.altText,
+                builder: (context, controller, direction) => TextFormField(
+                  controller: controller,
+                  textDirection: direction,
+                  textAlign: TextAlign.right,
+                  decoration: InputDecoration(
+                    hintText: ProfilePostStrings.altTextHint,
+                    helperText: entry.name,
+                    helperMaxLines: 2,
+                  ),
+                  onChanged: (value) => editor.setAltTexts({
+                    ...editor.state.altTexts,
+                    entry.id: value,
+                  }),
                 ),
-                onChanged: (value) => editor.setAltTexts({
-                  ...editor.state.altTexts,
-                  entry.id: value,
-                }),
               ),
             ),
           ),

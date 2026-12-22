@@ -49,8 +49,11 @@ class SellerOrderSheetHeader extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        Text(
-          '${ReceiptStrings.invoiceDate}: $date',
+        Text.rich(
+          TextSpan(
+            text: '${ReceiptStrings.invoiceDate}: ',
+            children: [TextSpan(text: date, style: AppTextStyles.latinDigits)],
+          ),
           textAlign: TextAlign.right,
           textDirection: TextDirection.ltr,
           style: AppTextStyles.helper,

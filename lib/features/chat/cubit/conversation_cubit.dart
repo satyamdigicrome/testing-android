@@ -11,10 +11,12 @@ import 'package:hywork/core/network/realtime/realtime_connection_state.dart';
 import 'package:hywork/core/network/realtime/realtime_events.dart';
 import 'package:hywork/core/network/realtime/realtime_socket_client.dart';
 import 'package:hywork/features/chat/data/api_chats_repository.dart';
-import 'package:hywork/features/chat/models/backend_chat.dart';
 import 'package:hywork/features/chat/data/backend_chat_mapper.dart';
-import 'package:hywork/features/chat/utils/chat_sync.dart';
+import 'package:hywork/features/chat/data/hidden_messages_store.dart';
+import 'package:hywork/features/chat/models/backend_chat.dart';
 import 'package:hywork/features/chat/models/chat_message.dart';
+import 'package:hywork/features/chat/models/chat_quote.dart';
+import 'package:hywork/features/chat/utils/chat_sync.dart';
 import 'package:hywork/features/chat/services/chat_media_store.dart';
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
@@ -23,6 +25,9 @@ import 'package:hywork/features/profile/data/api_public_profile_repository.dart'
 class ConversationState {
   const ConversationState({
     this.messages = const [],
+    this.outbox = const [],
+    this.pendingReactions = const {},
+    this.replyTo,
     this.loading = false,
     this.loadingMore = false,
     this.refreshing = false,
@@ -33,7 +38,6 @@ class ConversationState {
     this.warnings = const [],
     this.hasMore = false,
     this.nextBefore,
-    this.sending = false,
     this.sendingMedia = false,
     this.selectionMode = false,
     this.emojiVisible = false,
@@ -45,6 +49,15 @@ class ConversationState {
   });
 
   final List<ChatMessage> messages;
+
+  /// Messages of this phone the server does not have yet.
+  final List<ChatMessage> outbox;
+
+  /// Reactions being sent, by message. Null is one being taken back.
+  final Map<String, String?> pendingReactions;
+
+  /// The message the next one replies to.
+  final ChatMessage? replyTo;
   final bool loading;
   final bool loadingMore;
   final bool refreshing;
@@ -55,7 +68,6 @@ class ConversationState {
   final List<BackendChatWarning> warnings;
   final bool hasMore;
   final String? nextBefore;
-  final bool sending;
   final bool sendingMedia;
   final bool selectionMode;
   final bool emojiVisible;
@@ -68,6 +80,7 @@ class ConversationState {
   List<ChatMessage> get visibleMessages => [
     for (final message in messages)
       if (!message.deleted) message,
+    ...outbox,
   ];
 
   String? get restrictionLabel =>
@@ -75,6 +88,10 @@ class ConversationState {
 
   ConversationState copyWith({
     List<ChatMessage>? messages,
+    List<ChatMessage>? outbox,
+    Map<String, String?>? pendingReactions,
+    ChatMessage? replyTo,
+    bool clearReplyTo = false,
     bool? loading,
     bool? loadingMore,
     bool? refreshing,
@@ -87,7 +104,6 @@ class ConversationState {
     bool? hasMore,
     String? nextBefore,
     bool clearNextBefore = false,
-    bool? sending,
     bool? sendingMedia,
     bool? selectionMode,
     bool? emojiVisible,
@@ -99,6 +115,9 @@ class ConversationState {
     bool? peerTyping,
   }) => ConversationState(
     messages: messages ?? this.messages,
+    outbox: outbox ?? this.outbox,
+    pendingReactions: pendingReactions ?? this.pendingReactions,
+    replyTo: clearReplyTo ? null : (replyTo ?? this.replyTo),
     loading: loading ?? this.loading,
     loadingMore: loadingMore ?? this.loadingMore,
     refreshing: refreshing ?? this.refreshing,
@@ -111,7 +130,6 @@ class ConversationState {
     warnings: warnings ?? this.warnings,
     hasMore: hasMore ?? this.hasMore,
     nextBefore: clearNextBefore ? null : (nextBefore ?? this.nextBefore),
-    sending: sending ?? this.sending,
     sendingMedia: sendingMedia ?? this.sendingMedia,
     selectionMode: selectionMode ?? this.selectionMode,
     emojiVisible: emojiVisible ?? this.emojiVisible,
@@ -130,6 +148,7 @@ class ConversationCubit extends Cubit<ConversationState> {
     required this.isCurrentAccount,
     required this.currentUserId,
     this.mediaStore,
+    this.hidden,
     this.profiles,
     this.onMarkedRead,
     this.realtime,
@@ -139,7 +158,7 @@ class ConversationCubit extends Cubit<ConversationState> {
   }) : super(const ConversationState(loading: true)) {
     _bindRealtime();
     if (isCurrentAccount()) {
-      unawaited(load());
+      unawaited(_start());
     } else {
       emit(const ConversationState());
     }
@@ -150,6 +169,7 @@ class ConversationCubit extends Cubit<ConversationState> {
   final bool Function() isCurrentAccount;
   final String? Function() currentUserId;
   final ChatMediaStore? mediaStore;
+  final HiddenMessagesStore? hidden;
   final ApiPublicProfileRepository? profiles;
   final void Function()? onMarkedRead;
   final RealtimeSocketClient? realtime;
@@ -161,7 +181,7 @@ class ConversationCubit extends Cubit<ConversationState> {
   static const _pageSize = 30;
 
   int _loadRevision = 0;
-  int _sendVersion = 0;
+  int _localIds = 0;
   int _pollGeneration = 0;
   int _pollFailures = 0;
   Future<void>? _loadMoreInFlight;
@@ -185,7 +205,23 @@ class ConversationCubit extends Cubit<ConversationState> {
 
   final Set<String> _locallyDeleted = {};
 
+  /// Messages go out one at a time so that they arrive in order.
+  Future<void> _sendQueue = Future.value();
+  final List<ChatAttachment> _preparedPhotos = [];
+
+  /// Messages that failed after their chat was left, to show on its return.
+  static final Map<String, List<ChatMessage>> _unsent = {};
+
+  String get _unsentKey => '${currentUserId()}|$conversationId';
+
   String? _gapResumeBefore;
+
+  Future<void> _start() async {
+    final unsent = _unsent.remove(_unsentKey);
+    if (unsent != null) emit(state.copyWith(outbox: unsent));
+    _locallyDeleted.addAll(await hidden?.read() ?? const {});
+    await load();
+  }
 
   bool get _isActive =>
       !isClosed &&
@@ -318,13 +354,18 @@ class ConversationCubit extends Cubit<ConversationState> {
 
   void _applySocketMessage(BackendChatMessage backend) {
     if (isClosed || !isCurrentAccount()) return;
-    final mapped = chatMessageFromBackend(backend);
+    final received = _claimOutbox([chatMessageFromBackend(backend)]);
+    final mapped = received.messages.single;
     final before = state.messages;
-    final merged = _mergeMessages(existing: before, incoming: [mapped]);
+    final merged = _mergeMessages(
+      existing: before,
+      incoming: received.messages,
+    );
     if (!_sameMessages(before, merged)) {
       emit(
         state.copyWith(
           messages: merged,
+          outbox: received.outbox,
           loading: false,
           refreshing: false,
           clearError: true,
@@ -431,12 +472,7 @@ class ConversationCubit extends Cubit<ConversationState> {
   }
 
   bool get canSend =>
-      !isClosed &&
-      state.canSend &&
-      !state.blocked &&
-      !state.sending &&
-      !state.sendingMedia &&
-      isCurrentAccount();
+      !isClosed && state.canSend && !state.blocked && isCurrentAccount();
 
   ChatMessage? get latestMessage {
     for (var i = state.messages.length - 1; i >= 0; i--) {
@@ -522,6 +558,7 @@ class ConversationCubit extends Cubit<ConversationState> {
     _typingHeartbeat?.cancel();
     _typingHeartbeat = null;
     _composerTyping = false;
+    _keepUnsent();
     await _realtimeEvents?.cancel();
     await _realtimeStates?.cancel();
     _realtimeEvents = null;
@@ -690,14 +727,16 @@ class ConversationCubit extends Cubit<ConversationState> {
         return false;
       }
 
+      final received = _claimOutbox(fill.messages);
       final merged = _mergeMessages(
         existing: state.messages,
-        incoming: fill.messages,
+        incoming: received.messages,
       );
       if (!_sameMessages(before, merged)) {
         emit(
           state.copyWith(
             messages: merged,
+            outbox: received.outbox,
             loading: false,
             refreshing: false,
             clearError: true,
@@ -951,150 +990,295 @@ class ConversationCubit extends Cubit<ConversationState> {
     }
   }
 
-  Future<bool> sendMessage(String text) async {
-    final trimmed = text.trim();
-    if (!canSend || trimmed.isEmpty) return false;
-    if (trimmed.runes.length > 2000) {
-      if (!isClosed) {
-        emit(state.copyWith(error: ChatStrings.sendFailed));
-      }
+  /// Shows the message at once and sends it in the background. Returns false,
+  /// changing nothing, when it cannot be sent at all.
+  bool sendMessage(String text) {
+    final body = text.trim();
+    if (!canSend || body.isEmpty) return false;
+    final target = state.replyTo;
+    final message = target == null
+        ? body
+        : ChatQuote(
+            kind: ChatQuoteKind.reply,
+            text: target.quoteSummary,
+            ofSender: target.isMine,
+            body: body,
+          ).encode();
+    if (message.length > ChatQuote.maxMessageLength) {
+      emit(state.copyWith(clearError: true));
+      emit(state.copyWith(error: ChatStrings.messageTooLong));
       return false;
     }
-
-    final sendVersion = ++_sendVersion;
     setComposerTyping(false);
-    emit(state.copyWith(sending: true, clearError: true));
+    emit(state.copyWith(clearReplyTo: true, clearError: true));
+    _enqueue(_localMessage(text: message));
+    return true;
+  }
+
+  void sendLocation(ChatLocation location) {
+    if (!canSend || !location.isValid) return;
+    emit(state.copyWith(clearError: true));
+    _enqueue(_localMessage(text: location.toText(), location: location));
+  }
+
+  Future<ChatMessage?> sendVoice(String path, Duration duration) async {
+    if (!isClosed) {
+      emit(state.copyWith(clearError: true));
+      emit(state.copyWith(error: ChatStrings.voiceUnsupported));
+    }
+    return null;
+  }
+
+  Future<void> sendAttachments(List<GalleryAttachment> selected) async {
+    final store = mediaStore;
+    if (!canSend || selected.isEmpty || store == null || state.sendingMedia) {
+      return;
+    }
+    emit(state.copyWith(sendingMedia: true, clearError: true));
     try {
-      final confirmed = await repository.sendMessage(
-        conversationId,
-        text: trimmed,
-      );
-      if (isClosed || sendVersion != _sendVersion || !isCurrentAccount()) {
-        return false;
+      final prepared = await store.prepare(selected);
+      _preparedPhotos.addAll(prepared);
+      if (isClosed || !isCurrentAccount()) {
+        unawaited(_discard(prepared));
+        return;
       }
-      _appendConfirmed(chatMessageFromBackend(confirmed));
-      emit(state.copyWith(sending: false, clearError: true));
-      return true;
-    } on DioException catch (error) {
-      if (isClosed || sendVersion != _sendVersion) return false;
-      await _reconcileSendRestriction(error);
+      final photos = [
+        for (final file in prepared)
+          if (file.type == ChatAttachmentType.image) file,
+      ];
       emit(
         state.copyWith(
-          sending: false,
+          sendingMedia: false,
+          error: photos.length == prepared.length
+              ? null
+              : ChatStrings.unsupportedAttachment,
+        ),
+      );
+      for (final photo in photos) {
+        _enqueue(
+          _localMessage(attachment: photo, type: BackendChatMessageType.image),
+        );
+      }
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(sendingMedia: false, error: AppStrings.mediaSendFailed),
+      );
+    }
+  }
+
+  void retry(String id) {
+    final message = _queued(id);
+    if (message == null ||
+        message.deliveryStatus != ChatDeliveryStatus.failed ||
+        !canSend) {
+      return;
+    }
+    emit(state.copyWith(outbox: _outboxWithout(id), clearError: true));
+    _enqueue(message.copyWith(deliveryStatus: ChatDeliveryStatus.sending));
+  }
+
+  void replyTo(ChatMessage message) {
+    if (!canSend || !message.isOnServer) return;
+    emit(state.copyWith(replyTo: message));
+  }
+
+  void cancelReply() => emit(state.copyWith(clearReplyTo: true));
+
+  /// Puts [emoji] on [target], or takes the reaction back when null.
+  void react(ChatMessage target, String? emoji) {
+    if (!canSend || !target.isOnServer) return;
+    final reaction = ChatQuote(
+      kind: ChatQuoteKind.reaction,
+      text: target.quoteSummary,
+      ofSender: target.isMine,
+      body: emoji ?? ChatQuote.removedReaction,
+    );
+    emit(
+      state.copyWith(
+        pendingReactions: {...state.pendingReactions, target.id: emoji},
+        clearError: true,
+      ),
+    );
+    _sendQueue = _sendQueue.then(
+      (_) => _deliverReaction(target.id, emoji, reaction.encode()),
+    );
+  }
+
+  Future<void> _deliverReaction(
+    String targetId,
+    String? emoji,
+    String text,
+  ) async {
+    List<ChatMessage>? confirmed;
+    try {
+      final sent = await repository.sendMessage(conversationId, text: text);
+      confirmed = [chatMessageFromBackend(sent)];
+    } catch (_) {
+      // The reaction is put back as it was below.
+    }
+    if (isClosed || !isCurrentAccount()) return;
+    final pending = {...state.pendingReactions};
+    if (pending[targetId] == emoji) pending.remove(targetId);
+    emit(
+      state.copyWith(
+        messages: confirmed == null
+            ? null
+            : _mergeMessages(existing: state.messages, incoming: confirmed),
+        pendingReactions: pending,
+        error: confirmed == null ? ChatStrings.reactionFailed : null,
+      ),
+    );
+  }
+
+  /// Sends a copy of [message] to another chat.
+  Future<bool> forward(ChatMessage message, String toConversationId) async {
+    try {
+      await repository.sendMessage(
+        toConversationId,
+        text: message.body,
+        imageUrl: message.imageUrl,
+      );
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  ChatMessage _localMessage({
+    String text = '',
+    String type = BackendChatMessageType.text,
+    ChatAttachment? attachment,
+    ChatLocation? location,
+  }) => ChatMessage(
+    id: 'local-${identityHashCode(this)}-${_localIds++}',
+    conversationId: conversationId,
+    text: text,
+    sentAt: DateTime.now(),
+    isMine: true,
+    deliveryStatus: ChatDeliveryStatus.sending,
+    attachment: attachment,
+    location: location,
+    type: type,
+  );
+
+  ChatMessage? _queued(String id) =>
+      state.outbox.where((message) => message.id == id).firstOrNull;
+
+  List<ChatMessage> _outboxWithout(String id) => List.unmodifiable([
+    for (final message in state.outbox)
+      if (message.id != id) message,
+  ]);
+
+  void _enqueue(ChatMessage message) {
+    emit(state.copyWith(outbox: List.unmodifiable([...state.outbox, message])));
+    _sendQueue = _sendQueue.then((_) => _deliver(message));
+  }
+
+  Future<void> _deliver(ChatMessage message) async {
+    if (!isCurrentAccount() || _queued(message.id) == null) return;
+    final photo = message.attachment;
+    try {
+      final sent = photo == null
+          ? await repository.sendMessage(conversationId, text: message.text)
+          : await repository.sendImageMessage(conversationId, File(photo.path));
+      if (isClosed || !isCurrentAccount()) return;
+      emit(
+        state.copyWith(
+          messages: _mergeMessages(
+            existing: state.messages,
+            incoming: [
+              chatMessageFromBackend(sent).copyWith(attachment: photo),
+            ],
+          ),
+          outbox: _outboxWithout(message.id),
+        ),
+      );
+    } catch (error) {
+      if (!isCurrentAccount()) return;
+      if (isClosed) {
+        _keepFailed(message);
+        return;
+      }
+      if (error is DioException) await _reconcileSendRestriction(error);
+      // The server may have kept a message whose answer was lost.
+      if (isClosed || _queued(message.id) == null) return;
+      emit(
+        state.copyWith(
+          outbox: List.unmodifiable([
+            for (final queued in state.outbox)
+              queued.id == message.id
+                  ? queued.copyWith(deliveryStatus: ChatDeliveryStatus.failed)
+                  : queued,
+          ]),
           error: state.canSend
               ? ChatStrings.sendFailed
               : state.restrictionLabel,
         ),
       );
-      return false;
-    } catch (_) {
-      if (isClosed || sendVersion != _sendVersion) return false;
-      emit(state.copyWith(sending: false, error: ChatStrings.sendFailed));
-      return false;
     }
   }
 
-  Future<List<ChatMessage>> sendAttachments(List<GalleryAttachment> selected) =>
-      _sendImages(selected);
-
-  Future<ChatMessage?> sendVoice(String path, Duration duration) async {
-    if (!isClosed) {
-      emit(state.copyWith(error: ChatStrings.unsupportedAttachment));
-    }
-    return null;
-  }
-
-  ChatMessage? sendLocation(ChatLocation location) {
-    if (!isClosed) {
-      emit(state.copyWith(error: ChatStrings.unsupportedAttachment));
-    }
-    return null;
-  }
-
-  Future<List<ChatMessage>> _sendImages(
-    List<GalleryAttachment> selected,
-  ) async {
-    if (!canSend || selected.isEmpty || mediaStore == null) return [];
-    final sendVersion = ++_sendVersion;
-    emit(state.copyWith(sendingMedia: true, clearError: true));
-
-    List<ChatAttachment> prepared = [];
-    final confirmed = <ChatMessage>[];
-    try {
-      prepared = await mediaStore!.prepare(selected);
-      if (isClosed ||
-          sendVersion != _sendVersion ||
-          !state.canSend ||
-          !isCurrentAccount()) {
-        await mediaStore!.discard(prepared);
-        if (!isClosed) emit(state.copyWith(sendingMedia: false));
-        return [];
-      }
-
-      for (final file in prepared) {
-        if (file.type != ChatAttachmentType.image) {
-          throw const FormatException('unsupported');
-        }
-        final path = file.path;
-        final message = await repository.sendImageMessage(
-          conversationId,
-          File(path),
-        );
-        if (isClosed || sendVersion != _sendVersion || !isCurrentAccount()) {
-          await mediaStore!.discard(prepared);
-          if (!isClosed) emit(state.copyWith(sendingMedia: false));
-          return confirmed;
-        }
-        final mapped = chatMessageFromBackend(message);
-        confirmed.add(mapped);
-        _appendConfirmed(mapped);
-      }
-
-      try {
-        await mediaStore!.discard(prepared);
-      } catch (_) {}
-      if (!isClosed) {
-        emit(state.copyWith(sendingMedia: false, clearError: true));
-      }
-      return confirmed;
-    } on DioException catch (error) {
-      try {
-        await mediaStore?.discard(prepared);
-      } catch (_) {}
-      if (isClosed || sendVersion != _sendVersion) return confirmed;
-      await _reconcileSendRestriction(error);
-      emit(
-        state.copyWith(
-          sendingMedia: false,
-          error: state.canSend
-              ? AppStrings.mediaSendFailed
-              : state.restrictionLabel,
-        ),
+  /// Pairs new messages of the server with the copies of them still waiting in
+  /// the outbox, which would otherwise show twice.
+  ({List<ChatMessage> messages, List<ChatMessage> outbox}) _claimOutbox(
+    List<ChatMessage> incoming,
+  ) {
+    final outbox = [...state.outbox];
+    if (outbox.isEmpty) return (messages: incoming, outbox: state.outbox);
+    final known = {for (final message in state.messages) message.id};
+    ChatMessage claim(ChatMessage message) {
+      if (!message.isMine || known.contains(message.id)) return message;
+      final index = outbox.indexWhere(
+        (queued) =>
+            queued.deliveryStatus == ChatDeliveryStatus.sending &&
+            (queued.attachment == null
+                ? queued.text == message.text
+                : message.hasImage),
       );
-      return confirmed;
-    } catch (_) {
-      try {
-        await mediaStore?.discard(prepared);
-      } catch (_) {}
-      if (!isClosed && sendVersion == _sendVersion) {
-        emit(
-          state.copyWith(
-            sendingMedia: false,
-            error: AppStrings.mediaSendFailed,
-          ),
-        );
-      }
-      return confirmed;
+      if (index < 0) return message;
+      return message.copyWith(attachment: outbox.removeAt(index).attachment);
     }
+
+    final messages = [for (final message in incoming) claim(message)];
+    return (messages: messages, outbox: List.unmodifiable(outbox));
   }
 
-  void _appendConfirmed(ChatMessage message) {
-    if (isClosed) return;
-    final merged = _mergeMessages(
-      existing: state.messages,
-      incoming: [message],
+  void _keepFailed(ChatMessage message) {
+    (_unsent[_unsentKey] ??= []).add(
+      message.copyWith(deliveryStatus: ChatDeliveryStatus.failed),
     );
-    emit(state.copyWith(messages: merged));
+  }
+
+  /// Runs when the chat is left: what is still being sent goes on, and what
+  /// failed waits for the next visit.
+  void _keepUnsent() {
+    for (final message in state.outbox) {
+      if (message.deliveryStatus == ChatDeliveryStatus.failed) {
+        _keepFailed(message);
+      }
+    }
+    final key = _unsentKey;
+    unawaited(
+      _sendQueue.then((_) {
+        final kept = {
+          for (final message in _unsent[key] ?? const <ChatMessage>[])
+            message.attachment?.path,
+        };
+        return _discard([
+          for (final photo in _preparedPhotos)
+            if (!kept.contains(photo.path)) photo,
+        ]);
+      }),
+    );
+  }
+
+  Future<void> _discard(List<ChatAttachment> photos) async {
+    try {
+      await mediaStore?.discard(photos);
+    } catch (_) {
+      // Temporary files, which the system clears as well.
+    }
   }
 
   List<ChatMessage> _mergeMessages({
@@ -1105,8 +1289,12 @@ class ConversationCubit extends Cubit<ConversationState> {
       for (final message in existing) message.id: _applyLocalDelete(message),
     };
     for (final message in incoming) {
-      final next = _applyLocalDelete(message);
+      var next = _applyLocalDelete(message);
       final prior = byId[next.id];
+      if (!next.deleted && next.attachment == null) {
+        // Keeps showing the photo of this phone instead of downloading it.
+        next = next.copyWith(attachment: prior?.attachment);
+      }
       if (prior != null && prior.deleted && !next.deleted) {
         byId[next.id] = prior;
         continue;
@@ -1162,14 +1350,12 @@ class ConversationCubit extends Cubit<ConversationState> {
   }
 
   void startSelection([String? id]) {
-    if (state.visibleMessages.isEmpty || state.sendingMedia || state.sending) {
-      return;
-    }
+    if (state.visibleMessages.isEmpty) return;
     emit(state.copyWith(selectionMode: true, selected: id == null ? {} : {id}));
   }
 
   void toggleSelection(String id) {
-    if (!state.messages.any((message) => message.id == id)) return;
+    if (!state.visibleMessages.any((message) => message.id == id)) return;
     final selected = {...state.selected};
     if (!selected.add(id)) selected.remove(id);
     emit(
@@ -1181,8 +1367,8 @@ class ConversationCubit extends Cubit<ConversationState> {
     state.copyWith(
       selectionMode: true,
       selected: Set.unmodifiable(
-        state.messages
-            .where((message) => message.isMine && !message.deleted)
+        state.visibleMessages
+            .where((message) => !message.isReaction)
             .map((message) => message.id),
       ),
     ),
@@ -1191,49 +1377,51 @@ class ConversationCubit extends Cubit<ConversationState> {
   void cancelSelection() =>
       emit(state.copyWith(selectionMode: false, selected: {}));
 
-  Future<void> deleteSelected() async {
-    if (state.selected.isEmpty || state.sendingMedia || state.sending) return;
-    if (!isCurrentAccount()) return;
-
-    final ids = state.selected
-        .where((id) {
-          final message = state.messages
-              .where((item) => item.id == id)
-              .firstOrNull;
-          return message != null && message.isMine && !message.deleted;
-        })
-        .toList(growable: false);
-    if (ids.isEmpty) {
-      emit(state.copyWith(selectionMode: false, selected: {}));
-      return;
-    }
-
-    try {
-      for (final id in ids) {
-        await repository.deleteMessage(conversationId, id);
+  /// Deletes the account's own messages for everyone, and others' messages on
+  /// this phone only.
+  Future<void> delete(Set<String> ids) async {
+    if (ids.isEmpty || !isCurrentAccount()) return;
+    final gone = <String>{};
+    final others = <String>{};
+    var failed = false;
+    for (final message in state.messages) {
+      if (!ids.contains(message.id) || message.deleted) continue;
+      if (!message.isMine) {
+        others.add(message.id);
+        continue;
+      }
+      try {
+        await repository.deleteMessage(conversationId, message.id);
         if (!isCurrentAccount()) return;
-        _rememberLocalDelete(id);
-      }
-      if (isClosed) return;
-      final updated = [
-        for (final message in state.messages)
-          ids.contains(message.id)
-              ? _applyLocalDelete(message.copyWith(deleted: true))
-              : message,
-      ];
-      emit(
-        state.copyWith(
-          messages: List.unmodifiable(updated),
-          selectionMode: false,
-          selected: {},
-          clearError: true,
-        ),
-      );
-    } catch (_) {
-      if (!isClosed) {
-        emit(state.copyWith(error: ChatStrings.deleteFailed));
+        gone.add(message.id);
+      } catch (_) {
+        failed = true;
       }
     }
+    if (others.isNotEmpty) {
+      try {
+        await hidden?.hide(others);
+        gone.addAll(others);
+      } catch (_) {
+        failed = true;
+      }
+    }
+    if (isClosed) return;
+    gone.forEach(_rememberLocalDelete);
+    emit(state.copyWith(clearError: true));
+    emit(
+      state.copyWith(
+        messages: List.unmodifiable(state.messages.map(_applyLocalDelete)),
+        outbox: List.unmodifiable([
+          for (final message in state.outbox)
+            if (!ids.contains(message.id) ||
+                message.deliveryStatus == ChatDeliveryStatus.sending)
+              message,
+        ]),
+        clearReplyTo: gone.contains(state.replyTo?.id),
+        error: failed ? ChatStrings.deleteFailed : null,
+      ),
+    );
   }
 
   Future<void> clearMessages() async {
@@ -1257,7 +1445,6 @@ class ConversationCubit extends Cubit<ConversationState> {
       return;
     }
 
-    _sendVersion++;
     try {
       if (blocked) {
         await profiles.block(
@@ -1302,8 +1489,7 @@ class ConversationCubit extends Cubit<ConversationState> {
           clearError: true,
         ),
       );
-    } catch (_) {
-    }
+    } catch (_) {}
   }
 
   bool _sameWarnings(List<BackendChatWarning> a, List<BackendChatWarning> b) {

@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 abstract final class AppTextStyles {
   static const fontFamily = 'YekanBakh';
 
+  /// [fontFamily] draws every digit in Persian; this one keeps Latin digits.
+  static const latinDigitsFontFamily = 'YekanBakhLatin';
+
+  /// Merge into a style to show Gregorian dates with Latin digits.
+  static const latinDigits = TextStyle(fontFamily: latinDigitsFontFamily);
+
   static const heading = TextStyle(fontSize: 22, fontWeight: regular);
   static const body = TextStyle(fontSize: 16, fontWeight: regular);
   static const button = TextStyle(fontSize: 16, fontWeight: medium);
@@ -40,19 +46,23 @@ abstract final class AppTextStyles {
   );
   static const postCardHeading = TextStyle(
     fontSize: 15,
-    fontWeight: bold,
+    fontWeight: semiBold,
     height: 1.2,
   );
-  static const profileCardMetadata = TextStyle(fontSize: 13, height: 1.2);
-  static const profileCardStock = TextStyle(fontSize: 13, height: 1.2);
-  static const profileCardOriginalPrice = TextStyle(fontSize: 13, height: 1.1);
+  static const profileCardMetadata = TextStyle(
+    fontSize: 12,
+    fontWeight: medium,
+    height: 1.2,
+  );
+  static const profileCardStock = TextStyle(fontSize: 12, height: 1.2);
+  static const profileCardOriginalPrice = TextStyle(fontSize: 12, height: 1.1);
   static const profileCardPrice = TextStyle(
-    fontSize: 16,
-    fontWeight: heavy,
+    fontSize: 15,
+    fontWeight: bold,
     height: 1,
   );
-  static const profileCardUnit = TextStyle(fontSize: 13, height: 1.2);
-  static const profileCardRating = TextStyle(fontSize: 13, height: 1);
+  static const profileCardUnit = TextStyle(fontSize: 11, height: 1.2);
+  static const profileCardRating = TextStyle(fontSize: 12, height: 1);
   static const pricePrefix = TextStyle(
     fontSize: 14,
     fontWeight: medium,
@@ -66,6 +76,9 @@ abstract final class AppTextStyles {
   static const notificationBadge = TextStyle(fontSize: 9, fontWeight: semiBold);
   static const screenTitle = TextStyle(fontSize: 24, fontWeight: medium);
   static const sectionTitle = TextStyle(fontSize: 18, fontWeight: bold);
+
+  /// The title in the middle of a bottom sheet, as on Instagram.
+  static const sheetTitle = TextStyle(fontSize: 16, fontWeight: semiBold);
   static const settingsLabel = TextStyle(fontSize: 17);
   static const settingsDetailTitle = TextStyle(
     fontSize: 18,
@@ -105,6 +118,15 @@ abstract final class AppTextStyles {
     fontWeight: regular,
   );
   static const messageBody = TextStyle(fontSize: 16, height: 1.45);
+  static const messageEmoji = TextStyle(fontSize: 44, height: 1.2);
+  static const reactionEmoji = TextStyle(fontSize: 14, height: 1.2);
+  static const reactionPicker = TextStyle(fontSize: 28, height: 1.2);
+  static const chatNote = TextStyle(fontSize: 12, height: 1.3);
+  static const chatNoteMedium = TextStyle(
+    fontSize: 12,
+    height: 1.3,
+    fontWeight: medium,
+  );
   static const comfortableBody = TextStyle(fontSize: 17);
   static const authorName = TextStyle(fontSize: 16, fontWeight: semiBold);
   static const comfortableBodyBold = TextStyle(fontSize: 17, fontWeight: bold);
@@ -128,6 +150,11 @@ abstract final class AppTextStyles {
   static const specificationsHeading = TextStyle(
     fontSize: 20,
     fontWeight: medium,
+  );
+  static const postPageTitle = TextStyle(
+    fontSize: 19,
+    fontWeight: bold,
+    height: 1.5,
   );
   static const postHeading = TextStyle(
     fontSize: 20,

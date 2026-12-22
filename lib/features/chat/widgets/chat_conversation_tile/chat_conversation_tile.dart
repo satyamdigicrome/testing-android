@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
-
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
+import 'package:hywork/core/localization/strings/chat_strings.dart';
+import 'package:hywork/core/theme/app_colors/app_colors.dart';
+import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/chat/models/chat_conversation.dart';
+import 'package:hywork/features/chat/utils/chat_time_labels.dart';
+import 'package:hywork/features/chat/widgets/chat_avatar/chat_avatar.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
-import 'package:hywork/shared/widgets/app_images/profile_image_provider.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class ChatConversationTile extends StatelessWidget {
   const ChatConversationTile({
@@ -13,6 +16,7 @@ class ChatConversationTile extends StatelessWidget {
     required this.conversation,
     required this.onTap,
     this.onLongPress,
+    this.typing = false,
     this.selected = false,
     this.selecting = false,
   });
@@ -20,19 +24,29 @@ class ChatConversationTile extends StatelessWidget {
   final ChatConversation conversation;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
+  final bool typing;
   final bool selected;
   final bool selecting;
 
-  String _formatTime(DateTime date) => AppStrings.persianDigits(
-    '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}',
-  );
+  String get _preview {
+    if (conversation.isBlocked) return AppStrings.blocked;
+    if (typing) return ChatStrings.typing;
+    return conversation.unreadCount > 1
+        ? ChatStrings.newMessages(conversation.unreadCount)
+        : conversation.lastMessage;
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final hint = Theme.of(context).hintColor;
+    final unread = conversation.unreadCount > 0;
+    // A chat nobody has written in yet has no time.
+    final hasTime = conversation.lastMessageAt.millisecondsSinceEpoch > 0;
 
     return Semantics(
       button: true,
+      selected: selected,
       label:
           '${conversation.name}, ${AppStrings.unreadMessageCount(conversation.unreadCount)}',
       child: InkWell(
@@ -41,97 +55,66 @@ class ChatConversationTile extends StatelessWidget {
         child: ColoredBox(
           color: selected
               ? colors.primary.withValues(alpha: .12)
-              : colors.surface.withValues(alpha: 0),
+              : AppColors.transparent,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                if (selecting) ...[
-                  AppIcon(
-                    selected ? AppIcons.check : AppIcons.radio,
-                    size: 22,
-                    color: selected ? colors.primary : colors.onSurface,
-                  ),
-                  const SizedBox(width: 8),
-                ],
                 SizedBox(
-                  width: 65,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _formatTime(conversation.lastMessageAt),
-                        style: AppTextStyles.label.copyWith(
-                          color: colors.onSurface.withValues(alpha: 0.42),
-                        ),
-                        textAlign: TextAlign.right,
-                        textDirection: TextDirection.ltr,
-                      ),
-                      if (conversation.unreadCount > 0) ...[
-                        const SizedBox(height: 9),
-                        Container(
-                          width: 19,
-                          height: 19,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: colors.onSurface,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text(
-                            conversation.unreadCount > 99
-                                ? AppStrings.persianDigits('99+')
-                                : AppStrings.persianDigits(
-                                    conversation.unreadCount,
-                                  ),
-                            style: AppTextStyles.smallPrintMedium.copyWith(
-                              color: colors.surface,
-                            ),
-                            textAlign: TextAlign.right,
-                            textDirection: TextDirection.ltr,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
+                  width: 30,
+                  child: selecting
+                      ? AppIcon(
+                          selected ? AppIcons.success : AppIcons.radio,
+                          size: 22,
+                        )
+                      : unread
+                      ? const Align(
+                          alignment: Alignment.centerLeft,
+                          child: _UnreadDot(),
+                        )
+                      : null,
                 ),
-
-                const SizedBox(width: 5),
-
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: 3,
                     children: [
                       Text(
                         conversation.name,
-                        textAlign: TextAlign.right,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.conversationName.copyWith(
-                          color: colors.onSurface,
-                        ),
-                        textDirection: TextDirection.ltr,
+                        textDirection: typingDirectionOf(conversation.name),
+                        style: unread
+                            ? AppTextStyles.bodyBold
+                            : AppTextStyles.bodyText,
                       ),
-                      const SizedBox(height: 7),
-                      Text(
-                        conversation.isBlocked
-                            ? AppStrings.blocked
-                            : conversation.lastMessage,
-                        textAlign: TextAlign.right,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.compactBody.copyWith(
-                          color: colors.onSurface,
-                        ),
-                        textDirection: TextDirection.ltr,
+                      Row(
+                        textDirection: TextDirection.rtl,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              _preview.replaceAll('\n', ' '),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              textDirection: TextDirection.rtl,
+                              style: unread
+                                  ? AppTextStyles.labelBold
+                                  : AppTextStyles.label.copyWith(color: hint),
+                            ),
+                          ),
+                          if (hasTime)
+                            Text(
+                              '  ·  ${chatAge(conversation.lastMessageAt)}',
+                              textDirection: TextDirection.rtl,
+                              style: AppTextStyles.label.copyWith(color: hint),
+                            ),
+                        ],
                       ),
                     ],
                   ),
                 ),
-
                 const SizedBox(width: 12),
-
-                _ChatAvatar(conversation: conversation),
+                ChatAvatar(image: conversation.avatarAsset, size: 56),
               ],
             ),
           ),
@@ -141,35 +124,16 @@ class ChatConversationTile extends StatelessWidget {
   }
 }
 
-class _ChatAvatar extends StatelessWidget {
-  const _ChatAvatar({required this.conversation});
-
-  final ChatConversation conversation;
+class _UnreadDot extends StatelessWidget {
+  const _UnreadDot();
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final avatar = profileImageProvider(conversation.avatarAsset);
-
-    return Container(
-      width: 44,
-      height: 44,
-      clipBehavior: Clip.antiAlias,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: colors.onSurface.withValues(alpha: 0.15),
-      ),
-      child: avatar != null
-          ? Image(
-              image: avatar,
-              width: 44,
-              height: 44,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) =>
-                  const AppIcon(AppIcons.profile, size: 26),
-            )
-          : const AppIcon(AppIcons.profile, size: 26),
-    );
-  }
+  Widget build(BuildContext context) => Container(
+    width: 9,
+    height: 9,
+    decoration: const BoxDecoration(
+      color: AppColors.chatOwnBubble,
+      shape: BoxShape.circle,
+    ),
+  );
 }

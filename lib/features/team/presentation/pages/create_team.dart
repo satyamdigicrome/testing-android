@@ -13,6 +13,7 @@ import 'package:hywork/features/profile_settings/presentation/cubit/user_profile
 import 'package:hywork/features/home/data/home_post_data.dart';
 import 'package:hywork/features/team/presentation/pages/team_request_screen.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 import '../widgets/common/attachment_section.dart';
 import '../widgets/common/general_section.dart';
@@ -50,7 +51,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
       SnackBar(
         content: Text(
           message,
-          textDirection: TextDirection.ltr,
+          textDirection: typingDirectionOf(message),
           textAlign: TextAlign.right,
         ),
       ),

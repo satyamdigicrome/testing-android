@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
@@ -17,48 +15,30 @@ class SelectedMediaGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final itemCount = math.max(9, attachments.length);
+    if (attachments.isEmpty) return const SizedBox.shrink();
+    final columns = switch (attachments.length) {
+      1 => 1,
+      2 || 4 => 2,
+      _ => 3,
+    };
 
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.zero,
-      itemCount: itemCount,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        crossAxisSpacing: 1,
-        mainAxisSpacing: 1,
+      itemCount: attachments.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
+        crossAxisSpacing: 2,
+        mainAxisSpacing: 2,
         childAspectRatio: 1,
       ),
       itemBuilder: (context, index) {
-        if (index >= attachments.length) {
-          return const _EmptyMediaTile();
-        }
-
         return _MediaTile(
           key: ValueKey(attachments[index].id),
           attachment: attachments[index],
         );
       },
-    );
-  }
-}
-
-class _EmptyMediaTile extends StatelessWidget {
-  const _EmptyMediaTile();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return ColoredBox(
-      color: colors.surface,
-      child: Center(
-        child: Opacity(
-          opacity: 0.12,
-          child: const AppIcon(AppIcons.imageUnavailable, size: 38),
-        ),
-      ),
     );
   }
 }

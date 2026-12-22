@@ -18,15 +18,20 @@ class ProfileSettingsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     onTap: onTap,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 22),
-    minTileHeight: 52,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+    minTileHeight: 48,
     leading: AppIcon(icon, size: 16),
-    trailing: trailingIcon != null ? AppIcon(trailingIcon!, size: 28) : null,
+    trailing: trailingIcon == null
+        ? null
+        : AppIcon(trailingIcon!, size: 20),
     title: Text(
       label,
       textDirection: TextDirection.ltr,
       textAlign: TextAlign.right,
-      style: AppTextStyles.settingsLabel,
+      style: AppTextStyles.settingsLabel.copyWith(
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
+      ),
     ),
   );
 }

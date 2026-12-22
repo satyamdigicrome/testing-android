@@ -47,6 +47,7 @@ class SellerProfileState {
     this.followedUsers = const FollowListState(),
     this.posts = const BackendPostsState(),
     this.selectedCategoryId,
+    this.postsSalesCount,
   });
   final PublicUserProfile? profile;
   final bool loading, canRetry;
@@ -62,6 +63,11 @@ class SellerProfileState {
   final BackendPostsState posts;
   final String? selectedCategoryId;
 
+  /// Units sold across the published posts of this seller.
+  final int? postsSalesCount;
+
+  int? get salesCount => profile?.salesCount ?? postsSalesCount;
+
   SellerProfileState copyWith({
     PublicUserProfile? profile,
     bool? following,
@@ -71,6 +77,7 @@ class SellerProfileState {
     FollowListState? followers,
     FollowListState? followedUsers,
     BackendPostsState? posts,
+    int? postsSalesCount,
   }) => SellerProfileState(
     profile: profile ?? this.profile,
     loading: loading,
@@ -87,6 +94,7 @@ class SellerProfileState {
     followedUsers: followedUsers ?? this.followedUsers,
     posts: posts ?? this.posts,
     selectedCategoryId: selectedCategoryId,
+    postsSalesCount: postsSalesCount ?? this.postsSalesCount,
   );
 }
 
@@ -117,6 +125,7 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
         followers: state.followers,
         followedUsers: state.followedUsers,
         selectedCategoryId: id,
+        postsSalesCount: state.postsSalesCount,
       ),
     );
     unawaited(loadPosts());
@@ -395,9 +404,7 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
       return;
     }
     if (profile.isMe == true || profile.seller.id == accountId) {
-      emit(
-        state.copyWith(followError: ProfileScreenStrings.cannotFollowSelf),
-      );
+      emit(state.copyWith(followError: ProfileScreenStrings.cannotFollowSelf));
       return;
     }
     if (profile.isFollowing == null ||
@@ -426,6 +433,8 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
           seller: profile.seller,
           followingCount: profile.followingCount,
           postsCount: profile.postsCount,
+          customersCount: profile.customersCount,
+          salesCount: profile.salesCount,
           isMe: profile.isMe,
           isFollowing: false,
         );
@@ -437,11 +446,18 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
             expectedUserId: profile.seller.id,
           );
           if (refreshed.isFollowing == desired) updated = refreshed;
-        } catch (_) {
-        }
+        } catch (_) {}
       }
       if (current()) {
-        emit(state.copyWith(profile: updated, following: false));
+        emit(
+          state.copyWith(
+            profile: updated.copyWith(
+              customersCount: updated.customersCount ?? profile.customersCount,
+              salesCount: updated.salesCount ?? profile.salesCount,
+            ),
+            following: false,
+          ),
+        );
         _refreshFollowersAfterMutation();
       }
     } catch (error) {
@@ -466,8 +482,7 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
             _refreshFollowersAfterMutation();
             return;
           }
-        } catch (_) {
-        }
+        } catch (_) {}
       }
       if (current()) {
         emit(
@@ -514,12 +529,24 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
       if (!isClosed && request == _request) {
         emit(SellerProfileState(profile: profile, categoriesLoading: true));
         unawaited(loadPosts());
+        unawaited(_loadSales(profile, request));
         await _loadCategories(profile, request);
       }
     } catch (error) {
       if (isClosed || request != _request) return;
       final status = error is DioException ? error.response?.statusCode : null;
       emit(SellerProfileState(error: _message(error), canRetry: status != 404));
+    }
+  }
+
+  Future<void> _loadSales(PublicUserProfile profile, int request) async {
+    if (profile.salesCount != null) return;
+    try {
+      final sales = await _repository.loadSalesCount(profile.seller.id);
+      if (isClosed || request != _request || sales == null) return;
+      emit(state.copyWith(postsSalesCount: sales));
+    } catch (_) {
+      // The profile stays usable; the count is simply not shown.
     }
   }
 
@@ -538,6 +565,7 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
           followedUsers: state.followedUsers,
           posts: state.posts,
           selectedCategoryId: state.selectedCategoryId,
+          postsSalesCount: state.postsSalesCount,
         ),
       );
     } catch (_) {
@@ -552,6 +580,7 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
           followedUsers: state.followedUsers,
           posts: state.posts,
           selectedCategoryId: state.selectedCategoryId,
+          postsSalesCount: state.postsSalesCount,
         ),
       );
     }
@@ -572,6 +601,7 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
         followedUsers: state.followedUsers,
         posts: state.posts,
         selectedCategoryId: state.selectedCategoryId,
+        postsSalesCount: state.postsSalesCount,
       ),
     );
     return _loadCategories(profile, request);

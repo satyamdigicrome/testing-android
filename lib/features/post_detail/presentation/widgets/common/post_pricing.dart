@@ -39,6 +39,7 @@ class PostPricing extends StatelessWidget {
     final foreground = color ?? Theme.of(context).colorScheme.onSurface;
     final unit = post.details.unit?.label ?? fallbackUnitLabel;
     final currencyStyle = AppTextStyles.micro.copyWith(
+      fontSize: 9,
       color: foreground,
       height: 1,
     );
@@ -52,12 +53,13 @@ class PostPricing extends StatelessWidget {
       children: [
         if (hasDiscount)
           Padding(
-            padding: EdgeInsets.only(left: currencyInset),
+            padding: EdgeInsets.only(left: currencyInset, bottom: 3),
             child: Text(
               _label(original),
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.left,
               style: AppTextStyles.homeOriginalPrice.copyWith(
+                fontSize: 11,
                 color: foreground.withValues(alpha: .55),
                 height: 1,
                 decoration: TextDecoration.lineThrough,
@@ -88,19 +90,20 @@ class PostPricing extends StatelessWidget {
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.left,
                 style: AppTextStyles.homePostPrice.copyWith(
+                  fontSize: 21,
                   color: foreground,
                   height: 1,
                 ),
               ),
             ],
             if (unit != null) ...[
-              if (price.isNotEmpty) const SizedBox(width: 8),
+              if (price.isNotEmpty) const SizedBox(width: 6),
               Text(
                 unit,
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.left,
-                style: AppTextStyles.heading.copyWith(
-                  color: foreground,
+                style: AppTextStyles.label.copyWith(
+                  color: foreground.withValues(alpha: .8),
                   height: 1,
                 ),
               ),

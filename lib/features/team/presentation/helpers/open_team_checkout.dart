@@ -24,7 +24,7 @@ Future<String?> openTeamCheckout(
         content: Text(
           'یکی از خدمات انتخاب‌شده قیمت یا تعداد معتبری ندارد.',
           textAlign: TextAlign.right,
-          textDirection: TextDirection.ltr,
+          textDirection: TextDirection.rtl,
         ),
       ),
     );

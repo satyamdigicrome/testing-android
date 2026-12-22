@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/profile_screen_strings.dart';
 import 'package:hywork/core/localization/strings/profile_settings_strings.dart';
 import 'package:hywork/features/login/cubit/session_cubit.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class ProfileLogoutDialog extends StatelessWidget {
   const ProfileLogoutDialog({super.key});
@@ -12,9 +13,16 @@ class ProfileLogoutDialog extends StatelessWidget {
     builder: (context, session) => PopScope(
       canPop: !session.isLoggingOut && !session.logoutCleanupRequired,
       child: AlertDialog(
-        title: const Text(ProfileSettingsStrings.logoutTitle),
+        title: const Text(
+          ProfileSettingsStrings.logoutTitle,
+          textAlign: TextAlign.right,
+        ),
         content: Text(
           session.logoutError ?? ProfileSettingsStrings.logoutConfirmation,
+          textAlign: TextAlign.right,
+          textDirection: typingDirectionOf(
+            session.logoutError ?? ProfileSettingsStrings.logoutConfirmation,
+          ),
         ),
         actions: [
           TextButton(
@@ -31,6 +39,7 @@ class ProfileLogoutDialog extends StatelessWidget {
               session.isLoggingOut
                   ? ProfileSettingsStrings.loggingOut
                   : ProfileSettingsStrings.logout,
+              textDirection: TextDirection.rtl,
             ),
           ),
         ],

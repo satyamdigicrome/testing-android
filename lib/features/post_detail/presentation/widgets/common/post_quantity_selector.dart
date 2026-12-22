@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/post_detail_strings.dart';
+import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
+/// The gray pill in the post's bottom bar: take one away, the quantity, and
+/// add one. At a quantity of one the first button is a bin, which takes the
+/// post out of the cart.
 class PostQuantitySelector extends StatelessWidget {
   const PostQuantitySelector({
     super.key,
@@ -13,75 +17,113 @@ class PostQuantitySelector extends StatelessWidget {
     required this.onChanged,
     required this.unitLabel,
     this.onEdit,
-    this.compact = false,
+    this.onRemove,
   });
+
+  static const height = 44.0;
 
   final int quantity;
   final int maximum;
   final ValueChanged<int> onChanged;
   final String unitLabel;
   final VoidCallback? onEdit;
-  final bool compact;
+
+  /// Takes the post out of the cart; null while it is not in there.
+  final VoidCallback? onRemove;
+
+  VoidCallback? get _onDecrease {
+    if (quantity <= 100) return onRemove;
+    if (maximum <= 0) return null;
+    // Never under one from here; parts of a unit go through the quantity box.
+    return () => onChanged(quantity >= 200 ? quantity - 100 : 100);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final canIncrease = quantity + 100 <= maximum;
+    final single = quantity <= 100;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(999),
+        color: AppColors.postBarControl,
+        borderRadius: BorderRadius.circular(height / 2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         textDirection: TextDirection.ltr,
         children: [
+          _button(
+            key: const ValueKey('post-quantity-decrease'),
+            icon: single ? AppIcons.trash : AppIcons.minus,
+            tooltip: single
+                ? PostDetailStrings.removeFromCart
+                : PostDetailStrings.decreaseQuantity,
+            size: 20,
+            onPressed: _onDecrease,
+          ),
           Flexible(
-            child: TextButton(
-              onPressed: onEdit,
-              style: TextButton.styleFrom(
-                foregroundColor: colors.onSurface,
-                disabledForegroundColor: colors.onSurface.withValues(
-                  alpha: .45,
-                ),
-                minimumSize: compact ? const Size(40, 44) : const Size(64, 48),
-                padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 16),
-              ),
-              child: Semantics(
-                label: PostDetailStrings.quantity,
-                child: Text(
-                  '${PostDetailStrings.persianDigits(cartQuantity(quantity))} $unitLabel',
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: compact
-                      ? AppTextStyles.label.copyWith(
-                          color: colors.onSurface.withValues(
-                            alpha: onEdit != null ? 1 : .45,
-                          ),
-                        )
-                      : AppTextStyles.bodyText,
+            child: Semantics(
+              button: onEdit != null,
+              label: PostDetailStrings.quantity,
+              child: InkWell(
+                onTap: onEdit,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: 40,
+                    minHeight: height,
+                  ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      '${PostDetailStrings.persianDigits(cartQuantity(quantity))} $unitLabel',
+                      textDirection: TextDirection.rtl,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.label.copyWith(
+                        height: 1.2,
+                        color: AppColors.white.withValues(
+                          alpha: onEdit != null ? 1 : .45,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-          IconButton(
+          _button(
+            key: const ValueKey('post-quantity-increase'),
+            icon: AppIcons.add,
             tooltip: PostDetailStrings.increaseQuantity,
-            onPressed: canIncrease ? () => onChanged(quantity + 100) : null,
-            padding: EdgeInsets.all(compact ? 8 : 10),
-            constraints: BoxConstraints(
-              minWidth: compact ? 44 : 48,
-              minHeight: compact ? 44 : 48,
-            ),
-            icon: AppIcon(
-              AppIcons.add,
-              size: compact ? 22 : 28,
-              color: colors.onSurface.withValues(alpha: canIncrease ? 1 : .35),
-            ),
+            size: 21,
+            onPressed: quantity + 100 <= maximum
+                ? () => onChanged(quantity + 100)
+                : null,
           ),
         ],
       ),
     );
   }
+
+  Widget _button({
+    required Key key,
+    required String icon,
+    required String tooltip,
+    required double size,
+    required VoidCallback? onPressed,
+  }) => IconButton(
+    key: key,
+    tooltip: tooltip,
+    onPressed: onPressed,
+    padding: EdgeInsets.zero,
+    constraints: const BoxConstraints.tightFor(width: 42, height: height),
+    style: IconButton.styleFrom(
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+    icon: AppIcon(
+      icon,
+      size: size,
+      color: AppColors.white.withValues(alpha: onPressed != null ? 1 : .35),
+    ),
+  );
 }

@@ -2,6 +2,7 @@ import 'package:hywork/features/create_post/cubit/post_address_cubit.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -9,8 +10,10 @@ import 'package:latlong2/latlong.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/features/create_post/models/post_options.dart';
+import 'package:hywork/features/create_post/services/address_geocoder.dart';
 import 'package:hywork/features/create_post/widgets/address_dialog/location_map.dart';
 import 'package:hywork/features/create_post/widgets/address_dialog/manual_address_dialog.dart';
+import 'package:hywork/features/create_post/widgets/address_dialog/map_lookup_error.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_textfield/app_text_field.dart';
@@ -23,12 +26,14 @@ class AddressDialog extends StatefulWidget {
     this.tileProvider,
     this.doneLabel = CreatePostStrings.done,
     this.allowManualEntry = false,
+    this.geocoder,
   });
   final PostAddress? initial;
   final List<PostAddress> saved;
   final TileProvider? tileProvider;
   final String doneLabel;
   final bool allowManualEntry;
+  final AddressGeocoder? geocoder;
   @override
   State<AddressDialog> createState() => _AddressDialogState();
 }
@@ -36,7 +41,11 @@ class AddressDialog extends StatefulWidget {
 class _AddressDialogState extends State<AddressDialog> {
   late final _text = TextEditingController(text: widget.initial?.address ?? '');
   final _addressFocus = FocusNode();
-  late final _draft = PostAddressCubit(widget.initial, widget.saved);
+  late final _draft = PostAddressCubit(
+    widget.initial,
+    widget.saved,
+    geocoder: widget.geocoder,
+  );
   String? _autoFilledAddress;
   @override
   void dispose() {
@@ -102,14 +111,13 @@ class _AddressDialogState extends State<AddressDialog> {
 
   Future<void> _selectPoint(LatLng point) async {
     _addressFocus.unfocus();
-    if (_autoFilledAddress != null && _text.text == _autoFilledAddress) {
+    // That address belongs to the spot marked before this one.
+    if (_text.text == _autoFilledAddress ||
+        _text.text.trim() == _draft.state.selected?.address) {
       _text.clear();
     }
     _autoFilledAddress = null;
-    final address = await _draft.resolvePin(
-      point,
-      languageCode: Localizations.localeOf(context).languageCode,
-    );
+    final address = await _draft.resolvePin(point);
     if (!mounted || address == null) return;
     _autoFilledAddress = address;
     _text.value = TextEditingValue(
@@ -171,13 +179,10 @@ class _AddressDialogState extends State<AddressDialog> {
                   bottom: 0,
                   child: Material(
                     color: Theme.of(context).colorScheme.surface,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(28),
-                    ),
+                    borderRadius: AppTheme.sheetBorderRadius,
                     clipBehavior: Clip.antiAlias,
                     child: PostDialog(
                       title: CreatePostStrings.address,
-                      icon: AppIcons.map,
                       actions: PostDialogActions(
                         onDone: state.resolvingAddress ? null : _done,
                         doneLabel: widget.doneLabel,
@@ -191,7 +196,7 @@ class _AddressDialogState extends State<AddressDialog> {
                             focusNode: _addressFocus,
                             label: CreatePostStrings.address,
                             hint: CreatePostStrings.enterFullAddress,
-                            maxLines: 2,
+                            maxLines: 3,
                             readOnly: widget.allowManualEntry,
                             keyboardType: TextInputType.streetAddress,
                             textInputAction: TextInputAction.done,
@@ -220,7 +225,7 @@ class _AddressDialogState extends State<AddressDialog> {
                                   CreatePostStrings.findingAddress,
                                   style: AppTextStyles.helper,
                                   textAlign: TextAlign.right,
-                                  textDirection: TextDirection.ltr,
+                                  textDirection: TextDirection.rtl,
                                 ),
                               ),
                             ),
@@ -233,18 +238,21 @@ class _AddressDialogState extends State<AddressDialog> {
                                   ),
                             style: AppTextStyles.helper,
                             textAlign: TextAlign.right,
-                            textDirection: TextDirection.ltr,
+                            textDirection: TextDirection.rtl,
                           ),
                           if (_draft.state.error != null)
                             Padding(
                               padding: const EdgeInsets.only(top: 8),
-                              child: Semantics(
-                                liveRegion: true,
-                                child: Text(
-                                  _draft.state.error!,
-                                  textAlign: TextAlign.right,
-                                  textDirection: TextDirection.ltr,
-                                ),
+                              child: MapLookupError(
+                                message: _draft.state.error!,
+                                onRetry: switch (_draft.state) {
+                                  PostAddressState(
+                                    lookupFailed: true,
+                                    :final point?,
+                                  ) =>
+                                    () => _selectPoint(point),
+                                  _ => null,
+                                },
                               ),
                             ),
                           const SizedBox(height: 20),

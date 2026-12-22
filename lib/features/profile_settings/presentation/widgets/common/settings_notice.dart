@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class SettingsNotice extends StatelessWidget {
   const SettingsNotice({super.key, required this.text});
@@ -11,7 +12,7 @@ class SettingsNotice extends StatelessWidget {
       text,
       textAlign: TextAlign.right,
       style: AppTextStyles.helper,
-      textDirection: TextDirection.ltr,
+      textDirection: typingDirectionOf(text),
     ),
   );
 }

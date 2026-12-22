@@ -66,7 +66,7 @@ class SellerOrderSheetActions extends StatelessWidget {
           const Text(
             ProviderOrderStrings.awaitingBuyerConfirm,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
             style: AppTextStyles.bodyText,
           ),
           const SizedBox(height: 12),

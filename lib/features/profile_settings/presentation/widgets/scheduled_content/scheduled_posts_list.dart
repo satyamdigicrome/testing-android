@@ -6,6 +6,7 @@ import 'package:hywork/features/posts/presentation/widgets/media/post_media_view
 import 'package:hywork/features/post_detail/presentation/widgets/post_image_carousel/post_carousel_image.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 import '../../helpers/open_settings_post.dart';
 import '../common/settings_empty_state.dart';
@@ -85,7 +86,7 @@ class ScheduledPostsList extends StatelessWidget {
                 title: Text(
                   '${locale.formatCompactDate(date)}\n${locale.formatTimeOfDay(TimeOfDay.fromDateTime(date))}',
                   textAlign: TextAlign.right,
-                  style: AppTextStyles.body,
+                  style: AppTextStyles.body.merge(AppTextStyles.latinDigits),
                   textDirection: TextDirection.ltr,
                 ),
                 subtitle: Text(
@@ -94,7 +95,7 @@ class ScheduledPostsList extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.right,
                   style: AppTextStyles.helper,
-                  textDirection: TextDirection.ltr,
+                  textDirection: typingDirectionOf(post.title),
                 ),
                 onTap: () => openSettingsPost(context, post),
               );

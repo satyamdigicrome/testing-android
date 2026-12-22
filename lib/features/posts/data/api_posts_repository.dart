@@ -1,3 +1,5 @@
+import 'package:hywork/shared/models/post/post_attributes.dart';
+
 import 'dart:io';
 import 'dart:convert';
 import 'dart:async';
@@ -917,8 +919,7 @@ class ApiPostsRepository {
           _uncertainMutations.add(post.id);
           try {
             await loadOwnedPost(post.id);
-          } catch (_) {
-          }
+          } catch (_) {}
           throw const PostApiException(
             'Deletion could not be confirmed. Check My Posts before trying again.',
           );
@@ -1034,8 +1035,7 @@ class ApiPostsRepository {
         _uncertainMutations.remove(id);
         return post;
       }
-    } catch (_) {
-    }
+    } catch (_) {}
     return null;
   }
 
@@ -1474,8 +1474,7 @@ class ApiPostsRepository {
         _feedCache.clear();
         return fresh;
       }
-    } catch (_) {
-    }
+    } catch (_) {}
     return null;
   }
 
@@ -2096,14 +2095,38 @@ class ApiPostsRepository {
   Future<List<SearchSuggestionItem>> postDiscoverySuggestionItems({
     int limit = 10,
   }) async {
-    final page = await explore(page: 1, limit: 20);
     final seen = <String>{};
     final items = <SearchSuggestionItem>[];
-    for (final post in page.items) {
-      final title = post.title.trim();
-      if (title.isEmpty || !seen.add(title.toLowerCase())) continue;
-      items.add(SearchSuggestionItem(text: title, source: 'title'));
-      if (items.length >= limit) break;
+    void add(String value, String source) {
+      final text = value.trim();
+      if (items.length >= limit ||
+          text.length < 2 ||
+          !seen.add(text.toLowerCase())) {
+        return;
+      }
+      items.add(SearchSuggestionItem(text: text, source: source));
+    }
+
+    final terms = await Future.wait([
+      for (final load in [trendingSearches, popularSearches])
+        load().catchError((Object _) => const <String>[]),
+    ]);
+    _checkAccount();
+    for (final term in terms[0]) {
+      add(term, 'trending');
+    }
+    for (final term in terms[1]) {
+      add(term, 'popular');
+    }
+    if (items.length >= limit) return List.unmodifiable(items);
+
+    try {
+      final page = await explore(page: 1, limit: 20);
+      for (final post in page.items) {
+        add(post.title, 'title');
+      }
+    } catch (_) {
+      if (items.isEmpty) rethrow;
     }
     return List.unmodifiable(items);
   }
@@ -2207,8 +2230,7 @@ class ApiPostsRepository {
           fromSuggestions.add(_normalizeTag(item.text));
         }
       }
-    } catch (_) {
-    }
+    } catch (_) {}
 
     final page = await searchResults(
       query: cleaned,
@@ -2253,7 +2275,10 @@ class ApiPostsRepository {
     if (response['success'] != true || data is! Map || data['items'] is! List) {
       throw const FormatException('Invalid search terms response.');
     }
-    final items = data['items'] as List;
+    final fallback = data['fallback'];
+    final items = (data['items'] as List).isEmpty && fallback is List
+        ? fallback
+        : data['items'] as List;
     return List.unmodifiable(
       items
           .whereType<Map>()
@@ -2710,7 +2735,10 @@ PostItem backendPostFromJson(Map<String, dynamic> json) {
     'name': owner['name'] is String ? owner['name'] : '',
     'username': owner['username'] is String ? owner['username'] : '',
     'avatarAsset': imageUrl(owner['avatarUrl']) ?? '',
-    'location': json['location'] is String ? json['location'] : '',
+    // Only the city beside the seller; the full address stays on the post.
+    'location': json['location'] is String
+        ? shortPlaceName(json['location'] as String)
+        : '',
     'bio': '',
   };
   final personal = json['profileCategory'];

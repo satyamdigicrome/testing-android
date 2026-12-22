@@ -1,5 +1,4 @@
 import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
-import 'package:hywork/core/localization/strings/category_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +8,8 @@ import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 import 'package:hywork/features/posts/domain/validation/profile_category_validator.dart';
 import 'package:hywork/features/posts/presentation/cubit/profile_categories_cubit.dart';
+import 'package:hywork/shared/widgets/app_textfield/app_field_error.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 import 'category_sheet_actions.dart';
 
@@ -21,9 +22,7 @@ Future<void> showCategoryEditor(
     context,
     BlocProvider.value(
       value: categories,
-      child: CategoryStrings.of(context).english
-          ? _CategoryEditorSheet(category: category)
-          : PersianFeature(child: _CategoryEditorSheet(category: category)),
+      child: PersianFeature(child: _CategoryEditorSheet(category: category)),
     ),
   );
 }
@@ -40,8 +39,10 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
   late final _name = TextEditingController(
     text: widget.category == null
         ? ''
-        : CategoryStrings.of(context)
-              .name(widget.category!.id, widget.category!.name),
+        : ProfilePostStrings.categoryName(
+            widget.category!.id,
+            widget.category!.name,
+          ),
   );
   @override
   void dispose() {
@@ -65,9 +66,9 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
           canPop: !state.saving,
           child: PostDialog(
             title: widget.category == null
-                ? CategoryStrings.of(context).text(ProfilePostStrings.addTab)
-                : CategoryStrings.of(context).text(ProfilePostStrings.editTab),
-            textDirection: TextDirection.ltr,
+                ? ProfilePostStrings.addTab
+                : ProfilePostStrings.editTab,
+            textDirection: TextDirection.rtl,
             actions: CategorySheetActions(
               saving: state.saving,
               onSubmit: _save,
@@ -79,43 +80,45 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppTitledField(
-                      title: CategoryStrings.of(context)
-                          .text(ProfilePostStrings.tabName),
+                      title: ProfilePostStrings.tabName,
                       direction: TextDirection.ltr,
-                      child: TextFormField(
+                      child: TypingDirection(
                         controller: _name,
-                        autofocus: true,
-                        enabled: !state.saving,
-                        maxLength: ProfileCategoryValidator.maxLength,
-                        textAlign: TextAlign.right,
-                        decoration: InputDecoration(
-                          hintText: CategoryStrings.of(context)
-                              .text(ProfilePostStrings.tabNameHint),
-                        ),
-                        textInputAction: TextInputAction.done,
-                        onFieldSubmitted: (_) => _save(),
-                        validator: (value) {
-                          final error = ProfileCategoryValidator.validateName(
-                            value ?? '',
-                            state.categories,
-                            excludingId: widget.category?.id,
-                          );
-                          return error == null
-                              ? null
-                              : CategoryStrings.of(context).text(error);
-                        },
-                        textDirection: TextDirection.ltr,
+                        builder: (context, controller, direction) =>
+                            TextFormField(
+                              controller: controller,
+                              autofocus: true,
+                              enabled: !state.saving,
+                              maxLength: ProfileCategoryValidator.maxLength,
+                              textAlign: TextAlign.right,
+                              decoration: InputDecoration(
+                                hintText: ProfilePostStrings.tabNameHint,
+                                hintTextDirection: TextDirection.rtl,
+                              ),
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _save(),
+                              errorBuilder: (_, message) =>
+                                  AppFieldError(message),
+                              validator: (value) {
+                                return ProfileCategoryValidator.validateName(
+                                  value ?? '',
+                                  state.categories,
+                                  excludingId: widget.category?.id,
+                                );
+                              },
+                              textDirection: direction,
+                            ),
                       ),
                     ),
                     if (state.error != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
                         child: Text(
-                          CategoryStrings.of(context).text(state.error!),
+                          state.error!,
                           style: AppTextStyles.inherit.copyWith(
                             color: Theme.of(context).colorScheme.error,
                           ),
-                          textDirection: TextDirection.ltr,
+                          textDirection: TextDirection.rtl,
                           textAlign: TextAlign.right,
                         ),
                       ),

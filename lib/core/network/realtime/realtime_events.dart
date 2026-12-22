@@ -8,6 +8,7 @@ abstract final class RealtimeEventName {
   static const chatRead = 'chat:read';
   static const chatTyping = 'chat:typing';
   static const chatMessageDeleted = 'chat:message_deleted';
+  static const chatDeleted = 'chat:deleted';
   static const chatUnread = 'chat:unread';
   static const notificationNew = 'notification:new';
   static const notificationRead = 'notification:read';
@@ -19,6 +20,7 @@ abstract final class RealtimeEventName {
     chatRead,
     chatTyping,
     chatMessageDeleted,
+    chatDeleted,
     chatUnread,
     notificationNew,
     notificationRead,
@@ -115,6 +117,12 @@ class RealtimeChatMessageDeleted extends RealtimeEvent {
 
   final String conversationId;
   final String messageId;
+}
+
+class RealtimeChatDeleted extends RealtimeEvent {
+  const RealtimeChatDeleted({required this.conversationId});
+
+  final String conversationId;
 }
 
 class RealtimeChatUnread extends RealtimeEvent {

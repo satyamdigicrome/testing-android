@@ -12,18 +12,20 @@ import 'package:hywork/features/create_post/models/post_draft.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
 import 'package:hywork/features/posts/presentation/cubit/profile_categories_cubit.dart';
 import 'package:hywork/features/posts/presentation/pages/profile_categories_screen.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class PostCategorySelector extends StatelessWidget {
   const PostCategorySelector({
     super.key,
-    this.english = false,
     this.backendCategories = false,
     this.hasError = false,
     this.preserveUnlisted = false,
     this.existingGlobal,
     this.existingPersonal,
   });
-  final bool english, backendCategories, hasError, preserveUnlisted;
+  final bool backendCategories, hasError, preserveUnlisted;
   final Map<String, dynamic>? existingGlobal, existingPersonal;
 
   Future<void> _openPersonalCategories(BuildContext context) async {
@@ -33,7 +35,7 @@ class PostCategorySelector extends StatelessWidget {
       MaterialPageRoute<void>(
         builder: (_) => BlocProvider.value(
           value: categories,
-          child: ProfileCategoriesScreen(english: english),
+          child: const ProfileCategoriesScreen(),
         ),
       ),
     );
@@ -100,9 +102,7 @@ class PostCategorySelector extends StatelessWidget {
                                 : draft.profileCategoryId ?? '';
                             final label = [
                               if (global != null)
-                                english
-                                    ? global.label
-                                    : global.labelFa ?? global.label,
+                                global.labelFa ?? global.label,
                               if (missingGlobal) globalLabel,
                               if (profile != null) profile.name,
                               if (missingPersonal) personalLabel,
@@ -123,9 +123,7 @@ class PostCategorySelector extends StatelessWidget {
                               for (final category in categories.categories)
                                 _item(
                                   'post:${category.key}',
-                                  english
-                                      ? category.label
-                                      : category.labelFa ?? category.label,
+                                  category.labelFa ?? category.label,
                                 ),
                               if (!personal.loadFailed)
                                 for (final category in personal.categories)
@@ -219,27 +217,20 @@ class PostCategorySelector extends StatelessWidget {
                       context,
                       selectedId: categories.find(draft.profileCategoryId)?.id,
                       items: [
-                        _item(
-                          '',
-                          english ? 'All only' : ProfilePostStrings.allOnly,
-                        ),
+                        _item('', ProfilePostStrings.allOnly),
                         for (final category in categories.categories)
                           _item(
                             category.id,
-                            english
-                                ? category.name
-                                : ProfilePostStrings.categoryName(
-                                    category.id,
-                                    category.name,
-                                  ),
+                            ProfilePostStrings.categoryName(
+                              category.id,
+                              category.name,
+                            ),
                           ),
                       ],
                       loading: categories.loading,
                       saving: categories.saving,
                       error: categories.loadFailed
-                          ? english
-                                ? CreatePostStrings.categoriesLoadFailed
-                                : ProfilePostStrings.loadFailed
+                          ? ProfilePostStrings.loadFailed
                           : null,
                       onRetry: context.read<ProfileCategoriesCubit>().load,
                       onChanged: context
@@ -276,18 +267,19 @@ class PostCategorySelector extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       AppTitledField(
-        title: english ? 'Type' : ProfilePostStrings.category,
+        title: backendCategories
+            ? CreatePostStrings.category
+            : ProfilePostStrings.category,
         direction: TextDirection.rtl,
         child: DropdownButtonFormField<String>(
           key: ValueKey(
             '$selectedId:${items.map((item) => item.value).join()}',
           ),
+          icon: const AppIcon(AppIcons.chevronDown, size: 18),
           initialValue: selectedId ?? (backendCategories ? null : ''),
           isExpanded: true,
           decoration: InputDecoration(
-            hintText: english
-                ? 'نوع را انتخاب کنید'
-                : ProfilePostStrings.categoryHint,
+            hintText: ProfilePostStrings.categoryHint,
             enabledBorder: hasError
                 ? OutlineInputBorder(
                     borderRadius: BorderRadius.circular(6),
@@ -341,14 +333,14 @@ class PostCategorySelector extends StatelessWidget {
             Expanded(
               child: Text(
                 error,
-                textDirection: TextDirection.ltr,
+                textDirection: typingDirectionOf(error),
                 textAlign: TextAlign.right,
               ),
             ),
             TextButton(
               onPressed: onRetry,
               child: Text(
-                english ? 'Retry' : ProfilePostStrings.retry,
+                ProfilePostStrings.retry,
                 textDirection: TextDirection.ltr,
                 textAlign: TextAlign.right,
               ),
@@ -360,9 +352,9 @@ class PostCategorySelector extends StatelessWidget {
           alignment: Alignment.centerRight,
           child: TextButton.icon(
             onPressed: () => _openPersonalCategories(context),
-            icon: const Icon(Icons.tune, size: 18),
+            icon: const AppIcon(AppIcons.sliders, size: 18),
             label: Text(
-              english ? 'Manage categories' : ProfilePostStrings.manageTabs,
+              ProfilePostStrings.manageTabs,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textDirection: TextDirection.ltr,

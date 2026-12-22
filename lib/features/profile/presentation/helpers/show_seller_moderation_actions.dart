@@ -10,6 +10,7 @@ import 'package:hywork/features/profile/presentation/cubit/seller_profile_cubit.
 import 'package:hywork/features/reports/data/api_reports_repository.dart';
 import 'package:hywork/features/reports/presentation/helpers/open_report_sheet.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
 
 enum _SellerModerationAction { report, block, unblock }
 
@@ -42,7 +43,7 @@ Future<void> showSellerModerationActions(BuildContext context) async {
           children: [
             PostOwnerActionTile(
               label: ReportStrings.reportUser,
-              icon: Icons.flag_outlined,
+              icon: AppIcons.report,
               onTap: () =>
                   Navigator.of(sheetContext)
                       .pop(_SellerModerationAction.report),
@@ -51,7 +52,7 @@ Future<void> showSellerModerationActions(BuildContext context) async {
               label: blocked
                   ? ProfileScreenStrings.unblockPerson
                   : ProfileScreenStrings.blockPerson,
-              icon: blocked ? Icons.lock_open_outlined : Icons.block_outlined,
+              icon: blocked ? AppIcons.unblock : AppIcons.block,
               destructive: !blocked,
               onTap: () => Navigator.of(sheetContext).pop(
                 blocked

@@ -45,9 +45,12 @@ import 'package:hywork/features/saved_posts/domain/saved_posts_repository.dart';
 import 'package:hywork/features/saved_posts/presentation/cubit/saved_posts_cubit.dart';
 import 'package:hywork/features/profile_settings/data/api_user_profile_repository.dart';
 import 'package:hywork/features/profile/data/api_public_profile_repository.dart';
+import 'package:hywork/features/profile/presentation/cubit/profile_stats_cubit.dart';
 import 'package:hywork/features/reports/data/api_reports_repository.dart';
 import 'package:hywork/features/profile_settings/domain/user_profile_repository.dart';
 import 'package:hywork/features/profile_settings/presentation/cubit/user_profile_cubit.dart';
+import 'package:hywork/features/user_dashboard/data/api_dashboard_repository.dart';
+import 'package:hywork/features/user_dashboard/domain/user_dashboard.dart';
 
 class AppProviders extends StatelessWidget {
   const AppProviders({
@@ -337,6 +340,31 @@ class AppProviders extends StatelessWidget {
                                       create: (context) => OwnPostsCubit(
                                         context.read<ApiPostsRepository>(),
                                       ),
+                                    ),
+                                    BlocProvider(
+                                      create: (context) {
+                                        final userId =
+                                            context
+                                                .read<SessionCubit>()
+                                                .state
+                                                .userId ??
+                                            '';
+                                        final profiles = context
+                                            .read<ApiPublicProfileRepository>();
+                                        final dashboard =
+                                            ApiDashboardRepository(
+                                              context
+                                                  .read<ApiOrdersRepository>(),
+                                            );
+                                        return ProfileStatsCubit(
+                                          loadSales: () =>
+                                              profiles.loadSalesCount(userId),
+                                          loadCustomers: () async =>
+                                              (await dashboard.load(
+                                                DashboardPeriod.year,
+                                              )).seller.customersCount,
+                                        );
+                                      },
                                     ),
                                     BlocProvider(
                                       create: (context) {

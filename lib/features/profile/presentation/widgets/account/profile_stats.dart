@@ -10,29 +10,36 @@ class ProfileStats extends StatelessWidget {
     this.postCount = '—',
     this.salesCount = '—',
     this.customerCount = '—',
-    this.salesLabel = ProfileScreenStrings.sales,
-    this.customerLabel = ProfileScreenStrings.customers,
   });
 
-  final String postCount, salesCount, customerCount;
-  final String salesLabel, customerLabel;
+  /// Space to leave between the numbers and the avatar beside them.
+  static const avatarGap = 20.0;
 
+  final String postCount, salesCount, customerCount;
+
+  /// Spreads the items evenly over the width. When they do not fit, all three
+  /// shrink together so their text stays the same size.
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _StatisticItem(value: postCount, label: ProfileScreenStrings.posts),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minWidth: constraints.maxWidth),
+        child: Row(
+          textDirection: TextDirection.ltr,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            for (final (value, label) in [
+              (postCount, ProfileScreenStrings.posts),
+              (salesCount, ProfileScreenStrings.sales),
+              (customerCount, ProfileScreenStrings.customers),
+            ])
+              _StatisticItem(value: value, label: label),
+          ],
         ),
-        Expanded(
-          child: _StatisticItem(value: salesCount, label: salesLabel),
-        ),
-        Expanded(
-          child: _StatisticItem(value: customerCount, label: customerLabel),
-        ),
-      ],
-    );
-  }
+      ),
+    ),
+  );
 }
 
 class _StatisticItem extends StatelessWidget {
@@ -43,37 +50,26 @@ class _StatisticItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: double.infinity,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerRight,
-            child: Text(
-              AppStrings.persianDigits(value),
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.right,
-              style: AppTextStyles.statNumber.copyWith(height: 1.2),
-            ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            AppStrings.persianDigits(value),
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.statNumber.copyWith(height: 1.2),
           ),
-        ),
-        const SizedBox(height: 10),
-        SizedBox(
-          width: double.infinity,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerRight,
-            child: Text(
-              label,
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.right,
-              style: AppTextStyles.statLabel,
-            ),
+          const SizedBox(height: 10),
+          Text(
+            label,
+            textDirection: TextDirection.ltr,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.statLabel,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

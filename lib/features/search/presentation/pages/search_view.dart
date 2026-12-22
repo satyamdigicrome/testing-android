@@ -350,7 +350,7 @@ class _SearchViewState extends State<SearchView> {
                       controller: _controller,
                       focusNode: _focusNode,
                       city: state.city,
-                      showCity: state.isBrowsing || citiesOpen,
+                      showCity: false,
                       showClose: state.isActive || citiesOpen,
                       onClose: citiesOpen
                           ? _search.closePanel

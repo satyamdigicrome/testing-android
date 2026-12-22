@@ -9,6 +9,7 @@ import 'package:hywork/features/home/utils/home_post_navigation.dart';
 import 'package:hywork/features/home/utils/published_home_navigation.dart';
 import 'package:hywork/core/localization/strings/search_strings.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
+import 'package:hywork/shared/widgets/lazy_load_more/lazy_load_more.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/features/home/data/home_post_data.dart';
@@ -26,6 +27,7 @@ import 'package:hywork/features/search/presentation/widgets/results/search_resul
 import 'package:hywork/features/search/presentation/widgets/location/search_location_view.dart';
 import 'package:hywork/features/search/presentation/widgets/results/search_tag_row.dart';
 import 'package:hywork/features/search/presentation/widgets/results/search_user_row.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class _AccountsSearchPrompt extends StatelessWidget {
   const _AccountsSearchPrompt();
@@ -53,6 +55,7 @@ class _AccountsSearchPrompt extends StatelessWidget {
                 color: colors.onSurface.withValues(alpha: .55),
                 height: 1.4,
               ),
+              textDirection: TextDirection.rtl,
             ),
           ],
         ),
@@ -142,6 +145,7 @@ class SearchContent extends StatelessWidget {
                 .withValues(alpha: .55),
             height: 1.4,
           ),
+          textDirection: typingDirectionOf(message),
         ),
       ),
     );
@@ -217,14 +221,15 @@ class SearchContent extends StatelessWidget {
           state.users.length + (state.usersHasMore || state.usersError ? 1 : 0),
       itemBuilder: (context, index) {
         if (index >= state.users.length) {
-          return TextButton(
-            onPressed: state.usersError ? onRetryUsers : onLoadMoreUsers,
-            child: Text(
-              state.usersError
-                  ? SearchStrings.loadAccountsFailed
-                  : SearchStrings.loadMoreAccounts,
-            ),
-          );
+          return state.usersError
+              ? TextButton(
+                  onPressed: onRetryUsers,
+                  child: const Text(SearchStrings.loadAccountsFailed),
+                )
+              : LazyLoadMore(
+                  loading: state.usersLoading,
+                  onLoadMore: () => onLoadMoreUsers?.call(),
+                );
         }
         final user = state.users[index];
         return SearchUserRow(

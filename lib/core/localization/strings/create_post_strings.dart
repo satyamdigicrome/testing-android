@@ -14,6 +14,7 @@ abstract final class CreatePostStrings {
   static const publish = "انتشار";
   static const publishing = "در حال انتشار…";
   static const postType = "نوع پست";
+  static const category = 'دسته‌بندی';
   static const selectCategory = 'یک دسته‌بندی انتخاب کنید';
   static const categoryRequired =
       'قبل از انتشار، یک دسته‌بندی از پیش تعریف‌شده انتخاب کنید.';
@@ -94,17 +95,17 @@ abstract final class CreatePostStrings {
   static const locationHint = "موقعیت را انتخاب کنید";
   static const featuresHint = "ویژگی‌هایی مثل رنگ یا اندازه اضافه کنید";
   static const tagsHint = "برچسب و کلیدواژه اضافه کنید";
-  static const priceHint = "e.g. 250000";
-  static const discountHint = "e.g. 10";
-  static const warehouseStockHint = "e.g. 50";
+  static const priceHint = "مثلاً ۲۵۰۰۰۰";
+  static const discountHint = "مثلاً ۱۰";
+  static const warehouseStockHint = "مثلاً ۵۰";
   static const altTextTitle = "توضیح تصویر";
   static const featureHint = "مثلاً رنگ";
   static const featureValueHint = "مثلاً مشکی";
   static const cityHint = "شهر را انتخاب کنید";
   static const provinceHint = "استان را انتخاب کنید";
   static const streetAddressHint = "خیابان، کوچه، نشانی";
-  static const buildingNumberHint = "e.g. 12";
-  static const unitHint = "e.g. 3";
+  static const buildingNumberHint = "مثلاً ۱۲";
+  static const unitHint = "مثلاً ۳";
   static const postalCodeHint = "کد پستی ۱۰ رقمی";
   static const searchProvinces = "جستجوی استان";
   static const noLocationsFound = "موقعیتی پیدا نشد.";
@@ -116,6 +117,8 @@ abstract final class CreatePostStrings {
       "آدرس شما وارد شد. روی نقشه بزنید تا موقعیت آن مشخص شود، سپس تأیید را بزنید.";
   static const chooseMapLocation =
       "روی نقشه بزنید تا آدرس خودکار پر شود. می‌توانید آدرس را تایپ یا ویرایش کنید. نقشه در ابتدا روی تهران است.";
+  static const zoomIn = "بزرگ‌نمایی";
+  static const zoomOut = "کوچک‌نمایی";
   static const mapUnavailable =
       "نقشه در دسترس نیست. اتصال اینترنت را بررسی کنید.";
   static const mapAttribution = "© OpenStreetMap contributors";

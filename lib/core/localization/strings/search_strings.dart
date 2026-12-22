@@ -33,7 +33,6 @@ abstract final class SearchStrings {
       'آگهی‌هایی پیدا شد، اما هیچ‌کدام موقعیت روی نقشه ندارند.';
   static const loadLocationFailed = 'بارگذاری موقعیت‌ها ممکن نشد. تلاش دوباره';
   static const loadAccountsFailed = 'بارگذاری حساب‌ها ممکن نشد. تلاش دوباره';
-  static const loadMoreAccounts = 'حساب‌های بیشتر';
   static const popularSearches = 'جستجوهای محبوب';
   static const trendingSearches = 'جستجوهای پرطرفدار';
 

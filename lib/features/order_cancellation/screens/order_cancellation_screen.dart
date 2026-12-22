@@ -36,6 +36,7 @@ class OrderCancellationScreen extends StatelessWidget {
         readOnly: !canSubmit || detail.actionPending,
         initialText: order?.cancellation?.reason,
         localNotice: '',
+        photoLimit: 0,
         successMessage: ProviderOrderStrings.cancelledRemote,
         onSubmit: (text, _) async {
           final trimmed = text.trim();
@@ -87,6 +88,7 @@ class OrderCancellationScreen extends StatelessWidget {
     required String localNotice,
     required String successMessage,
     required Future<bool> Function(String, List<DisputeAttachment>) onSubmit,
+    int? photoLimit,
   }) {
     return Scaffold(
       appBar: AppBar(
@@ -116,7 +118,7 @@ class OrderCancellationScreen extends StatelessWidget {
                 child: Text(
                   ProviderOrderStrings.unavailable,
                   textAlign: TextAlign.right,
-                  textDirection: TextDirection.ltr,
+                  textDirection: TextDirection.rtl,
                 ),
               ),
             )
@@ -130,6 +132,7 @@ class OrderCancellationScreen extends StatelessWidget {
               initialText: initialText,
               initialAttachments: const [],
               readOnly: readOnly,
+              photoLimit: photoLimit,
               onSubmit: onSubmit,
             ),
     );

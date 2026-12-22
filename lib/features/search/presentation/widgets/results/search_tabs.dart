@@ -46,9 +46,10 @@ class SearchTabs extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: AppTextStyles.labelMedium.copyWith(
+                          // Solid gray, not see-through, when not chosen.
                           color: selected == tab.$1
                               ? colors.onSurface
-                              : colors.onSurface.withValues(alpha: 0.45),
+                              : Theme.of(context).hintColor,
                           fontWeight: selected == tab.$1
                               ? FontWeight.w600
                               : FontWeight.w400,

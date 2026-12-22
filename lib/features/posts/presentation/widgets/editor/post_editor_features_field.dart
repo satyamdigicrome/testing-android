@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 import 'post_feature_editor_row.dart';
 
@@ -57,7 +60,7 @@ class PostEditorFeaturesField extends StatelessWidget {
                 style: AppTextStyles.inherit.copyWith(
                   color: Theme.of(context).colorScheme.error,
                 ),
-                textDirection: TextDirection.ltr,
+                textDirection: typingDirectionOf(field.errorText!),
                 textAlign: TextAlign.right,
               ),
             Align(
@@ -67,7 +70,7 @@ class PostEditorFeaturesField extends StatelessWidget {
                   fields.addFeature();
                   field.didChange(null);
                 },
-                icon: const Icon(Icons.add, size: 18),
+                icon: const AppIcon(AppIcons.add, size: 18),
                 label: const Text(
                   ProfilePostStrings.addFeature,
                   textDirection: TextDirection.ltr,

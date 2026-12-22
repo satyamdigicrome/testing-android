@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
@@ -31,8 +33,8 @@ class HomeEngagementBar extends StatelessWidget {
   final bool isBookmarked;
   final VoidCallback onLike;
   final VoidCallback onBookmark;
-  final VoidCallback? onCommentsPressed;
-  final VoidCallback? onSharePressed;
+  final FutureOr<void> Function()? onCommentsPressed;
+  final FutureOr<void> Function()? onSharePressed;
   final VoidCallback? onAddToCart;
   final String cartCount;
   final bool isInCart;
@@ -49,19 +51,24 @@ class HomeEngagementBar extends StatelessWidget {
     final rating = HomeMetric(
       label: HomeStrings.rating,
       count: showSampleMetrics ? '4.5' : '',
-      icon: const AppIcon(AppIcons.star, size: 24),
+      icon: const AppIcon(
+        AppIcons.postStar,
+        size: HomeEngagementLayout.starSize,
+      ),
     );
     final actions = [
       HomeMetric(
-        label: isBookmarked
-            ? HomeStrings.removeBookmark
-            : HomeStrings.bookmark,
+        label: isBookmarked ? HomeStrings.removeBookmark : HomeStrings.bookmark,
         count: bookmarkCount,
         selected: isBookmarked,
         onTap: onBookmark,
-        icon: AppIcon(
-          isBookmarked ? AppIcons.bookmarkFilled : AppIcons.bookmark,
-          size: 22,
+        icon: const AppIcon(
+          AppIcons.postBookmark,
+          size: HomeEngagementLayout.bookmarkSize,
+        ),
+        activeIcon: const AppIcon(
+          AppIcons.postBookmarkFilled,
+          size: HomeEngagementLayout.bookmarkSize,
         ),
       ),
       HomeMetric(
@@ -70,18 +77,28 @@ class HomeEngagementBar extends StatelessWidget {
             commentCount?.toString() ??
             (backendLikes ? '' : (showSampleMetrics ? '886' : '0')),
         onTap: onCommentsPressed,
+        activeWhileOpen: true,
         icon: const AppIcon(
           AppIcons.postComment,
-          size: HomeEngagementLayout.actionIconSize,
+          size: HomeEngagementLayout.commentSize,
+        ),
+        activeIcon: const AppIcon(
+          AppIcons.postCommentFilled,
+          size: HomeEngagementLayout.commentSize,
         ),
       ),
       HomeMetric(
         label: HomeStrings.share,
         count: showSampleMetrics ? '350' : '0',
         onTap: onSharePressed,
+        activeWhileOpen: true,
         icon: const AppIcon(
           AppIcons.postShare,
-          size: HomeEngagementLayout.actionIconSize,
+          size: HomeEngagementLayout.shareSize,
+        ),
+        activeIcon: const AppIcon(
+          AppIcons.postShareFilled,
+          size: HomeEngagementLayout.shareSize,
         ),
       ),
       HomeMetric(
@@ -89,10 +106,14 @@ class HomeEngagementBar extends StatelessWidget {
         count: displayedLikes,
         selected: isLiked,
         onTap: onLike,
-        icon: AppIcon(
-          isLiked ? AppIcons.postLikeFilled : AppIcons.postLike,
-          size: HomeEngagementLayout.actionIconSize,
-          color: isLiked ? AppColors.red : null,
+        icon: const AppIcon(
+          AppIcons.postLike,
+          size: HomeEngagementLayout.heartSize,
+        ),
+        activeIcon: const AppIcon(
+          AppIcons.postLikeFilled,
+          size: HomeEngagementLayout.heartSize,
+          color: AppColors.red,
         ),
       ),
       HomeMetric(
@@ -100,7 +121,14 @@ class HomeEngagementBar extends StatelessWidget {
         label: isInCart ? HomeStrings.removeFromCart : HomeStrings.addToCart,
         count: cartCount,
         selected: isInCart,
-        icon: const AppIcon(AppIcons.shoppingBag, size: 22),
+        icon: const AppIcon(
+          AppIcons.postCart,
+          size: HomeEngagementLayout.bagSize,
+        ),
+        activeIcon: const AppIcon(
+          AppIcons.postCartFilled,
+          size: HomeEngagementLayout.bagSize,
+        ),
       ),
     ];
 

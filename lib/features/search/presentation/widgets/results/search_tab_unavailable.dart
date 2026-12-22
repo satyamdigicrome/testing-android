@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class SearchTabUnavailable extends StatelessWidget {
   const SearchTabUnavailable({super.key, required this.message});
@@ -19,6 +20,7 @@ class SearchTabUnavailable extends StatelessWidget {
             color: colors.onSurface.withValues(alpha: 0.55),
             height: 1.4,
           ),
+          textDirection: typingDirectionOf(message),
         ),
       ),
     );

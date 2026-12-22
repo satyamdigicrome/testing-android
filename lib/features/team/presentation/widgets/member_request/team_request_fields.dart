@@ -55,7 +55,6 @@ class _TeamRequestFieldsState extends State<TeamRequestFields> {
   @override
   Widget build(BuildContext context) {
     final schedule = widget.request.schedule;
-    final dates = MaterialLocalizations.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -81,7 +80,7 @@ class _TeamRequestFieldsState extends State<TeamRequestFields> {
           label: TeamStrings.startDateHint,
           value: schedule == null
               ? null
-              : '${formatSolarDate(schedule.startsAt)} · ${dates.formatTimeOfDay(TimeOfDay.fromDateTime(schedule.startsAt))}',
+              : '${formatSolarDate(schedule.startsAt)} · ${formatClockTime(TimeOfDay.fromDateTime(schedule.startsAt))}',
           trailing: const AppIcon(AppIcons.calendar, size: 20),
           onTap: () => _selectDate(context),
         ),

@@ -4,6 +4,7 @@ import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class SettingsEmptyState extends StatelessWidget {
   const SettingsEmptyState({
@@ -34,14 +35,14 @@ class SettingsEmptyState extends StatelessWidget {
               title,
               textAlign: textAlign,
               style: AppTextStyles.sectionTitle,
-              textDirection: TextDirection.ltr,
+              textDirection: typingDirectionOf(title),
             ),
             const SizedBox(height: 12),
             Text(
               message,
               textAlign: textAlign,
               style: AppTextStyles.body,
-              textDirection: TextDirection.ltr,
+              textDirection: typingDirectionOf(message),
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 20),

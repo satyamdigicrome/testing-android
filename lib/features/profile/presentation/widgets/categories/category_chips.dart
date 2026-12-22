@@ -4,6 +4,8 @@ import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
 import 'package:hywork/features/posts/presentation/cubit/profile_categories_cubit.dart';
 import 'package:hywork/features/posts/presentation/pages/profile_categories_screen.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 import 'profile_category_chip.dart';
 
@@ -94,7 +96,7 @@ class ProfileCategoryChips extends StatelessWidget {
                       builder: (_) => const ProfileCategoriesScreen(),
                     ),
                   ),
-              icon: const Icon(Icons.add, size: 30),
+              icon: const AppIcon(AppIcons.add, size: 30),
             );
           }
           final category = index == offset - 1

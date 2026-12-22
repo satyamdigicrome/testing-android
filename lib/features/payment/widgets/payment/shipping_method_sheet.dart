@@ -24,16 +24,16 @@ Future<BackendShippingMethod?> showShippingMethodSheet(
             children: [
               const Text(
                 OrderInformationStrings.shippingMethod,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.ltr,
-                style: AppTextStyles.sectionTitle,
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: AppTextStyles.sheetTitle,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 18),
               if (methods.isEmpty)
                 const Text(
                   OrderInformationStrings.checkoutBlockedShipping,
                   textAlign: TextAlign.right,
-                  textDirection: TextDirection.ltr,
+                  textDirection: TextDirection.rtl,
                   style: AppTextStyles.helper,
                 )
               else

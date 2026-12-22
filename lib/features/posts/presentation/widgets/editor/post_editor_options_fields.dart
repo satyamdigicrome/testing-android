@@ -4,6 +4,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/models/post_draft.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
 
 class PostEditorOptionsFields extends StatelessWidget {
   const PostEditorOptionsFields({super.key, this.backendData, this.onTouched});
@@ -19,6 +22,7 @@ class PostEditorOptionsFields extends StatelessWidget {
           title: ProfilePostStrings.preparation,
           direction: TextDirection.rtl,
           child: DropdownButtonFormField<PreparationTime>(
+            icon: const AppIcon(AppIcons.chevronDown, size: 18),
             initialValue: backendData == null
                 ? editor.state.preparationTime
                 : PreparationTime.values
@@ -57,6 +61,7 @@ class PostEditorOptionsFields extends StatelessWidget {
           title: ProfilePostStrings.inventory,
           direction: TextDirection.rtl,
           child: DropdownButtonFormField<InventoryStatus>(
+            icon: const AppIcon(AppIcons.chevronDown, size: 18),
             initialValue: backendData == null
                 ? editor.state.inventoryStatus
                 : switch (backendData!['inventoryStatus']) {
@@ -107,21 +112,24 @@ class PostEditorOptionsFields extends StatelessWidget {
         AppTitledField(
           title: ProfilePostStrings.tags,
           direction: TextDirection.rtl,
-          child: TextFormField(
-            initialValue: editor.state.tags.join(', '),
-            decoration: const InputDecoration(
-              hintText: ProfilePostStrings.tagsHint,
+          child: TypingDirection(
+            initialText: editor.state.tags.join(', '),
+            builder: (context, controller, direction) => TextFormField(
+              controller: controller,
+              decoration: const InputDecoration(
+                hintText: ProfilePostStrings.tagsHint,
+              ),
+              onChanged: (value) => editor.setTags(
+                value
+                    .split(RegExp('[,،]'))
+                    .map((tag) => tag.trim().replaceFirst(RegExp(r'^#+'), ''))
+                    .where((tag) => tag.isNotEmpty)
+                    .toSet()
+                    .toList(),
+              ),
+              textAlign: TextAlign.right,
+              textDirection: direction,
             ),
-            onChanged: (value) => editor.setTags(
-              value
-                  .split(RegExp('[,،]'))
-                  .map((tag) => tag.trim().replaceFirst(RegExp(r'^#+'), ''))
-                  .where((tag) => tag.isNotEmpty)
-                  .toSet()
-                  .toList(),
-            ),
-            textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
           ),
         ),
       ],

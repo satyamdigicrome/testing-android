@@ -194,7 +194,7 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
                         vertical: 18,
                       ),
                       hintStyle: AppTextStyles.body.copyWith(
-                        color: theme.colorScheme.onSurface,
+                        color: theme.hintColor,
                       ),
                     ),
                   ),

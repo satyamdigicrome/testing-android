@@ -4,6 +4,7 @@ import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/features/team/domain/team_request.dart';
 import 'package:hywork/features/team/presentation/widgets/member_request/team_request_status_sheet.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class TeamRequestReviewActions extends StatelessWidget {
   const TeamRequestReviewActions({
@@ -28,7 +29,9 @@ class TeamRequestReviewActions extends StatelessWidget {
         label: Text(
           TeamRequestStatusSheet.label(request.status),
           textAlign: TextAlign.right,
-          textDirection: TextDirection.ltr,
+          textDirection: typingDirectionOf(
+            TeamRequestStatusSheet.label(request.status),
+          ),
         ),
       ),
       if (request.status == TeamRequestStatus.accepted)

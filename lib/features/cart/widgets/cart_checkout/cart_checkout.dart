@@ -28,7 +28,8 @@ class CartCheckout extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: CartItemCard(
                     item: item,
-                    onQuantity: () async {
+                    onQuantityChanged: (quantity) => cart.updateQuantity(item.id, quantity),
+                    onEditQuantity: () async {
                       final amount = await showCartAmountDialog(
                         context,
                         value: item.quantity,
@@ -65,7 +66,7 @@ class CartCheckout extends StatelessWidget {
           child: Text(
             CartStrings.escrowHelp,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: TextDirection.rtl,
             style: AppTextStyles.checkoutHelp,
           ),
         ),

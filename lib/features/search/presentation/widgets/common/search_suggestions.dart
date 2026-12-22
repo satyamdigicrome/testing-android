@@ -26,30 +26,33 @@ class SearchSuggestions extends StatelessWidget {
         return InkWell(
           onTap: () => onSelected(suggestion),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               textDirection: TextDirection.ltr,
               children: [
                 Container(
-                  width: 28,
-                  height: 28,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: Theme.of(context).colorScheme.onSurface,
-                      width: .8,
+                      color: Theme.of(context).colorScheme.outlineVariant,
+                      width: 1.5,
                     ),
                   ),
                   child: const Center(
-                    child: AppIcon(AppIcons.search, size: 17),
+                    child: AppIcon(AppIcons.clock, size: 20),
                   ),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Text(
                     SearchStrings.display(suggestion),
                     textDirection: TextDirection.ltr,
                     textAlign: TextAlign.right,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ),
               ],

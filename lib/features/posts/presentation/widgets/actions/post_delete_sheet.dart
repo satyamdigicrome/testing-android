@@ -7,6 +7,7 @@ import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart
 import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:hywork/features/create_post/cubit/post_operation_cubit.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 import '../../cubit/posts_cubit.dart';
 import 'post_delete_actions.dart';
@@ -116,14 +117,14 @@ class PostDeleteSheet extends StatelessWidget {
           children: [
             Text(
               post.title,
-              textDirection: TextDirection.ltr,
+              textDirection: typingDirectionOf(post.title),
               textAlign: TextAlign.right,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 16),
             const Text(
               ProfilePostStrings.deletePostHelp,
-              textDirection: TextDirection.ltr,
+              textDirection: TextDirection.rtl,
               textAlign: TextAlign.right,
             ),
             if (error != null)
@@ -131,7 +132,7 @@ class PostDeleteSheet extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 16),
                 child: Text(
                   error,
-                  textDirection: TextDirection.ltr,
+                  textDirection: typingDirectionOf(error),
                   textAlign: TextAlign.right,
                   style: AppTextStyles.inherit.copyWith(
                     color: Theme.of(context).colorScheme.error,

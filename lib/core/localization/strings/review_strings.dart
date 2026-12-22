@@ -9,7 +9,9 @@ abstract final class ReviewStrings {
   static const noReviews = 'هنوز نظری ثبت نشده است.';
   static const loadFailed = 'بارگذاری نظرات ممکن نشد.';
   static const rateOrder = 'امتیاز به سفارش';
-  static const rateTitle = 'به خرید خود امتیاز دهید';
+  static const rateHint =
+      'امتیاز بدهید و به دیگران کمک کنید از خدمات باکیفیت لذت ببرند!';
+  static const commentHint = 'نظر بنویسید تا دیگران از تجربه شما بهره ببرند.';
   static const editReview = 'ویرایش نظر';
   static const reviewHint = 'تجربه خود را بنویسید (اختیاری)';
   static const submit = 'ثبت';
@@ -28,6 +30,9 @@ abstract final class ReviewStrings {
   static const sortHighest = 'بیشترین امتیاز';
   static const sortLowest = 'کمترین امتیاز';
   static const reviewed = 'نظر ثبت شد';
+  static const withPhotos = 'عکس‌دار';
+  static const allStars = 'همه امتیازها';
+  static const noMatches = 'نظری با این فیلتر پیدا نشد.';
 
   static String count(int value) => '${AppStrings.persianDigits(value)} نظر';
 

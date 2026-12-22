@@ -88,7 +88,12 @@ class _ChatInboxViewState extends State<_ChatInboxView>
     if (!mounted) return;
     if (failed > 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text(ChatStrings.deleteChatFailed)),
+        const SnackBar(
+          content: Text(
+            ChatStrings.deleteChatFailed,
+            textDirection: TextDirection.rtl,
+          ),
+        ),
       );
     }
     final unread = context.read<ChatUnreadCubit?>();
@@ -259,7 +264,7 @@ class _ChatSelectionBar extends StatelessWidget {
               child: Text(
                 ChatStrings.selectedCount(count),
                 textAlign: TextAlign.right,
-                textDirection: TextDirection.ltr,
+                textDirection: TextDirection.rtl,
                 style: AppTextStyles.bodyBold,
               ),
             ),

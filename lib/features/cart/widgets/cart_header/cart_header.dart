@@ -12,7 +12,7 @@ class CartHeader extends StatelessWidget {
   final VoidCallback? onBack;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(12, 8, 12, 18),
+    padding: EdgeInsets.fromLTRB(16, 8, onBack == null ? 20 : 12, 10),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: Row(
@@ -23,7 +23,7 @@ class CartHeader extends StatelessWidget {
               title,
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.right,
-              style: AppTextStyles.cartTitle,
+              style: AppTextStyles.cartTitle.copyWith(fontWeight: AppTextStyles.bold),
             ),
           ),
           if (onBack != null) ...[
@@ -40,48 +40,82 @@ class CartHeader extends StatelessWidget {
   );
 }
 
+/// The cart's three sections in one rounded track; the selected one is on a
+/// solid pill that slides to it.
 class CartTabs extends StatelessWidget {
   const CartTabs({super.key, required this.selected, required this.onSelected});
+
+  static const _inset = 4.0;
+
   final CartTab selected;
   final ValueChanged<CartTab> onSelected;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final slide = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 240);
+    final height = MediaQuery.textScalerOf(context).scale(14) * 1.4 + 24;
+    final index = _physicalOrder.indexOf(selected);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-      child: Column(
-        children: [
-          IntrinsicHeight(
-            child: Row(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: Container(
+        height: height + _inset * 2,
+        padding: const EdgeInsets.all(_inset),
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(height),
+        ),
+        child: Stack(
+          children: [
+            AnimatedAlign(
+              duration: slide,
+              curve: Curves.easeOutCubic,
+              alignment: Alignment(index - 1.0, 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / _physicalOrder.length,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.onSurface,
+                    borderRadius: BorderRadius.circular(height),
+                  ),
+                ),
+              ),
+            ),
+            Row(
               textDirection: TextDirection.ltr,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final tab in _physicalOrder)
                   Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 2),
-                      child: Semantics(
-                        selected: selected == tab,
-                        button: true,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(28),
-                          onTap: () => onSelected(tab),
-                          child: Container(
-                            alignment: Alignment.center,
-                            constraints: const BoxConstraints(minHeight: 44),
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(28),
-                              color: selected == tab ? colors.onSurface : colors.surface,
-                            ),
-                            child: Text(
-                              _label(tab),
-                              textAlign: TextAlign.center,
-                              textDirection: TextDirection.ltr,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.label.copyWith(
-                                color: selected == tab ? colors.surface : colors.onSurface,
+                    child: Semantics(
+                      selected: selected == tab,
+                      button: true,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => onSelected(tab),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: AnimatedDefaultTextStyle(
+                                duration: slide,
+                                style: DefaultTextStyle.of(context).style
+                                    .merge(AppTextStyles.labelBold)
+                                    .copyWith(
+                                      color: selected == tab
+                                          ? colors.surface
+                                          : colors.onSurface.withValues(alpha: .65),
+                                    ),
+                                child: Text(
+                                  _label(tab),
+                                  maxLines: 1,
+                                  textAlign: TextAlign.center,
+                                  textDirection: TextDirection.rtl,
+                                ),
                               ),
                             ),
                           ),
@@ -91,8 +125,8 @@ class CartTabs extends StatelessWidget {
                   ),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

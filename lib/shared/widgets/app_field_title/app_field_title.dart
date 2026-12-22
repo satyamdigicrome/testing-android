@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class AppFieldTitle extends StatelessWidget {
   const AppFieldTitle(this.text, {super.key});
@@ -12,7 +13,7 @@ class AppFieldTitle extends StatelessWidget {
     child: Text(
       text,
       textAlign: TextAlign.right,
-      textDirection: TextDirection.ltr,
+      textDirection: typingDirectionOf(text),
       style: AppTextStyles.labelMedium.copyWith(
         color: Theme.of(context).colorScheme.onSurface,
       ),

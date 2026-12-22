@@ -71,7 +71,7 @@ class _WithdrawOtpFieldsState extends State<WithdrawOtpFields> {
             color: Theme.of(context).colorScheme.onSurface
                 .withValues(alpha: .3),
           ),
-          textDirection: TextDirection.ltr,
+          textDirection: TextDirection.rtl,
         ),
         const SizedBox(height: 12),
         const AppFieldTitle(WalletStrings.verificationCode),

@@ -4,13 +4,16 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/core/localization/strings/photo_strings.dart';
 import 'package:hywork/core/localization/strings/receipt_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/payment/data/local_dispute_attachment_store.dart';
 import 'package:hywork/features/payment/models/dispute_attachment.dart';
 import 'package:hywork/features/payment/widgets/dispute/dispute_attachment_tile.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/app_field_error.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class OrderProblemForm extends StatefulWidget {
   const OrderProblemForm({
@@ -25,6 +28,7 @@ class OrderProblemForm extends StatefulWidget {
     this.initialText,
     this.initialAttachments = const [],
     this.readOnly = false,
+    this.photoLimit,
   });
   final String heading,
       hint,
@@ -35,6 +39,7 @@ class OrderProblemForm extends StatefulWidget {
   final String? initialText;
   final List<DisputeAttachment> initialAttachments;
   final bool readOnly;
+  final int? photoLimit;
   final Future<bool> Function(String, List<DisputeAttachment>) onSubmit;
 
   @override
@@ -134,6 +139,7 @@ class _OrderProblemFormState extends State<OrderProblemForm> {
   Widget build(BuildContext context) {
     final editable = !_saved && !widget.readOnly;
     final enabled = editable && !_saving && !_picking;
+    final photoLimit = widget.photoLimit;
     return PopScope(
       canPop: !_saving,
       child: SafeArea(
@@ -144,7 +150,7 @@ class _OrderProblemFormState extends State<OrderProblemForm> {
             constraints: const BoxConstraints(maxWidth: 600),
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -152,35 +158,50 @@ class _OrderProblemFormState extends State<OrderProblemForm> {
                       widget.heading,
                       textAlign: TextAlign.right,
                       style: AppTextStyles.bodyEmphasis,
-                      textDirection: TextDirection.ltr,
+                      textDirection: TextDirection.rtl,
                     ),
                     const SizedBox(height: 14),
-                    TextField(
+                    TypingDirection(
                       controller: _description,
-                      readOnly: !enabled,
-                      textAlign: TextAlign.right,
-                      style: AppTextStyles.body,
-                      minLines: 12,
-                      maxLines: null,
-                      keyboardType: TextInputType.multiline,
-                      textCapitalization: TextCapitalization.sentences,
-                      onChanged: (_) {
-                        if (_showError) {
-                          setState(() => _showError = false);
-                        }
-                      },
-                      decoration: InputDecoration(
-                        hintText: widget.hint,
-                        errorText: _showError ? widget.requiredMessage : null,
-                        contentPadding: const EdgeInsets.all(18),
-                        constraints: BoxConstraints(
-                          minHeight: (constraints.maxHeight * .6).clamp(
-                            260,
-                            620,
+                      builder: (context, controller, direction) => TextField(
+                        controller: controller,
+                        readOnly: !enabled,
+                        textAlign: TextAlign.right,
+                        textDirection: direction,
+                        style: AppTextStyles.body,
+                        minLines: 7,
+                        maxLines: null,
+                        keyboardType: TextInputType.multiline,
+                        textCapitalization: TextCapitalization.sentences,
+                        onChanged: (_) {
+                          if (_showError) {
+                            setState(() => _showError = false);
+                          }
+                        },
+                        decoration: InputDecoration(
+                          hintText: widget.hint,
+                          hintTextDirection: TextDirection.rtl,
+                          error: _showError
+                              ? AppFieldError(widget.requiredMessage)
+                              : null,
+                          filled: true,
+                          fillColor: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerLow,
+                          contentPadding: const EdgeInsets.all(16),
+                          constraints: BoxConstraints(
+                            minHeight: (constraints.maxHeight * .38).clamp(
+                              220,
+                              380,
+                            ),
                           ),
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(24),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(18),
+                            borderSide: BorderSide(
+                              color: Theme.of(context).colorScheme.outline,
+                              width: .8,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -196,45 +217,58 @@ class _OrderProblemFormState extends State<OrderProblemForm> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            PopupMenuButton<String>(
-                              tooltip: ReceiptStrings.attach,
-                              enabled: enabled,
-                              onSelected: _attach,
-                              icon: const AppIcon(
-                                AppIcons.attachment,
-                                size: 22,
+                            if (photoLimit != null && photoLimit > 0)
+                              IconButton(
+                                tooltip: PhotoStrings.add,
+                                onPressed:
+                                    enabled && _attachments.length < photoLimit
+                                    ? () => _attach('image')
+                                    : null,
+                                icon: const AppIcon(
+                                  AppIcons.attachment,
+                                  size: 22,
+                                ),
                               ),
-                              itemBuilder: (_) => [
-                                const PopupMenuItem(
-                                  value: 'file',
-                                  child: Row(
-                                    children: [
-                                      AppIcon(AppIcons.document, size: 18),
-                                      SizedBox(width: 10),
-                                      Text(
-                                        ReceiptStrings.file,
-                                        textAlign: TextAlign.right,
-                                        textDirection: TextDirection.ltr,
-                                      ),
-                                    ],
-                                  ),
+                            if (photoLimit == null)
+                              PopupMenuButton<String>(
+                                tooltip: ReceiptStrings.attach,
+                                enabled: enabled,
+                                onSelected: _attach,
+                                icon: const AppIcon(
+                                  AppIcons.attachment,
+                                  size: 22,
                                 ),
-                                const PopupMenuItem(
-                                  value: 'image',
-                                  child: Row(
-                                    children: [
-                                      AppIcon(AppIcons.image, size: 18),
-                                      SizedBox(width: 10),
-                                      Text(
-                                        ReceiptStrings.image,
-                                        textAlign: TextAlign.right,
-                                        textDirection: TextDirection.ltr,
-                                      ),
-                                    ],
+                                itemBuilder: (_) => [
+                                  const PopupMenuItem(
+                                    value: 'file',
+                                    child: Row(
+                                      children: [
+                                        AppIcon(AppIcons.document, size: 18),
+                                        SizedBox(width: 10),
+                                        Text(
+                                          ReceiptStrings.file,
+                                          textAlign: TextAlign.right,
+                                          textDirection: TextDirection.ltr,
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
+                                  const PopupMenuItem(
+                                    value: 'image',
+                                    child: Row(
+                                      children: [
+                                        AppIcon(AppIcons.image, size: 18),
+                                        SizedBox(width: 10),
+                                        Text(
+                                          ReceiptStrings.image,
+                                          textAlign: TextAlign.right,
+                                          textDirection: TextDirection.ltr,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
                             IconButton.filled(
                               tooltip: widget.actionLabel,
                               onPressed: enabled ? _submit : null,
@@ -261,7 +295,7 @@ class _OrderProblemFormState extends State<OrderProblemForm> {
                       widget.localNotice,
                       textAlign: TextAlign.right,
                       style: AppTextStyles.label,
-                      textDirection: TextDirection.ltr,
+                      textDirection: typingDirectionOf(widget.localNotice),
                     ),
                   ],
                 ),

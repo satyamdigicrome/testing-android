@@ -5,6 +5,7 @@ import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
 import 'package:hywork/shared/models/post/post_attributes.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 import '../../helpers/post_editor_validation.dart';
 
@@ -115,15 +116,18 @@ class _PostEditorLocationFieldsState extends State<PostEditorLocationFields> {
       AppTitledField(
         title: ProfilePostStrings.address,
         direction: TextDirection.rtl,
-        child: TextFormField(
+        child: TypingDirection(
           controller: _address,
-          decoration: const InputDecoration(
-            hintText: ProfilePostStrings.addressHint,
+          builder: (context, controller, direction) => TextFormField(
+            controller: controller,
+            decoration: const InputDecoration(
+              hintText: ProfilePostStrings.addressHint,
+            ),
+            validator: _validate,
+            onSaved: _save,
+            textAlign: TextAlign.right,
+            textDirection: direction,
           ),
-          validator: _validate,
-          onSaved: _save,
-          textAlign: TextAlign.right,
-          textDirection: TextDirection.ltr,
         ),
       ),
       const SizedBox(height: 16),
@@ -140,7 +144,7 @@ class _PostEditorLocationFieldsState extends State<PostEditorLocationFields> {
             hintText: ProfilePostStrings.latitudeHint,
           ),
           textAlign: TextAlign.right,
-          textDirection: TextDirection.ltr,
+          textDirection: TextDirection.rtl,
         ),
       ),
       const SizedBox(height: 16),
@@ -157,7 +161,7 @@ class _PostEditorLocationFieldsState extends State<PostEditorLocationFields> {
             hintText: ProfilePostStrings.longitudeHint,
           ),
           textAlign: TextAlign.right,
-          textDirection: TextDirection.ltr,
+          textDirection: TextDirection.rtl,
         ),
       ),
     ],

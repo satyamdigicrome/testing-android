@@ -1,6 +1,7 @@
 // dart format width=100
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:flutter/material.dart';
-import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/cart_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/models/cart_order.dart';
@@ -32,7 +33,7 @@ class CartOrderHistory extends StatelessWidget {
       key: PageStorageKey(asProvider ? 'cart-sales' : 'cart-order-history'),
       padding: const EdgeInsets.all(16),
       itemCount: orders.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 14),
+      separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) {
         final order = orders[index];
         if (order.isBuyerHistoryOrder || asProvider) {
@@ -45,12 +46,11 @@ class CartOrderHistory extends StatelessWidget {
                 : null,
           );
         }
-        final date = AppStrings.persianDigits(
-          MaterialLocalizations.of(context).formatShortDate(order.createdAt),
-        );
+        final date = MaterialLocalizations.of(context).formatShortDate(order.createdAt);
         return ExpansionTile(
           key: PageStorageKey('order-${order.id}'),
           tilePadding: const EdgeInsets.symmetric(horizontal: 12),
+          trailing: const AppIcon(AppIcons.chevronDown, size: 20),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
             side: BorderSide(color: Theme.of(context).dividerColor),
@@ -64,8 +64,13 @@ class CartOrderHistory extends StatelessWidget {
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.right,
           ),
-          subtitle: Text(
-            '$date · ${cartMoney(order.total)} ${CartStrings.toman}',
+          subtitle: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: date, style: AppTextStyles.latinDigits),
+                TextSpan(text: ' · ${cartMoney(order.total)} ${CartStrings.toman}'),
+              ],
+            ),
             textDirection: TextDirection.ltr,
             textAlign: TextAlign.right,
           ),
@@ -97,7 +102,7 @@ class CartOrderHistory extends StatelessWidget {
             for (final item in order.items)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: CartItemCard(item: item, onQuantity: () {}, readOnly: true),
+                child: CartItemCard(item: item),
               ),
           ],
         );

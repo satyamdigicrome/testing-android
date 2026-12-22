@@ -12,6 +12,7 @@ import 'package:hywork/features/payment/models/payment_details.dart';
 import 'package:hywork/features/payment/models/payment_method.dart';
 import 'package:hywork/features/payment/screens/payment_success/payment_success_screen.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
+import 'package:hywork/shared/widgets/app_header_title/app_header_title.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
@@ -72,9 +73,27 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
         child: Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: false,
-            title: Align(
-              alignment: Alignment.centerRight,
-              child: const Text(
+            titleSpacing: AppHeaderTitle.spacing,
+            title: AppHeaderTitle(
+              buttons: [
+                PopupMenuButton<String>(
+                  tooltip: AppStrings.moreOptions,
+                  enabled: !_processing,
+                  icon: const AppIcon(AppIcons.more, size: 20),
+                  onSelected: (_) => Navigator.of(context).pop(),
+                  itemBuilder: (_) => [
+                    const PopupMenuItem(
+                      value: 'checkout',
+                      child: Text(
+                        PaymentStrings.backToCheckout,
+                        textAlign: TextAlign.right,
+                        textDirection: TextDirection.ltr,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              title: const Text(
                 PaymentStrings.paymentGateway,
                 style: AppTextStyles.pageTitle,
                 textAlign: TextAlign.right,
@@ -83,26 +102,12 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
             ),
             centerTitle: false,
             actions: [
-              PopupMenuButton<String>(
-                tooltip: AppStrings.moreOptions,
-                enabled: !_processing,
-                icon: const AppIcon(AppIcons.more, size: 20),
-                onSelected: (_) => Navigator.of(context).pop(),
-                itemBuilder: (_) => [
-                  const PopupMenuItem(
-                    value: 'checkout',
-                    child: Text(
-                      PaymentStrings.backToCheckout,
-                      textAlign: TextAlign.right,
-                      textDirection: TextDirection.ltr,
-                    ),
-                  ),
-                ],
-              ),
-
               IconButton(
                 tooltip: AppStrings.back,
-                icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
+                icon: const AppIcon(
+                  AppIcons.backRight,
+                  size: AppIcons.backSize,
+                ),
                 onPressed: _processing
                     ? null
                     : () => Navigator.of(context).pop(),
@@ -157,7 +162,7 @@ class _PaymentGatewayScreenState extends State<PaymentGatewayScreen> {
                           ReceiptStrings.demoNotice,
                           textAlign: TextAlign.right,
                           style: AppTextStyles.body,
-                          textDirection: TextDirection.ltr,
+                          textDirection: TextDirection.rtl,
                         ),
                       ),
                       const SizedBox(height: 28),

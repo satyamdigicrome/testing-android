@@ -1,7 +1,6 @@
-import 'package:hywork/core/localization/strings/category_strings.dart';
 import 'package:flutter/material.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
-import 'package:hywork/core/theme/app_colors/app_colors.dart';
+import 'package:hywork/shared/widgets/app_button/app_button.dart';
 
 class CategorySheetActions extends StatelessWidget {
   const CategorySheetActions({
@@ -15,38 +14,25 @@ class CategorySheetActions extends StatelessWidget {
   final String submitLabel;
   final VoidCallback onSubmit;
   @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: OutlinedButton(
-            onPressed: saving ? null : () => Navigator.pop(context),
-            child: Text(
-              CategoryStrings.of(context).text(ProfilePostStrings.cancel),
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.right,
-            ),
-          ),
+  Widget build(BuildContext context) => Row(
+    textDirection: TextDirection.ltr,
+    children: [
+      Expanded(
+        child: AppButton(
+          label: ProfilePostStrings.cancel,
+          variant: AppButtonVariant.outlined,
+          onPressed: saving ? null : () => Navigator.pop(context),
         ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: FilledButton(
-            style: destructive
-                ? FilledButton.styleFrom(
-                    backgroundColor: AppColors.red,
-                    foregroundColor: AppColors.white,
-                  )
-                : null,
-            onPressed: saving ? null : onSubmit,
-            child: Text(
-              CategoryStrings.of(context)
-                  .text(saving ? ProfilePostStrings.saving : submitLabel),
-              textDirection: TextDirection.ltr,
-              textAlign: TextAlign.right,
-            ),
-          ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: AppButton(
+          label: submitLabel,
+          destructive: destructive,
+          isLoading: saving,
+          onPressed: onSubmit,
         ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }

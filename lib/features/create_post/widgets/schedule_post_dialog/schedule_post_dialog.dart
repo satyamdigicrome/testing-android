@@ -4,10 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
+import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/models/post_options.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 import 'package:hywork/shared/widgets/calendar/app_calendar.dart';
 
 class SchedulePostDialog extends StatefulWidget {
@@ -57,9 +58,11 @@ class _SchedulePostDialogState extends State<SchedulePostDialog>
       final today = DateUtils.dateOnly(DateTime.now());
       final editingFrom = _schedule.state.editingFrom;
       final editing = editingFrom ? _schedule.state.from : _schedule.state.to;
+      final editingDate = editingFrom
+          ? _schedule.state.date
+          : _schedule.state.endDate;
       return PostDialog(
         title: CreatePostStrings.scheduledPosts,
-        icon: AppIcons.calendarDays,
         actions: PostDialogActions(
           onDone: _save,
           doneLabel: _tabs.index == 0
@@ -81,7 +84,7 @@ class _SchedulePostDialogState extends State<SchedulePostDialog>
                 ],
               ),
               SizedBox(
-                height: 410,
+                height: 440,
                 child: TabBarView(
                   controller: _tabs,
                   children: [
@@ -118,6 +121,8 @@ class _SchedulePostDialogState extends State<SchedulePostDialog>
                                     .copyWith(
                                       color: theme.colorScheme.onSurface,
                                       fontFamily: AppTextStyles.fontFamily,
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.w600,
                                     ),
                               ),
                             ),
@@ -125,10 +130,11 @@ class _SchedulePostDialogState extends State<SchedulePostDialog>
                               key: ValueKey(_schedule.state.editingFrom),
                               mode: CupertinoDatePickerMode.time,
                               use24hFormat: true,
+                              itemExtent: 42,
                               initialDateTime: DateTime(
-                                _schedule.state.date.year,
-                                _schedule.state.date.month,
-                                _schedule.state.date.day,
+                                editingDate.year,
+                                editingDate.month,
+                                editingDate.day,
                                 editing.hour,
                                 editing.minute,
                               ),
@@ -139,17 +145,43 @@ class _SchedulePostDialogState extends State<SchedulePostDialog>
                         ),
                       ],
                     ),
-                    AppCalendar(
-                      selectedDate: _schedule.state.date,
-                      firstDate: today,
-                      lastDate: DateTime(today.year + 5, 12, 31),
-                      onDateChanged: _schedule.changeDate,
+                    Column(
+                      children: [
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _dateChoice(
+                                ProfilePostStrings.end,
+                                _schedule.state.endDate,
+                                false,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _dateChoice(
+                                ProfilePostStrings.start,
+                                _schedule.state.date,
+                                true,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        AppCalendar(
+                          selectedDate: editingDate,
+                          firstDate: today,
+                          lastDate: DateTime(today.year + 100, 12, 31),
+                          onDateChanged: (date) =>
+                              _schedule.changeDate(date, from: editingFrom),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
               Text(
-                '${formatSolarDate(_schedule.state.date)} · ${_schedule.state.from.format(context)} – ${_schedule.state.to.format(context)}',
+                '${formatSolarDate(_schedule.state.date)} · ${formatClockTime(_schedule.state.from)} – ${formatSolarDate(_schedule.state.endDate)} · ${formatClockTime(_schedule.state.to)}',
                 textAlign: TextAlign.right,
                 textDirection: TextDirection.ltr,
               ),
@@ -158,7 +190,7 @@ class _SchedulePostDialogState extends State<SchedulePostDialog>
                 CreatePostStrings.scheduleHelp,
                 textAlign: TextAlign.right,
                 style: AppTextStyles.helper,
-                textDirection: TextDirection.ltr,
+                textDirection: TextDirection.rtl,
               ),
               if (_schedule.state.error != null)
                 Padding(
@@ -166,7 +198,7 @@ class _SchedulePostDialogState extends State<SchedulePostDialog>
                   child: Text(
                     _schedule.state.error!,
                     textAlign: TextAlign.right,
-                    textDirection: TextDirection.ltr,
+                    textDirection: typingDirectionOf(_schedule.state.error!),
                   ),
                 ),
               if (widget.initial != null)
@@ -210,12 +242,38 @@ class _SchedulePostDialogState extends State<SchedulePostDialog>
               borderRadius: BorderRadius.circular(24),
             ),
             child: Text(
-              time.format(context),
+              formatClockTime(time),
               textAlign: TextAlign.center,
               textDirection: TextDirection.ltr,
             ),
           ),
         ],
+      ),
+    ),
+  );
+
+  Widget _dateChoice(String label, DateTime date, bool from) => Semantics(
+    button: true,
+    selected: _schedule.state.editingFrom == from,
+    child: InkWell(
+      onTap: () => _schedule.editFrom(from),
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 8),
+        decoration: BoxDecoration(
+          color: _schedule.state.editingFrom == from
+              ? Theme.of(context).colorScheme.surfaceContainerHighest
+              : null,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          children: [
+            Text(label, textDirection: TextDirection.rtl),
+            const SizedBox(height: 2),
+            Text(formatSolarDate(date), textDirection: TextDirection.ltr),
+          ],
+        ),
       ),
     ),
   );

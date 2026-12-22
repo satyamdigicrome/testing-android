@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/localization/strings/wallet_strings.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 import 'wallet_bank_logo.dart';
 
@@ -35,10 +37,10 @@ class WalletBankTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(
+              AppIcon(
                 selected
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
+                    ? AppIcons.radioSelected
+                    : AppIcons.radio,
                 size: 20,
               ),
               const Spacer(),

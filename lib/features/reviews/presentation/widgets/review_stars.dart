@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class ReviewStars extends StatelessWidget {
   const ReviewStars({
     super.key,
     required this.rating,
     this.size = 16,
+    this.emptyColor,
     this.onChanged,
   });
 
   final double rating;
   final double size;
+  final Color? emptyColor;
   final ValueChanged<int>? onChanged;
 
   @override
@@ -26,14 +30,14 @@ class ReviewStars extends StatelessWidget {
               onTap: onChanged == null ? null : () => onChanged!(star),
               child: Padding(
                 padding: EdgeInsets.all(onChanged == null ? 1 : 4),
-                child: Icon(
+                child: AppIcon(
                   rating >= star
-                      ? Icons.star_rounded
+                      ? AppIcons.starFilled
                       : rating >= star - 0.5
-                      ? Icons.star_half_rounded
-                      : Icons.star_outline_rounded,
+                      ? AppIcons.starHalf
+                      : AppIcons.star,
                   size: size,
-                  color: color,
+                  color: rating >= star - 0.5 ? color : emptyColor ?? color,
                 ),
               ),
             ),

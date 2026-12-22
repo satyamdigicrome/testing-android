@@ -12,6 +12,7 @@ abstract final class RealtimeEventParser {
         RealtimeEventName.chatRead => _chatRead(data),
         RealtimeEventName.chatTyping => _chatTyping(data),
         RealtimeEventName.chatMessageDeleted => _chatMessageDeleted(data),
+        RealtimeEventName.chatDeleted => _chatDeleted(data),
         RealtimeEventName.chatUnread => _chatUnread(data),
         RealtimeEventName.notificationNew => _notificationNew(data),
         RealtimeEventName.notificationRead => _notificationRead(data),
@@ -145,6 +146,14 @@ abstract final class RealtimeEventParser {
       conversationId: conversationId,
       messageId: messageId,
     );
+  }
+
+  static RealtimeChatDeleted _chatDeleted(Map<String, dynamic> json) {
+    final conversationId = json['conversationId'];
+    if (conversationId is! String || !isRealtimeBackendId(conversationId)) {
+      throw const FormatException('Invalid chat:deleted event.');
+    }
+    return RealtimeChatDeleted(conversationId: conversationId);
   }
 
   static RealtimeChatUnread _chatUnread(Map<String, dynamic> json) {
