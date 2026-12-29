@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/locations/cubit/locations_cubit.dart';
 
@@ -32,8 +33,11 @@ class SavedLocationList extends StatelessWidget {
               backgroundColor: selected == location.label
                   ? Theme.of(context).colorScheme.surfaceContainerHighest
                   : null,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(9),
+              side: Theme.of(
+                context,
+              ).inputDecorationTheme.enabledBorder?.borderSide,
+              shape: const RoundedRectangleBorder(
+                borderRadius: AppTheme.fieldBorderRadius,
               ),
             ),
             child: Column(

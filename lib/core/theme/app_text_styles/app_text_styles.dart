@@ -161,7 +161,16 @@ abstract final class AppTextStyles {
     fontWeight: semiBold,
     height: 1.6,
   );
-  static const walletBalance = TextStyle(fontSize: 21, fontWeight: semiBold);
+  static const walletBalance = TextStyle(
+    fontSize: 38,
+    fontWeight: bold,
+    height: 1.25,
+  );
+  static const workTimer = TextStyle(
+    fontSize: 42,
+    fontWeight: bold,
+    height: 1.15,
+  );
   static const callName = TextStyle(fontSize: 21, fontWeight: bold);
   static const createPlaceholder = TextStyle(fontSize: 22);
   static const cartTitle = TextStyle(fontSize: 23, fontWeight: medium);

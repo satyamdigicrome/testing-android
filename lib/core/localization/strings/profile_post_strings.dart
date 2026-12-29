@@ -9,6 +9,8 @@ abstract final class ProfilePostStrings {
   static const unitNames = {
     'piece': 'عدد',
     'item': 'قلم',
+    'second': 'ثانیه',
+    'minute': 'دقیقه',
     'hour': 'ساعت',
     'day': 'روز',
     'session': 'جلسه',
@@ -70,7 +72,17 @@ abstract final class ProfilePostStrings {
   static const loadFailed = 'بارگذاری دسته‌ها ممکن نشد. دوباره تلاش کنید.';
   static const saveFailed = 'ذخیره تغییرات ممکن نشد. دوباره تلاش کنید.';
   static const changesSaved = 'پست با موفقیت ویرایش شد.';
-  static const changesSubmittedForReview = 'پست با موفقیت ویرایش شد.';
+  static const resubmitted = 'پست دوباره ارسال شد.';
+  static const published = 'پست با موفقیت بارگذاری شد.';
+
+  /// The review decisions that the owner of a post has to know about. That a
+  /// post still waits for the admin is never told: it has no text here.
+  static String? status(String status) => switch (status) {
+    'changes_requested' => 'نیاز به اصلاح',
+    'rejected' => 'رد شده',
+    'suspended' => 'تعلیق شده',
+    _ => null,
+  };
   static const nameRequired = 'نام دسته را وارد کنید.';
   static const nameTooLong = 'نام دسته حداکثر ۴۰ نویسه باشد.';
   static const nameTooShort = 'نام دسته حداقل ۲ نویسه باشد.';

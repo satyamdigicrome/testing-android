@@ -34,7 +34,11 @@ class DisputeScreen extends StatelessWidget {
           heading: ReceiptStrings.problemHeading,
           hint: ReceiptStrings.describeProblem,
           requiredMessage: ReceiptStrings.descriptionRequired,
-          actionLabel: ReceiptStrings.dispute,
+          lengthMessage: ReceiptStrings.disputeReasonLength,
+          minLength: ApiOrdersRepository.disputeReasonMin,
+          maxLength: ApiOrdersRepository.disputeReasonMax,
+          failureMessage: null,
+          actionLabel: ReceiptStrings.sendDispute,
           successMessage: ReceiptStrings.disputeOpened,
           localNotice: '',
           photoLimit: ApiOrdersRepository.disputePhotosMax,
@@ -58,7 +62,7 @@ class DisputeScreen extends StatelessWidget {
               heading: ReceiptStrings.problemHeading,
               hint: ReceiptStrings.describeProblem,
               requiredMessage: ReceiptStrings.descriptionRequired,
-              actionLabel: ReceiptStrings.dispute,
+              actionLabel: ReceiptStrings.sendDispute,
               successMessage: ReceiptStrings.disputeSaved,
               localNotice: ReceiptStrings.disputeLocalNotice,
               initialText: dispute?.description,
@@ -76,25 +80,22 @@ class DisputeScreen extends StatelessWidget {
     String text,
     List<DisputeAttachment> attachments,
   ) async {
-    final reason = text.trim();
-    if (reason.length < ApiOrdersRepository.disputeReasonMin ||
-        reason.length > ApiOrdersRepository.disputeReasonMax) {
-      AppToast.warning(context, ReceiptStrings.disputeReasonLength);
-      return false;
-    }
     final cubit = context.read<OrderDetailCubit>();
     final history = context.read<OrderHistoryCubit?>();
     final photos = [
       for (final item in attachments)
         if (item.isImage) File(item.path),
     ];
-    final saved = await cubit.openDispute(reason, photos);
+    final saved = await cubit.openDispute(text.trim(), photos);
     if (saved) {
       final order = cubit.state.order;
       if (order != null) history?.upsertOrder(order);
     } else {
-      final error = cubit.state.actionError;
-      if (error != null && context.mounted) AppToast.warning(context, error);
+      if (!context.mounted) return false;
+      AppToast.warning(
+        context,
+        cubit.state.actionError ?? ReceiptStrings.disputeFailed,
+      );
     }
     return saved;
   }
@@ -117,6 +118,7 @@ class DisputeScreen extends StatelessWidget {
           ),
         ),
         centerTitle: false,
+        titleSpacing: 4,
         actions: [
           IconButton(
             tooltip: AppStrings.back,
@@ -127,11 +129,11 @@ class DisputeScreen extends StatelessWidget {
       ),
       body: !allowed
           ? const Center(
-              child: Align(
-                alignment: Alignment.centerRight,
+              child: Padding(
+                padding: EdgeInsets.all(24),
                 child: Text(
                   ReceiptStrings.unavailable,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.center,
                   textDirection: TextDirection.rtl,
                 ),
               ),

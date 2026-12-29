@@ -28,7 +28,7 @@ class ChatReplyBar extends StatelessWidget {
     final photo = chatPhotoSource(message);
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: theme.dividerColor, width: .5)),
+        border: Border(top: BorderSide(color: theme.dividerColor, width: 0)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(4, 8, 16, 4),

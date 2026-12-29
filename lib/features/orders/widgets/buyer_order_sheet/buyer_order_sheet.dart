@@ -15,6 +15,9 @@ import 'package:hywork/features/orders/widgets/buyer_order_sheet/buyer_order_she
 import 'package:hywork/features/orders/widgets/seller_order_sheet/seller_order_sheet_header.dart';
 import 'package:hywork/features/orders/widgets/seller_order_sheet/seller_order_sheet_items.dart';
 import 'package:hywork/features/orders/widgets/seller_order_sheet/seller_order_sheet_summary.dart';
+import 'package:hywork/features/work_timer/presentation/cubit/work_timer_cubit.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/work_bill_rows.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/work_timer_view.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
 class BuyerOrderSheet extends StatelessWidget {
@@ -32,6 +35,7 @@ class BuyerOrderSheet extends StatelessWidget {
   Future<void> _confirm(BuildContext context) async {
     if (!hostContext.mounted) return;
     final theme = popupSheetTheme(hostContext);
+    final bill = context.read<WorkTimerCubit>().state.bill;
     final agreed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => Theme(
@@ -43,8 +47,8 @@ class BuyerOrderSheet extends StatelessWidget {
             textAlign: TextAlign.right,
             textDirection: TextDirection.ltr,
           ),
-          content: const Text(
-            ReceiptStrings.confirmCompletionHelp,
+          content: Text(
+            workConfirmation(bill) ?? ReceiptStrings.confirmCompletionHelp,
             textAlign: TextAlign.right,
             textDirection: TextDirection.rtl,
           ),
@@ -110,6 +114,7 @@ class BuyerOrderSheet extends StatelessWidget {
         builder: (context, state) {
           final order = state.order;
           final detail = state.detail;
+          final work = context.watch<WorkTimerCubit>().state;
           if (order == null || detail?.role != BackendOrderRole.buyer) {
             return const SizedBox.shrink();
           }
@@ -131,10 +136,18 @@ class BuyerOrderSheet extends StatelessWidget {
                           partyName: sellerName,
                           onClose: () => Navigator.of(context).maybePop(),
                         ),
+                        if (work.visible) ...const [
+                          SizedBox(height: 8),
+                          WorkTimerView(maxSize: 240),
+                        ],
                         const SizedBox(height: 16),
                         SellerOrderSheetItems(order: order),
                         const SizedBox(height: 16),
-                        SellerOrderSheetSummary(order: order, detail: detail),
+                        SellerOrderSheetSummary(
+                          order: order,
+                          detail: detail,
+                          bill: work.bill,
+                        ),
                         if (order.address != null &&
                             order.address!.trim().isNotEmpty) ...[
                           const SizedBox(height: 12),

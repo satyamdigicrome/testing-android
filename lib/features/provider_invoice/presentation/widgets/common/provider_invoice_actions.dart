@@ -19,6 +19,7 @@ class ProviderInvoiceActions extends StatelessWidget {
     this.backendCanMarkDelivered,
     this.backendCanCancel,
     this.isService = false,
+    this.workLabel,
   });
   final CartOrder order;
   final String userId;
@@ -31,6 +32,9 @@ class ProviderInvoiceActions extends StatelessWidget {
   final bool? backendCanMarkDelivered;
   final bool? backendCanCancel;
   final bool isService;
+
+  /// Takes the place of "work done" once the work timer is finished.
+  final String? workLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +61,7 @@ class ProviderInvoiceActions extends StatelessWidget {
     final canDeliver = backendCanMarkDelivered == true;
     final needsDecision =
         useBackend &&
+        workLabel == null &&
         order.status == CartOrderStatus.placed &&
         !SellerOrderAcceptance.contains(order.id);
     final backendAdvance = !needsDecision && (canShip || canDeliver);
@@ -66,9 +71,10 @@ class ProviderInvoiceActions extends StatelessWidget {
         ? (canShip
               ? ProviderOrderStrings.markShipped
               : canDeliver
-              ? (isService
-                    ? ProviderOrderStrings.markWorkDone
-                    : ProviderOrderStrings.markDelivered)
+              ? workLabel ??
+                    (isService
+                        ? ProviderOrderStrings.markWorkDone
+                        : ProviderOrderStrings.markDelivered)
               : order.status?.label ?? '')
         : accept
         ? ProviderOrderStrings.accept

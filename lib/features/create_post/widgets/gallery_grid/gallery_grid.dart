@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:photo_manager/photo_manager.dart';
 
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
-import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/features/create_post/services/gallery_library_changes.dart';
 import 'package:hywork/features/create_post/cubit/gallery_cubit.dart';
-import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 import 'package:hywork/features/create_post/widgets/gallery_body/gallery_access_notice.dart';
 import 'package:hywork/features/create_post/widgets/gallery_body/gallery_body.dart';
@@ -17,10 +14,16 @@ class GalleryGrid extends StatefulWidget {
     super.key,
     this.compact = false,
     this.previewOnly = false,
+    this.controller,
+    this.onOpened,
   });
 
   final bool compact;
   final bool previewOnly;
+  final ScrollController? controller;
+
+  /// Called with the place in the grid of an item that went to the preview.
+  final ValueChanged<int>? onOpened;
 
   @override
   State<GalleryGrid> createState() => _GalleryGridState();
@@ -78,35 +81,11 @@ class _GalleryGridState extends State<GalleryGrid> with WidgetsBindingObserver {
       builder: (context, state) {
         return LayoutBuilder(
           builder: (context, constraints) => ColoredBox(
-            color: colors.surfaceContainerHighest,
+            color: widget.compact
+                ? colors.surfaceContainerHighest
+                : colors.surface,
             child: Column(
               children: [
-                if (!widget.compact)
-                  Container(
-                    height: 42,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    alignment: Alignment.centerRight,
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: Theme.of(context).dividerColor,
-                          width: 0.5,
-                        ),
-                      ),
-                    ),
-                    child: IconButton(
-                      tooltip: CreatePostStrings.refreshGallery,
-                      onPressed: state.status == GalleryStatus.loading
-                          ? null
-                          : context.read<GalleryCubit>().refresh,
-                      icon: AppIcon(
-                        AppIcons.refresh,
-                        size: 23,
-                        color: colors.onSurface,
-                      ),
-                    ),
-                  ),
-
                 if (state.limitedAccess)
                   ConstrainedBox(
                     constraints: BoxConstraints(
@@ -124,7 +103,9 @@ class _GalleryGridState extends State<GalleryGrid> with WidgetsBindingObserver {
                       Positioned.fill(
                         child: GalleryBody(
                           state: state,
-                          bottomPadding: widget.compact ? 0 : 90,
+                          compact: widget.compact,
+                          controller: widget.controller,
+                          onOpened: widget.onOpened,
                         ),
                       ),
 

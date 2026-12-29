@@ -1,22 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
-import 'package:hywork/core/localization/strings/cart_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/models/cart_item.dart';
 import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/features/cart/widgets/cart_items/cart_item_card.dart';
+import 'package:hywork/features/cart/widgets/cart_items/cart_quantity_stepper.dart';
 import 'package:hywork/features/posts/presentation/widgets/common/seller_avatar.dart';
-import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class OrderInformationItem extends StatelessWidget {
   const OrderInformationItem({
     super.key,
     required this.item,
-    this.onQuantity,
+    this.onQuantityChanged,
+    this.onEditQuantity,
+    this.onRemove,
     this.readOnly = false,
   });
   final CartItem item;
-  final VoidCallback? onQuantity;
+
+  /// With [onEditQuantity], shows the cart's quantity control; without them
+  /// the quantity is only written out.
+  final Future<bool> Function(int quantity)? onQuantityChanged;
+  final VoidCallback? onEditQuantity;
+  final VoidCallback? onRemove;
   final bool readOnly;
 
   @override
@@ -78,57 +84,26 @@ class OrderInformationItem extends StatelessWidget {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodyBold,
-                  textDirection: TextDirection.ltr,
+                  textDirection: typingDirectionOf(cartItemTitle(item)),
                 ),
                 const SizedBox(height: 8),
-                Align(
-                  alignment: readOnly
-                      ? Alignment.centerRight
-                      : Alignment.centerLeft,
-                  child: readOnly
-                      ? Text(
-                          cartItemQuantityLabel(item),
-                          style: AppTextStyles.labelMedium,
-                          textAlign: TextAlign.right,
-                          textDirection: TextDirection.ltr,
-                        )
-                      : Tooltip(
-                          message: CartStrings.quantity,
-                          child: InkWell(
-                            onTap: onQuantity,
-                            borderRadius: BorderRadius.circular(18),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: colors.onSurface,
-                                borderRadius: BorderRadius.circular(18),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  AppIcon(
-                                    AppIcons.add,
-                                    size: 16,
-                                    color: colors.surface,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    cartItemQuantityLabel(item),
-                                    style: AppTextStyles.smallPrint.copyWith(
-                                      color: colors.surface,
-                                    ),
-                                    textAlign: TextAlign.right,
-                                    textDirection: TextDirection.ltr,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                ),
+                if (onQuantityChanged == null || onEditQuantity == null)
+                  Text(
+                    cartItemQuantityLabel(item),
+                    style: AppTextStyles.labelMedium,
+                    textAlign: TextAlign.right,
+                    textDirection: TextDirection.rtl,
+                  )
+                else
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: CartQuantityStepper(
+                      item: item,
+                      onChanged: onQuantityChanged!,
+                      onEdit: onEditQuantity!,
+                      onRemove: onRemove,
+                    ),
+                  ),
               ],
             ),
           ),

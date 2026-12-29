@@ -2,15 +2,38 @@ import 'package:hywork/shared/widgets/app_back_button/app_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/team_strings.dart';
+import 'package:hywork/features/home/utils/home_post_navigation.dart';
 import 'package:hywork/features/post_detail/presentation/pages/post_detail_screen.dart';
 import 'package:hywork/features/search/presentation/pages/search_screen.dart';
 import 'package:hywork/features/team/presentation/cubit/team_form_cubit.dart';
 import 'package:hywork/features/team/presentation/widgets/member_request/team_provider_selection_button.dart';
+import 'package:hywork/shared/models/post/post_item.dart';
+import 'package:hywork/shared/models/post/post_seller.dart';
 
-Future<bool?> selectTeamMembers(
-  BuildContext context,
-  TeamFormCubit form,
-) async {
+Future<bool?> selectTeamMembers(BuildContext context, TeamFormCubit form) {
+  /// A post with the button that adds its seller, also from their profile.
+  void openPost(PostItem post, PostSeller seller) {
+    Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (postContext) => PostDetailScreen(
+          post: post,
+          seller: seller,
+          onSellerPressed: () => openHomeSeller(
+            postContext,
+            post,
+            seller,
+            onPostSelected: openPost,
+          ),
+          purchaseTrailing: TeamProviderSelectionButton(
+            form: form,
+            post: post,
+            provider: seller,
+          ),
+        ),
+      ),
+    );
+  }
+
   return Navigator.of(context).push<bool>(
     MaterialPageRoute(
       builder: (searchContext) => Scaffold(
@@ -55,21 +78,7 @@ Future<bool?> selectTeamMembers(
           top: false,
           child: SearchScreen(
             emptyStateTextAlign: TextAlign.center,
-            onPostSelected: (post, seller) {
-              Navigator.of(searchContext).push<void>(
-                MaterialPageRoute(
-                  builder: (_) => PostDetailScreen(
-                    post: post,
-                    seller: seller,
-                    purchaseTrailing: TeamProviderSelectionButton(
-                      form: form,
-                      post: post,
-                      provider: seller,
-                    ),
-                  ),
-                ),
-              );
-            },
+            onPostSelected: openPost,
           ),
         ),
       ),

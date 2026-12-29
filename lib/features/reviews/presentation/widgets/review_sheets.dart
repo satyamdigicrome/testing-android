@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/shared/widgets/app_sheet/app_sheet_header.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
@@ -189,10 +190,7 @@ class _ReviewEditorState extends State<_ReviewEditor> {
         ),
         const SizedBox(height: 18),
         DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(color: scheme.onSurface),
-            borderRadius: BorderRadius.circular(10),
-          ),
+          decoration: AppTheme.fieldBox(scheme),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

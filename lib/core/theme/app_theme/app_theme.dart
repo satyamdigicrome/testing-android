@@ -32,6 +32,38 @@ abstract final class AppTheme {
     borderRadius: sheetBorderRadius,
   );
 
+  /// The corners of every field in the app, and of the boxes that act as one,
+  /// such as a row that opens a picker.
+  static const fieldRadius = 20.0;
+  static const fieldBorderRadius = BorderRadius.all(
+    Radius.circular(fieldRadius),
+  );
+  static const _fieldBorderWidth = .8;
+
+  static OutlineInputBorder fieldBorder(
+    Color color, {
+    double width = _fieldBorderWidth,
+  }) => OutlineInputBorder(
+    borderRadius: fieldBorderRadius,
+    borderSide: BorderSide(color: color, width: width),
+  );
+
+  /// A filled field without an edge, such as the searches of the chats.
+  static const filledFieldBorder = OutlineInputBorder(
+    borderRadius: fieldBorderRadius,
+    borderSide: BorderSide.none,
+  );
+
+  /// The same edge around a field that is not a text field.
+  static BoxDecoration fieldBox(ColorScheme colors, {bool hasError = false}) =>
+      BoxDecoration(
+        borderRadius: fieldBorderRadius,
+        border: Border.all(
+          color: hasError ? colors.error : colors.outline,
+          width: _fieldBorderWidth,
+        ),
+      );
+
   static ThemeData _build(Brightness brightness, {bool sheet = false}) {
     final isDark = brightness == Brightness.dark;
     final foreground = isDark ? AppColors.white : AppColors.black;
@@ -47,6 +79,7 @@ abstract final class AppTheme {
               : AppColors.darkSurfaceContainer)
         : AppColors.lightSurfaceContainer;
     final border = isDark ? AppColors.darkOutline : AppColors.lightOutline;
+    final line = isDark ? AppColors.darkLine : AppColors.lightLine;
     final placeholder = isDark
         ? AppColors.placeholderOnDark
         : AppColors.placeholderOnLight;
@@ -112,7 +145,10 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: background,
       canvasColor: background,
       cardColor: background,
-      dividerColor: border,
+      dividerColor: line,
+      // As thin as the screen can draw: one pixel.
+      dividerTheme: DividerThemeData(color: line, thickness: 0),
+      tabBarTheme: TabBarThemeData(dividerColor: line, dividerHeight: .5),
       disabledColor: foreground,
       hintColor: placeholder,
       bottomSheetTheme: BottomSheetThemeData(
@@ -129,18 +165,9 @@ abstract final class AppTheme {
         surfaceTintColor: AppColors.transparent,
       ),
       inputDecorationTheme: InputDecorationThemeData(
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: border, width: .8),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: border, width: .8),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: foreground, width: 1),
-        ),
+        border: fieldBorder(border),
+        enabledBorder: fieldBorder(border),
+        focusedBorder: fieldBorder(foreground, width: 1),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 14,
           vertical: 16,

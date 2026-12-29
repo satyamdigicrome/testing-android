@@ -97,31 +97,38 @@ class _SearchLocationResultCarouselState
 
   @override
   Widget build(BuildContext context) {
+    // The shadow of the cards needs some room below them.
+    final height = SearchLocationCardSkeleton.heightOf(context) + 8;
     if (widget.loading && widget.posts.isEmpty) {
       return SizedBox(
-        height: SearchLocationCardSkeleton.cardHeight + 8,
+        height: height,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
+          // From the right, like the text on the cards.
+          reverse: true,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           itemCount: 3,
           separatorBuilder: (_, _) => const SizedBox(width: 12),
           itemBuilder: (_, _) =>
-              const SizedBox(width: 280, child: SearchLocationCardSkeleton()),
+              const SizedBox(width: 300, child: SearchLocationCardSkeleton()),
         ),
       );
     }
     if (widget.posts.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
-      height: SearchLocationCardSkeleton.cardHeight + 8,
+      height: height,
       child: PageView.builder(
         controller: _controller,
+        clipBehavior: Clip.none,
+        reverse: true,
         itemCount: widget.posts.length,
         onPageChanged: _onPageChanged,
         itemBuilder: (context, index) {
           final post = widget.posts[index];
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
             child: SearchLocationResultCard(
               post: post,
               selected: post.id == widget.selectedId,

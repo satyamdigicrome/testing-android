@@ -6,6 +6,7 @@ import 'dart:async';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
+import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/network/api_client/api_client.dart';
 import 'package:hywork/core/security/secure_token/secure_token.dart';
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
@@ -1183,12 +1184,10 @@ class ApiPostsRepository {
     if (draft.preparationTime != initial.preparationTime ||
         (touched.contains('preparationTime') &&
             data['preparationTime'] != null &&
-            !PreparationTime.values.any(
-              (v) => v.label == data['preparationTime'],
-            ))) {
+            PreparationTime.fromLabel(data['preparationTime']) == null)) {
       final old = data['preparationTime'];
       if (!data.containsKey('preparationTime') ||
-          (old != null && !PreparationTime.values.any((v) => v.label == old))) {
+          (old != null && PreparationTime.fromLabel(old) == null)) {
         throw const PostApiException(
           'The current preparation time cannot be safely edited.',
         );
@@ -1824,7 +1823,9 @@ class ApiPostsRepository {
     final token = await _token();
     final response = await _request(
       () => client.getPublic(
-        'search?${Uri(queryParameters: {'q': query, 'type': type, 'page': '$page', 'limit': '$limit'}).query}',
+        // The server matches account names letter for letter, so ۲۴ typed on a
+        // Persian keyboard would not find "ali24".
+        'search?${Uri(queryParameters: {'q': AppStrings.latinDigits(query), 'type': type, 'page': '$page', 'limit': '$limit'}).query}',
         token: token,
       ),
     );
@@ -1876,22 +1877,29 @@ class ApiPostsRepository {
     );
   }
 
-  Future<BackendUsersPage?> discoverUsers({
-    int page = 1,
-    int limit = 20,
-  }) async {
-    try {
-      final result = await searchResults(
-        query: '',
-        type: 'users',
-        page: page,
-        limit: limit,
-      );
-      return result.users;
-    } on DioException catch (error) {
-      if (error.response?.statusCode == 400) return null;
-      rethrow;
+  /// People to show before anything is typed: the sellers of the newest posts.
+  /// The server refuses a search without text.
+  Future<BackendUsersPage> discoverUsers() async {
+    final posts = await explore(sort: 'newest', limit: 50);
+    final seen = <String>{};
+    final sellers = <SearchUserHit>[];
+    for (final post in posts.items) {
+      final seller = post.metadata['seller'];
+      if (seller is! Map) continue;
+      final hit = SearchUserHit.tryParse({
+        'id': seller['id'],
+        'name': seller['name'],
+        'username': seller['username'],
+        'avatarUrl': seller['avatarAsset'],
+      });
+      if (hit != null && seen.add(hit.id)) sellers.add(hit);
     }
+    return BackendUsersPage(
+      items: List.unmodifiable(sellers),
+      total: sellers.length,
+      page: 1,
+      limit: 50,
+    );
   }
 
   BackendUsersPage _parseSearchUsers(
@@ -2023,23 +2031,27 @@ class ApiPostsRepository {
     );
   }
 
-  Future<List<SearchSuggestionItem>> searchPostSuggestionItems(
-    String query,
-  ) async {
+  /// What to offer while the user types: matching accounts and post terms.
+  Future<({List<SearchUserHit> users, List<SearchSuggestionItem> terms})>
+  searchWhileTyping(String query) async {
     final trimmed = query.trim();
-    if (trimmed.isEmpty) return const [];
-
-    final suggestions = await searchSuggestionItems(trimmed);
-    BackendSearchPage? results;
-    try {
-      results = await searchResults(
-        query: trimmed,
-        type: 'all',
-        page: 1,
-        limit: 20,
+    if (trimmed.isEmpty) {
+      return (
+        users: const <SearchUserHit>[],
+        terms: const <SearchSuggestionItem>[],
       );
-    } catch (_) {
-      results = null;
+    }
+
+    final (results, suggestions) = await (
+      searchResults(query: trimmed)
+          .then<BackendSearchPage?>((page) => page)
+          .catchError((Object _) => null),
+      searchSuggestionItems(trimmed)
+          .then<List<SearchSuggestionItem>?>((items) => items)
+          .catchError((Object _) => null),
+    ).wait;
+    if (results == null && suggestions == null) {
+      throw const FormatException('Search is unavailable.');
     }
 
     final postTitles = <String>[
@@ -2073,7 +2085,7 @@ class ApiPostsRepository {
       out.add(SearchSuggestionItem(text: text, source: item.source));
     }
 
-    for (final item in suggestions) {
+    for (final item in suggestions ?? const <SearchSuggestionItem>[]) {
       if (item.isTag) continue;
       final key = item.text.trim().toLowerCase();
       if (accountKeys.contains(key)) continue;
@@ -2089,7 +2101,10 @@ class ApiPostsRepository {
       add(SearchSuggestionItem(text: title, source: 'title'));
     }
 
-    return List.unmodifiable(out.take(10));
+    return (
+      users: results?.users.items ?? const <SearchUserHit>[],
+      terms: List<SearchSuggestionItem>.unmodifiable(out.take(10)),
+    );
   }
 
   Future<List<SearchSuggestionItem>> postDiscoverySuggestionItems({
@@ -2958,14 +2973,15 @@ class SearchUserHit {
 
   static SearchUserHit? tryParse(Map<String, dynamic> json) {
     final id = json['id'];
-    final name = json['name'];
-    if (id is! String ||
-        !ProfileCategory.isBackendId(id) ||
-        name is! String ||
-        name.trim().isEmpty) {
-      return null;
-    }
+    if (id is! String || !ProfileCategory.isBackendId(id)) return null;
     final username = json['username'];
+    // An account may have no name yet; its username stands in for it.
+    final name = [json['name'], username]
+        .whereType<String>()
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .firstOrNull;
+    if (name == null) return null;
     final avatar = json['avatarUrl'];
     final bio = json['bio'];
     final businessType = json['businessType'];
@@ -2981,7 +2997,7 @@ class SearchUserHit {
     }
     return SearchUserHit(
       id: id,
-      name: name.trim(),
+      name: name,
       username: username is String && username.trim().isNotEmpty
           ? username.trim()
           : null,

@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:photo_manager/photo_manager.dart';
-import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
-import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
-import 'package:hywork/features/create_post/widgets/gallery_preview/gallery_preview.dart';
-import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/features/create_post/widgets/gallery_preview/attachment_picture.dart';
 
 class SelectedMediaGrid extends StatelessWidget {
   const SelectedMediaGrid({super.key, required this.attachments});
@@ -37,6 +32,8 @@ class SelectedMediaGrid extends StatelessWidget {
         return _MediaTile(
           key: ValueKey(attachments[index].id),
           attachment: attachments[index],
+          // One photo fills the page and needs a sharper picture.
+          pixels: columns == 1 ? 1080 : 540,
         );
       },
     );
@@ -44,51 +41,14 @@ class SelectedMediaGrid extends StatelessWidget {
 }
 
 class _MediaTile extends StatelessWidget {
-  const _MediaTile({super.key, required this.attachment});
+  const _MediaTile({super.key, required this.attachment, required this.pixels});
 
   final GalleryAttachment attachment;
+  final int pixels;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final asset = attachment.asset;
-
-    return ColoredBox(
-      color: colors.surfaceContainerHighest,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (asset != null)
-            AssetEntityImage(
-              asset,
-              isOriginal: false,
-              thumbnailSize: const ThumbnailSize.square(360),
-              fit: BoxFit.cover,
-            )
-          else if (attachment.remoteUrl != null)
-            Image.network(
-              attachment.remoteUrl!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const ColoredBox(
-                color: AppColors.white,
-                child: Center(
-                  child: AppIcon(AppIcons.imageUnavailable, size: 28),
-                ),
-              ),
-            )
-          else if (attachment.file != null)
-            GalleryFileTile(file: attachment.file!),
-
-          if (asset?.type == AssetType.video)
-            Center(
-              child: AppIcon(
-                AppIcons.playCircle,
-                color: AppColors.white,
-                size: 30,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ColoredBox(
+    color: Theme.of(context).colorScheme.surfaceContainerHighest,
+    child: AttachmentPicture(attachment: attachment, pixels: pixels),
+  );
 }

@@ -11,12 +11,14 @@ class PublicUserProfile {
     this.isMe,
     this.isFollowing,
     this.isBlocked,
+    this.joinedAt,
   });
 
   final PostSeller seller;
   final int? followersCount, followingCount, postsCount;
   final int? customersCount, salesCount;
   final bool? isMe, isFollowing, isBlocked;
+  final DateTime? joinedAt;
 
   static String? normalizeUsername(String value) {
     final username = value.trim().replaceFirst(RegExp(r'^@'), '');
@@ -80,6 +82,7 @@ class PublicUserProfile {
       isMe: flag('isMe'),
       isFollowing: flag('isFollowing'),
       isBlocked: flag('isBlocked'),
+      joinedAt: DateTime.tryParse(text('joinedAt')),
     );
   }
 
@@ -93,6 +96,7 @@ class PublicUserProfile {
     bool? isMe,
     bool? isFollowing,
     bool? isBlocked,
+    DateTime? joinedAt,
   }) => PublicUserProfile(
     seller: seller ?? this.seller,
     followersCount: followersCount ?? this.followersCount,
@@ -103,5 +107,6 @@ class PublicUserProfile {
     isMe: isMe ?? this.isMe,
     isFollowing: isFollowing ?? this.isFollowing,
     isBlocked: isBlocked ?? this.isBlocked,
+    joinedAt: joinedAt ?? this.joinedAt,
   );
 }

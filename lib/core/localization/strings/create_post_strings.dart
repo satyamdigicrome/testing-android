@@ -10,7 +10,7 @@ abstract final class CreatePostStrings {
   static const tryAgain = "تلاش دوباره";
   static const createPost = "ایجاد پست";
   static const typePost = "نوع پست";
-  static const backToGallery = "بازگشت به گالری";
+  static const back = "بازگشت";
   static const publish = "انتشار";
   static const publishing = "در حال انتشار…";
   static const postType = "نوع پست";
@@ -43,6 +43,16 @@ abstract final class CreatePostStrings {
   static const undo = "بازگردانی";
   static const redo = "انجام دوباره";
   static const writeCaption = "توضیحات بنویسید…";
+  static const addLink = 'افزودن لینک';
+  static const editLink = 'ویرایش لینک';
+  static const link = 'لینک';
+  static const linkHint = 'https://example.com';
+  static const linkInvalid = 'یک لینک معتبر وارد کنید';
+  static const linkText = 'متن';
+  static const linkTextHint = 'متن لینک را وارد کنید';
+  static const openLink = 'باز کردن لینک';
+  static const copyLink = 'کپی کردن لینک';
+  static const removeLink = 'حذف لینک';
   static const altText = "متن جایگزین";
   static const altTextHelp =
       "هر پیوست را توضیح دهید تا کاربران صفحه‌خوان محتوای آن را متوجه شوند.";
@@ -90,6 +100,9 @@ abstract final class CreatePostStrings {
   static const altTextHint = "تصاویر خود را توضیح دهید";
   static const inventoryStatusHint = "وضعیت موجودی را انتخاب کنید";
   static const preparationTimeHint = "زمان آماده‌سازی را انتخاب کنید";
+  static const preparationDaysHint = 'تعداد روز';
+  static const preparationHelp = 'زمان آماده‌سازی این محصول را وارد کنید.';
+  static const noPreparation = 'ندارد';
   static const unitPickerHint = "واحد را انتخاب کنید";
   static const scheduleHint = "تاریخ و زمان را انتخاب کنید";
   static const locationHint = "موقعیت را انتخاب کنید";
@@ -119,6 +132,7 @@ abstract final class CreatePostStrings {
       "روی نقشه بزنید تا آدرس خودکار پر شود. می‌توانید آدرس را تایپ یا ویرایش کنید. نقشه در ابتدا روی تهران است.";
   static const zoomIn = "بزرگ‌نمایی";
   static const zoomOut = "کوچک‌نمایی";
+  static const showAllOnMap = "نمایش همه روی نقشه";
   static const mapUnavailable =
       "نقشه در دسترس نیست. اتصال اینترنت را بررسی کنید.";
   static const mapAttribution = "© OpenStreetMap contributors";
@@ -140,7 +154,6 @@ abstract final class CreatePostStrings {
       "فقط عکس‌ها و ویدیوهای مجاز نمایش داده می‌شوند.";
   static const selectMoreMedia = "انتخاب رسانه بیشتر";
   static const fullGalleryAccess = "دسترسی کامل در تنظیمات";
-  static const refreshGallery = "بازخوانی گالری";
   static const filesPickerHelp =
       "برای انتخاب فایل از دستگاه، روی افزودن فایل بزنید.";
   static const openSettings = "باز کردن تنظیمات";
@@ -154,6 +167,72 @@ abstract final class CreatePostStrings {
   static const video = "ویدیو";
   static const file = "فایل";
   static const genericFile = "فایل";
+  static const newPost = "پست جدید";
+  static const gallery = "گالری";
+  static const files = "فایل‌ها";
+  static const recents = "اخیر";
+  static const albums = "آلبوم‌ها";
+  static const albumsLoadFailed = "بارگذاری آلبوم‌ها ممکن نشد.";
+  static const select = "انتخاب";
+  static const selectSeveral = "انتخاب چند مورد";
+  static const takePhoto = "گرفتن عکس";
+  static const recordVideo = "ضبط ویدیو";
+  static const showWholePhoto = "نمایش کامل عکس";
+  static const showSquarePhoto = "نمایش مربعی عکس";
+  static const removeFromPost = "حذف از پست";
+  static const addMoreMedia = "افزودن مورد دیگر";
+  static const toolText = "متن";
+  static const toolFilter = "فیلتر";
+  static const toolCrop = "برش";
+  static const toolRatio = "نسبت";
+  static const toolReset = "بازنشانی";
+  static const cropPhoto = "برش عکس";
+  static const photoRatio = "نسبت عکس";
+  static const photoFilter = "فیلتر عکس";
+  static const filterOriginal = "اصلی";
+  static const filterBright = "روشن";
+  static const filterVivid = "پررنگ";
+  static const filterContrast = "کنتراست";
+  static const filterWarm = "گرم";
+  static const filterCool = "سرد";
+  static const filterFade = "محو";
+  static const filterVintage = "قدیمی";
+  static const filterMono = "سیاه‌وسفید";
+  static const ratioSquare = "مربع";
+  static const ratioPortrait = "عمودی";
+  static const ratioLandscape = "افقی";
+  static const photoText = "متن روی عکس";
+  static const photoTextHint = "متن را بنویسید";
+  static const photoTextHelp = "متن را با انگشت جابه‌جا کنید.";
+  static const photoTextSize = "اندازه متن";
+  static const photoTextBackground = "زمینه متن";
+  static const photoTextColor = "رنگ متن";
+  static const photoEditFailed = "ویرایش عکس ممکن نشد. دوباره تلاش کنید.";
+  static const onlyPhotosPublished =
+      "سرور فعلاً فقط عکس می‌پذیرد؛ پستی که ویدیو یا فایل دارد منتشر نمی‌شود.";
+  static String maxItems(int count) =>
+      "حداکثر $count مورد می‌توانید انتخاب کنید.";
+
+  /// The phone names its own albums in English.
+  static String albumName(String name) => switch (name.trim().toLowerCase()) {
+    '' => gallery,
+    'camera' || 'camera roll' => 'دوربین',
+    'screenshots' => 'اسکرین‌شات‌ها',
+    'screen recordings' || 'screenrecorder' => 'ضبط صفحه',
+    'download' || 'downloads' => 'دانلودها',
+    'pictures' => 'تصاویر',
+    'movies' || 'videos' => 'ویدیوها',
+    'favorites' => 'موارد دلخواه',
+    'selfies' => 'سلفی‌ها',
+    'panoramas' => 'پانوراماها',
+    'bluetooth' => 'بلوتوث',
+    'whatsapp images' => 'عکس‌های واتساپ',
+    'whatsapp video' => 'ویدیوهای واتساپ',
+    'telegram' || 'telegram images' => 'تلگرام',
+    'telegram video' => 'ویدیوهای تلگرام',
+    'instagram' => 'اینستاگرام',
+    _ => name,
+  };
   static const selectItemRequired = "حداقل یک مورد انتخاب کنید.";
   static const selectAttachmentRequired = "حداقل یک پیوست انتخاب کنید.";
   static const selectPostTypeRequired = "نوع پست را انتخاب کنید.";
@@ -200,22 +279,20 @@ abstract final class CreatePostStrings {
         _ => 'فایل',
       };
 
+  static String preparationLabel(int? days) => switch (days) {
+    null => 'بدون آماده‌سازی',
+    0 => 'همان روز',
+    final days => '${AppStrings.persianDigits(days)} روز',
+  };
+
   static String optionLabel(Enum value) => switch (value.name) {
-    'none' => 'بدون آماده‌سازی',
-    'sameDay' => 'همان روز',
-    'oneDay' => '۱ روز',
-    'twoDays' => '۲ روز',
-    'threeDays' => '۳ روز',
-    'fiveDays' => '۵ روز',
-    'sevenDays' => '۷ روز',
-    'tenDays' => '۱۰ روز',
-    'fourteenDays' => '۱۴ روز',
-    'thirtyDays' => '۳۰ روز',
     'inStock' => stockAvailable,
     'outOfStock' => stockUnavailable,
     'preOrder' => preOrder,
     'piece' => 'عدد',
     'item' => 'قلم',
+    'second' => 'ثانیه',
+    'minute' => 'دقیقه',
     'hour' => 'ساعت',
     'day' => 'روز',
     'session' => 'جلسه',

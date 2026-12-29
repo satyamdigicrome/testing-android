@@ -33,6 +33,10 @@ abstract final class TeamStrings {
 
   static const messagingUnavailable = 'هنوز در دسترس نیست';
 
+  static const postUnavailable =
+      'این پست قیمت یا موجودی ندارد و به تیم اضافه نمی‌شود.';
+  static const checkout = 'پرداخت';
+
   static String done(int count) => '${AppStrings.done} ($count)';
   static String addMember(String name) => 'افزودن $name به تیم';
   static String removeMember(String name) => 'حذف $name از تیم';

@@ -39,15 +39,10 @@ class OrderCancellationScreen extends StatelessWidget {
         photoLimit: 0,
         successMessage: ProviderOrderStrings.cancelledRemote,
         onSubmit: (text, _) async {
-          final trimmed = text.trim();
-          if (trimmed.length < ApiOrdersRepository.cancelReasonMin ||
-              trimmed.length > ApiOrdersRepository.cancelReasonMax) {
-            return false;
-          }
           final cubit = context.read<OrderDetailCubit>();
           final sales = context.read<SalesCubit>();
           final history = context.read<OrderHistoryCubit>();
-          final saved = await cubit.cancel(trimmed);
+          final saved = await cubit.cancel(text.trim());
           if (saved) {
             final updated = cubit.state.order;
             final role = cubit.state.detail?.role;
@@ -103,6 +98,7 @@ class OrderCancellationScreen extends StatelessWidget {
           ),
         ),
         centerTitle: false,
+        titleSpacing: 4,
         actions: [
           IconButton(
             tooltip: AppStrings.back,
@@ -113,11 +109,11 @@ class OrderCancellationScreen extends StatelessWidget {
       ),
       body: !allowed
           ? const Center(
-              child: Align(
-                alignment: Alignment.centerRight,
+              child: Padding(
+                padding: EdgeInsets.all(24),
                 child: Text(
                   ProviderOrderStrings.unavailable,
-                  textAlign: TextAlign.right,
+                  textAlign: TextAlign.center,
                   textDirection: TextDirection.rtl,
                 ),
               ),
@@ -126,6 +122,9 @@ class OrderCancellationScreen extends StatelessWidget {
               heading: ProviderOrderStrings.cancellationHeading,
               hint: ProviderOrderStrings.cancellationHint,
               requiredMessage: ProviderOrderStrings.reasonRequired,
+              lengthMessage: ProviderOrderStrings.reasonLength,
+              minLength: backend ? ApiOrdersRepository.cancelReasonMin : 1,
+              maxLength: backend ? ApiOrdersRepository.cancelReasonMax : null,
               actionLabel: ProviderOrderStrings.cancelOrder,
               successMessage: successMessage,
               localNotice: localNotice,

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
-import 'package:hywork/features/cart/utils/cart_helpers.dart';
 import 'package:hywork/features/team/domain/team_request.dart';
 import 'package:hywork/features/team/presentation/widgets/member_request/team_request_provider_card.dart';
 import 'package:hywork/features/team/presentation/widgets/member_request/team_request_quantity.dart';
@@ -27,20 +25,15 @@ class TeamRequestProviderList extends StatelessWidget {
           ),
         TeamRequestProviderCard(request: request.providers[index]),
         const SizedBox(height: 12),
-        if (onQuantityChanged != null)
-          TeamRequestQuantity(
-            quantity: request.providers[index].quantity,
-            unit: request.providers[index].post.details.unit?.label ?? 'item',
-            onChanged: (value) =>
-                onQuantityChanged!(request.providers[index].provider.id, value),
-          )
-        else
-          Text(
-            '${cartQuantity(request.providers[index].quantity)} ${request.providers[index].post.details.unit?.label ?? 'item'}',
-            textAlign: TextAlign.right,
-            style: AppTextStyles.bodyBold,
-            textDirection: TextDirection.ltr,
-          ),
+        TeamRequestQuantity(
+          selection: request.providers[index],
+          onChanged: onQuantityChanged == null
+              ? null
+              : (value) => onQuantityChanged!(
+                  request.providers[index].provider.id,
+                  value,
+                ),
+        ),
       ],
     ],
   );

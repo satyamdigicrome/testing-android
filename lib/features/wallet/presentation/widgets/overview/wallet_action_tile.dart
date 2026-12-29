@@ -1,58 +1,49 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
-import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
+import 'wallet_round_button.dart';
+
+/// A round button on the wallet's panel with its name below it.
 class WalletActionTile extends StatelessWidget {
   const WalletActionTile({
     super.key,
     required this.label,
     required this.icon,
-    this.onTap,
+    required this.onTap,
+    this.highlighted = false,
   });
+
   final String label, icon;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
+  final bool highlighted;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      label: label,
-      enabled: onTap != null,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 52),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: AppIcon(icon, size: 18, color: colors.onSurface),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  style: AppTextStyles.micro.copyWith(color: colors.surface),
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.ltr,
-                ),
-              ],
+  Widget build(BuildContext context) => SizedBox(
+    width: 96,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        WalletRoundButton(
+          icon: icon,
+          label: label,
+          onPressed: onTap,
+          highlighted: highlighted,
+          dimension: 58,
+        ),
+        const SizedBox(height: 8),
+        ExcludeSemantics(
+          child: GestureDetector(
+            onTap: onTap,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              textDirection: TextDirection.rtl,
+              style: AppTextStyles.badgeLabel.copyWith(color: AppColors.white),
             ),
           ),
         ),
-      ),
-    );
-  }
+      ],
+    ),
+  );
 }

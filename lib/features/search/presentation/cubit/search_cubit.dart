@@ -39,6 +39,7 @@ class SearchCubit extends Cubit<SearchState> {
         submittedQuery: '',
         suggestions: const [],
         suggestionItems: const [],
+        suggestionUsers: const [],
         suggestionsLoading: false,
         suggestionsError: false,
         tagSuggestions: const [],
@@ -72,6 +73,7 @@ class SearchCubit extends Cubit<SearchState> {
         clearSelectedTag: true,
         suggestions: const [],
         suggestionItems: const [],
+        suggestionUsers: const [],
         suggestionsLoading: false,
         suggestionsError: false,
         tagSuggestions: const [],
@@ -88,12 +90,13 @@ class SearchCubit extends Cubit<SearchState> {
     final revision = ++_suggestionRevision;
     emit(state.copyWith(suggestionsLoading: true, suggestionsError: false));
     try {
-      final items = await repo.searchPostSuggestionItems(trimmed);
+      final found = await repo.searchWhileTyping(trimmed);
       if (!isClosed && revision == _suggestionRevision) {
         emit(
           state.copyWith(
-            suggestionItems: items,
-            suggestions: [for (final item in items) item.text],
+            suggestionItems: found.terms,
+            suggestionUsers: found.users,
+            suggestions: [for (final item in found.terms) item.text],
             suggestionsLoading: false,
             suggestionsError: false,
             showPostResults: false,
@@ -105,6 +108,7 @@ class SearchCubit extends Cubit<SearchState> {
         emit(
           state.copyWith(
             suggestionItems: const [],
+            suggestionUsers: const [],
             suggestions: const [],
             suggestionsLoading: false,
             suggestionsError: true,
@@ -222,6 +226,7 @@ class SearchCubit extends Cubit<SearchState> {
         suggestionsLoading: true,
         suggestionsError: false,
         suggestionItems: const [],
+        suggestionUsers: const [],
         suggestions: const [],
         showPostResults: false,
       ),
@@ -247,6 +252,7 @@ class SearchCubit extends Cubit<SearchState> {
         emit(
           state.copyWith(
             suggestionItems: const [],
+            suggestionUsers: const [],
             suggestions: const [],
             suggestionsLoading: false,
             suggestionsError: true,
@@ -294,6 +300,7 @@ class SearchCubit extends Cubit<SearchState> {
         panel: SearchPanel.results,
         suggestions: const [],
         suggestionItems: const [],
+        suggestionUsers: const [],
         suggestionsLoading: false,
         suggestionsError: false,
         tagSuggestions: const [],
@@ -369,29 +376,7 @@ class SearchCubit extends Cubit<SearchState> {
       ),
     );
     try {
-      final page = await repo.discoverUsers(page: 1);
-      if (isClosed || revision != _usersRevision) return;
-      if (page == null) {
-        emit(
-          state.copyWith(
-            users: const [],
-            usersLoading: false,
-            usersError: false,
-            usersHasMore: false,
-            usersPage: 0,
-          ),
-        );
-        return;
-      }
-      emit(
-        state.copyWith(
-          users: List.unmodifiable(page.items),
-          usersLoading: false,
-          usersError: false,
-          usersPage: page.page,
-          usersHasMore: page.page * page.limit < page.total,
-        ),
-      );
+      applyUsersPage(await repo.discoverUsers(), revision: revision);
     } catch (_) {
       if (!isClosed && revision == _usersRevision) {
         emit(
@@ -463,30 +448,22 @@ class SearchCubit extends Cubit<SearchState> {
 
   Future<void> loadMoreUsers() async {
     final repo = repository;
-    if (repo == null || state.usersLoading || !state.usersHasMore) {
+    if (repo == null ||
+        state.usersLoading ||
+        !state.usersHasMore ||
+        _usersQuery.isEmpty) {
       return;
     }
-    final discovery = _usersQuery.isEmpty;
-
     final revision = _usersRevision;
     final nextPage = state.usersPage + 1;
     emit(state.copyWith(usersLoading: true, usersError: false));
     try {
-      final BackendUsersPage page;
-      if (discovery) {
-        final discovered = await repo.discoverUsers(page: nextPage);
-        if (discovered == null) {
-          throw const FormatException('Account discovery is unavailable.');
-        }
-        page = discovered;
-      } else {
-        final result = await repo.searchResults(
-          query: _usersQuery,
-          type: 'users',
-          page: nextPage,
-        );
-        page = result.users;
-      }
+      final result = await repo.searchResults(
+        query: _usersQuery,
+        type: 'users',
+        page: nextPage,
+      );
+      final page = result.users;
       if (isClosed || revision != _usersRevision) return;
       if (page.page != nextPage) {
         throw const FormatException('Unexpected users page.');
@@ -654,6 +631,7 @@ class SearchCubit extends Cubit<SearchState> {
         submittedQuery: '',
         suggestions: const [],
         suggestionItems: const [],
+        suggestionUsers: const [],
         suggestionsLoading: false,
         suggestionsError: false,
         tagSuggestions: const [],

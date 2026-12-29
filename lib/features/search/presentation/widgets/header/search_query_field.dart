@@ -25,20 +25,10 @@ class SearchQueryField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(10),
-      borderSide: BorderSide(
-        color: theme.colorScheme.onSurface.withValues(alpha: .65),
-        width: .7,
-      ),
-    );
 
     return Theme(
       data: theme.copyWith(
         inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-          border: border,
-          enabledBorder: border,
-          focusedBorder: border,
           contentPadding: const EdgeInsets.symmetric(vertical: 10),
         ),
       ),

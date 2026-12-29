@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:hywork/core/localization/app_string/app_string.dart';
-import 'package:hywork/features/chat/services/device_chat_camera.dart';
 import 'package:hywork/features/chat/models/chat_location.dart';
 import 'package:hywork/features/chat/widgets/chat_attachment_sheet/chat_attachment_sheet.dart';
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
 import 'package:hywork/features/create_post/models/post_options.dart';
 import 'package:hywork/features/create_post/cubit/gallery_cubit.dart';
 import 'package:hywork/features/create_post/screens/create_post_gallery_screen.dart';
+import 'package:hywork/features/create_post/services/device_camera.dart';
 import 'package:hywork/features/create_post/widgets/address_dialog/address_dialog.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
@@ -41,7 +41,7 @@ Future<GalleryAttachment?> takeChatPhoto(
   Future<GalleryAttachment?> Function()? capturePhoto,
 }) async {
   try {
-    return await (capturePhoto ?? DeviceChatCamera().takePhoto)();
+    return await (capturePhoto ?? const DeviceCamera().takePhoto)();
   } on PlatformException catch (error) {
     if (context.mounted) {
       AppToast.error(

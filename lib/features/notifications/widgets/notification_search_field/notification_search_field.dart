@@ -28,11 +28,6 @@ class _NotificationSearchFieldState extends State<NotificationSearchField> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(36),
-      borderSide: BorderSide(color: colors.outline, width: .7),
-    );
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: TypingDirection(
@@ -49,11 +44,6 @@ class _NotificationSearchFieldState extends State<NotificationSearchField> {
             hintTextDirection: TextDirection.rtl,
             hintStyle: AppTextStyles.compactBody.copyWith(
               color: Theme.of(context).hintColor,
-            ),
-            border: border,
-            enabledBorder: border,
-            focusedBorder: border.copyWith(
-              borderSide: BorderSide(color: colors.onSurface),
             ),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 18,

@@ -219,7 +219,7 @@ class PostDetailScreen extends StatelessWidget {
           bottomNavigationBar: PostDetailBottomBar(
             post: post,
             seller: author,
-            trailing: post.isService ? purchaseTrailing : null,
+            trailing: purchaseTrailing,
           ),
           body: PostDetailBody(
             post: post,

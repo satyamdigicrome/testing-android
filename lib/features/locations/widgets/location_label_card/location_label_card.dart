@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/core/localization/strings/location_strings.dart';
@@ -30,10 +31,7 @@ class LocationLabelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(9),
-      border: Border.all(color: Theme.of(context).colorScheme.outline),
-    ),
+    decoration: AppTheme.fieldBox(Theme.of(context).colorScheme),
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -50,7 +48,7 @@ class LocationLabelCard extends StatelessWidget {
         ),
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 8),
-          child: Divider(height: 1, thickness: .5),
+          child: Divider(height: 1),
         ),
         Row(
           children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 
 import 'app_field_error.dart';
@@ -126,19 +127,12 @@ class AppTextField extends StatelessWidget {
             prefixIcon: prefixIcon,
             suffixIcon: suffixIcon,
             enabledBorder: hasError
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(6),
-                    borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  )
+                ? AppTheme.fieldBorder(Theme.of(context).colorScheme.error)
                 : null,
             focusedBorder: hasError
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(6),
-                    borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
+                ? AppTheme.fieldBorder(
+                    Theme.of(context).colorScheme.error,
+                    width: 1,
                   )
                 : null,
           ),

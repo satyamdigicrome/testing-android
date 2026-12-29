@@ -5,6 +5,7 @@ import 'package:hywork/features/orders/cubit/order_detail_cubit.dart';
 import 'package:hywork/features/orders/cubit/order_detail_state.dart';
 import 'package:hywork/features/orders/data/api_orders_repository.dart';
 import 'package:hywork/features/payment/screens/invoice/invoice_screen.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/work_timer_scope.dart';
 
 Future<void> openBuyerOrder(BuildContext context, String orderId) async {
   final session = context.read<SessionCubit>();
@@ -29,7 +30,9 @@ Future<void> openBuyerOrder(BuildContext context, String orderId) async {
           isCurrentAccount: current,
           accountUserId: () => current() ? session.state.userId : null,
         ),
-        child: InvoiceScreen(orderId: orderId, backend: true),
+        child: WorkTimerScope(
+          child: InvoiceScreen(orderId: orderId, backend: true),
+        ),
       ),
     ),
   );

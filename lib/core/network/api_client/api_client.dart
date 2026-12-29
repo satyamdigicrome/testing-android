@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../config/app_config/app_config.dart';
+import '../server_clock/server_clock.dart';
 
 class ApiClient {
   ApiClient();
@@ -16,7 +17,7 @@ class ApiClient {
       contentType: Headers.jsonContentType,
       headers: {'Accept': 'application/json', 'X-Client': 'mobile'},
     ),
-  );
+  )..interceptors.add(ServerClockInterceptor(ServerClock.instance));
 
   static String _getBaseUrl() {
     final url = AppConfig.apiBaseUrl.trim();

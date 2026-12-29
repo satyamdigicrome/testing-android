@@ -1,9 +1,10 @@
-
 import 'package:hywork/core/localization/app_string/app_string.dart';
 
 enum PostUnit {
   piece(AppStrings.unitPiece),
   item(AppStrings.unitItem),
+  second(AppStrings.unitSecond),
+  minute(AppStrings.unitMinute),
   hour(AppStrings.unitHour),
   day(AppStrings.unitDay),
   session(AppStrings.unitSession),

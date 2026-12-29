@@ -4,8 +4,6 @@ abstract final class AppIcons {
   static const sun = 'assets/icons/vectors/environment/sun.svg';
   static const moon = 'assets/icons/vectors/environment/moon.svg';
   static const home = 'assets/icons/vectors/navigation/house-01.svg';
-  static const homeFilled =
-      'assets/icons/vectors/navigation/house-01-filled.svg';
   static const cart = 'assets/icons/vectors/site/bag.svg';
   static const createPost = 'assets/icons/vectors/site/create-post.svg';
   static const add = 'assets/icons/vectors/edit/add-plus.svg';
@@ -83,6 +81,9 @@ abstract final class AppIcons {
   static const selectAll = 'assets/icons/vectors/edit/select-multiple.svg';
   static const keyboard = 'assets/icons/vectors/system/keyboard.svg';
   static const clock = 'assets/icons/vectors/site/clock.svg';
+  static const stopwatch = 'assets/icons/vectors/site/stopwatch.svg';
+  static const pauseFilled = 'assets/icons/vectors/site/pause-filled.svg';
+  static const stopFilled = 'assets/icons/vectors/site/stop-filled.svg';
   static const refresh = 'assets/icons/vectors/site/rotate-left.svg';
   static const arrowDownRight =
       'assets/icons/vectors/arrows/arrow-down-right-lg.svg';
@@ -108,6 +109,10 @@ abstract final class AppIcons {
   static const walletTransfer = 'assets/icons/vectors/site/transfer.svg';
   static const walletRequest = 'assets/icons/vectors/site/hand-coins.svg';
   static const walletWithdraw = 'assets/icons/vectors/site/wallet.svg';
+  static const moneyIn = 'assets/icons/vectors/arrows/arrow-down-left-md.svg';
+  static const moneyOut = 'assets/icons/vectors/arrows/arrow-up-right-md.svg';
+  static const show = 'assets/icons/vectors/edit/show.svg';
+  static const hide = 'assets/icons/vectors/edit/hide.svg';
   static const walletPayment = 'assets/icons/vectors/site/credit-card.svg';
   static const logout = 'assets/icons/vectors/site/log-out.svg';
   static const bank = 'assets/icons/vectors/site/bank.svg';
@@ -135,6 +140,12 @@ abstract final class AppIcons {
   static const upload = 'assets/icons/vectors/site/upload.svg';
   static const sliders = 'assets/icons/vectors/site/sliders.svg';
   static const imageAdd = 'assets/icons/vectors/site/image-add.svg';
+  static const multiSelect = copy;
+  static const expand = 'assets/icons/vectors/arrows/expand.svg';
+  static const photoText = 'assets/icons/vectors/edit/text.svg';
+  static const photoFilter = 'assets/icons/vectors/media/photo-filter.svg';
+  static const photoCrop = 'assets/icons/vectors/edit/crop.svg';
+  static const photoRatio = 'assets/icons/vectors/media/aspect-ratio.svg';
   static const swap = 'assets/icons/vectors/site/transfer.svg';
   static const alignLeft = 'assets/icons/vectors/site/align-left.svg';
   static const alignCenter = 'assets/icons/vectors/site/align-center.svg';

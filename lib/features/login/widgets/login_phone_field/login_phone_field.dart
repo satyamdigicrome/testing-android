@@ -1,6 +1,9 @@
-import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:hywork/core/theme/app_colors/app_colors.dart';
+import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/features/login/widgets/auth_screen_layout/auth_field_fill.dart';
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:hywork/core/localization/strings/auth_strings.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
@@ -40,20 +43,42 @@ class LoginPhoneField extends StatelessWidget {
         hintText: AuthStrings.mobileHint,
         hintTextDirection: TextDirection.rtl,
         contentPadding: const EdgeInsets.symmetric(vertical: 18),
-        suffixIcon: const AppIcon(AppIcons.phone, size: 20),
-        prefixIconConstraints: const BoxConstraints(
-          minWidth: 100,
-          maxWidth: 120,
-        ),
-        prefixIcon: const Center(
+        filled: true,
+        fillColor: AuthFieldFill.color,
+        suffixIcon: const Center(
           widthFactor: 1,
-          child: Text(
-            '+98',
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.right,
-          ),
+          heightFactor: 1,
+          child: AppIcon(AppIcons.phone, size: 20),
         ),
+        prefixIcon: const _CountryCode(),
       ),
+    ),
+  );
+}
+
+/// Iran's country code, with a line between it and the number.
+class _CountryCode extends StatelessWidget {
+  const _CountryCode();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.only(left: 18, right: 12),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      textDirection: TextDirection.ltr,
+      children: [
+        Text(
+          '+98',
+          textDirection: TextDirection.ltr,
+          style: AppTextStyles.bodyEmphasis,
+        ),
+        SizedBox(width: 14),
+        SizedBox(
+          width: 1,
+          height: 24,
+          child: ColoredBox(color: AppColors.walletPanelEdge),
+        ),
+      ],
     ),
   );
 }

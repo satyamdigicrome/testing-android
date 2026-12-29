@@ -10,11 +10,15 @@ import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/features/create_post/cubit/post_categories_cubit.dart';
 import 'package:hywork/features/create_post/models/post_draft.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
+import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
+import 'package:hywork/features/create_post/widgets/post_sheet_field/post_sheet_field.dart';
 import 'package:hywork/features/posts/presentation/cubit/profile_categories_cubit.dart';
 import 'package:hywork/features/posts/presentation/pages/profile_categories_screen.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
+
+typedef _Category = ({String id, String label, bool enabled});
 
 class PostCategorySelector extends StatelessWidget {
   const PostCategorySelector({
@@ -109,16 +113,16 @@ class PostCategorySelector extends StatelessWidget {
                             ].join(' · ');
                             final items = [
                               if (missingGlobal)
-                                DropdownMenuItem<String>(
-                                  value: 'post:${draft.categoryKey}',
+                                (
+                                  id: 'post:${draft.categoryKey}',
+                                  label: globalLabel,
                                   enabled: false,
-                                  child: Text(globalLabel),
                                 ),
                               if (missingPersonal)
-                                DropdownMenuItem<String>(
-                                  value: 'profile:${draft.profileCategoryId}',
+                                (
+                                  id: 'profile:${draft.profileCategoryId}',
+                                  label: personalLabel,
                                   enabled: false,
-                                  child: Text(personalLabel),
                                 ),
                               for (final category in categories.categories)
                                 _item(
@@ -145,6 +149,10 @@ class PostCategorySelector extends StatelessWidget {
                                   ? null
                                   : 'post:${global?.key ?? draft.categoryKey}',
                               selectedLabel: label,
+                              ticked: {
+                                'post:${draft.categoryKey}',
+                                'profile:${draft.profileCategoryId}',
+                              },
                               items: items,
                               loading: categories.loading || personal.loading,
                               enabled: items.isNotEmpty && !personal.saving,
@@ -242,26 +250,20 @@ class PostCategorySelector extends StatelessWidget {
     ),
   );
 
-  DropdownMenuItem<String> _item(String id, String label) => DropdownMenuItem(
-    value: id,
-    child: Text(
-      label,
-      overflow: TextOverflow.ellipsis,
-      textDirection: TextDirection.ltr,
-      textAlign: TextAlign.right,
-    ),
-  );
+  _Category _item(String id, String label) =>
+      (id: id, label: label, enabled: true);
 
   Widget _field(
     BuildContext context, {
     required String? selectedId,
-    required List<DropdownMenuItem<String>> items,
+    required List<_Category> items,
     required bool loading,
     bool saving = false,
     required String? error,
     required VoidCallback onRetry,
     required ValueChanged<String?> onChanged,
     String? selectedLabel,
+    Set<String>? ticked,
     bool? enabled,
   }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -271,59 +273,31 @@ class PostCategorySelector extends StatelessWidget {
             ? CreatePostStrings.category
             : ProfilePostStrings.category,
         direction: TextDirection.rtl,
-        child: DropdownButtonFormField<String>(
-          key: ValueKey(
-            '$selectedId:${items.map((item) => item.value).join()}',
-          ),
-          icon: const AppIcon(AppIcons.chevronDown, size: 18),
+        child: PostSheetField<String>(
+          key: ValueKey('$selectedId:${items.map((item) => item.id).join()}'),
           initialValue: selectedId ?? (backendCategories ? null : ''),
-          isExpanded: true,
-          decoration: InputDecoration(
-            hintText: ProfilePostStrings.categoryHint,
-            enabledBorder: hasError
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(6),
-                    borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  )
-                : null,
-            focusedBorder: hasError
-                ? OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(6),
-                    borderSide: BorderSide(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  )
-                : null,
-          ),
+          enabled: enabled ?? (!loading && !saving && error == null),
+          hasError: hasError,
           hint: backendCategories
-              ? const Text(
-                  CreatePostStrings.selectCategory,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.right,
-                )
-              : null,
-          items: items,
-          selectedItemBuilder: selectedLabel == null
-              ? null
-              : (_) => [
-                  for (final _ in items)
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: Text(
-                        selectedLabel,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textDirection: TextDirection.ltr,
-                        textAlign: TextAlign.right,
-                      ),
-                    ),
-                ],
-          onChanged: !(enabled ?? (!loading && !saving && error == null))
-              ? null
-              : (id) => onChanged(id == '' ? null : id),
-          alignment: Alignment.centerRight,
+              ? CreatePostStrings.selectCategory
+              : ProfilePostStrings.categoryHint,
+          label: (id) =>
+              selectedLabel ??
+              items.where((item) => item.id == id).firstOrNull?.label ??
+              '',
+          choose: (context, id) async => (await showPostDialog<_Category>(
+            context,
+            PostChoiceDialog<_Category>(
+              title: backendCategories
+                  ? CreatePostStrings.category
+                  : ProfilePostStrings.category,
+              values: items,
+              label: (item) => item.label,
+              isSelected: (item) => ticked?.contains(item.id) ?? item.id == id,
+              isEnabled: (item) => item.enabled,
+            ),
+          ))?.id,
+          onChanged: (id) => onChanged(id == '' ? null : id),
         ),
       ),
       if (loading) const LinearProgressIndicator(minHeight: 2),

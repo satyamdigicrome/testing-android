@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
@@ -16,10 +17,7 @@ class ChatInboxSearch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide.none,
-    );
+    const border = AppTheme.filledFieldBorder;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),

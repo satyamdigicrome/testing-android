@@ -72,6 +72,7 @@ void openHomeSeller(
   PostItem post,
   PostSeller seller, {
   VoidCallback? onOwnProfilePressed,
+  void Function(PostItem post, PostSeller seller)? onPostSelected,
 }) {
   final action =
       onOwnProfilePressed ?? AccountProfileNavigation.maybeOf(context);
@@ -98,6 +99,7 @@ void openHomeSeller(
         username: seller.username,
         expectedUserId: seller.id.isEmpty ? null : seller.id,
         onOwnProfilePressed: openOwn,
+        onPostSelected: onPostSelected,
       ),
     ),
   );

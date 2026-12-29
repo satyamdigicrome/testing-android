@@ -19,6 +19,7 @@ class SearchState {
     this.panel = SearchPanel.results,
     this.suggestions = const [],
     this.suggestionItems = const [],
+    this.suggestionUsers = const [],
     this.tagSuggestions = const [],
     this.tagsLoading = false,
     this.tagsError = false,
@@ -56,6 +57,9 @@ class SearchState {
   final List<String> suggestions, popular, trending;
   final List<SearchSuggestionItem> suggestionItems;
 
+  /// Accounts that match what is being typed on the posts tab.
+  final List<SearchUserHit> suggestionUsers;
+
   final List<SearchTagHit> tagSuggestions;
   final bool tagsLoading, tagsError;
   final bool suggestionsLoading,
@@ -92,6 +96,7 @@ class SearchState {
     SearchPanel? panel,
     List<String>? suggestions,
     List<SearchSuggestionItem>? suggestionItems,
+    List<SearchUserHit>? suggestionUsers,
     List<SearchTagHit>? tagSuggestions,
     bool? tagsLoading,
     bool? tagsError,
@@ -130,6 +135,7 @@ class SearchState {
       panel: panel ?? this.panel,
       suggestions: suggestions ?? this.suggestions,
       suggestionItems: suggestionItems ?? this.suggestionItems,
+      suggestionUsers: suggestionUsers ?? this.suggestionUsers,
       tagSuggestions: tagSuggestions ?? this.tagSuggestions,
       tagsLoading: tagsLoading ?? this.tagsLoading,
       tagsError: tagsError ?? this.tagsError,

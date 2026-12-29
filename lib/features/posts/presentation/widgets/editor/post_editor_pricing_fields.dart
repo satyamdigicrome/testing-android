@@ -5,8 +5,7 @@ import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/models/post_draft.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
-import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/features/create_post/widgets/post_sheet_field/post_sheet_field.dart';
 
 import '../../helpers/post_editor_validation.dart';
 
@@ -20,6 +19,10 @@ class PostEditorPricingFields extends StatelessWidget {
   final bool backend;
   final Map<String, dynamic>? backendData;
   final ValueChanged<String>? onTouched;
+
+  static String _unitName(PostUnit unit) =>
+      ProfilePostStrings.unitNames[unit.name]!;
+
   @override
   Widget build(BuildContext context) {
     final editor = context.read<CreatePostCubit>();
@@ -77,8 +80,7 @@ class PostEditorPricingFields extends StatelessWidget {
         AppTitledField(
           title: ProfilePostStrings.unit,
           direction: TextDirection.rtl,
-          child: DropdownButtonFormField<PostUnit>(
-            icon: const AppIcon(AppIcons.chevronDown, size: 18),
+          child: PostSheetField<PostUnit>(
             initialValue: backend
                 ? PostUnit.fromName(
                     backendData?['unit'] is String
@@ -86,28 +88,17 @@ class PostEditorPricingFields extends StatelessWidget {
                         : null,
                   )
                 : editor.state.unit,
-            isExpanded: true,
-            decoration: const InputDecoration(
-              hintText: ProfilePostStrings.unitHint,
+            hint: ProfilePostStrings.unitHint,
+            label: _unitName,
+            choose: PostSheetField.list(
+              title: ProfilePostStrings.unit,
+              values: PostUnit.values,
+              label: _unitName,
             ),
-            items: [
-              for (final unit in PostUnit.values)
-                DropdownMenuItem(
-                  value: unit,
-                  child: Text(
-                    ProfilePostStrings.unitNames[unit.name]!,
-                    textDirection: TextDirection.ltr,
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-            ],
             onChanged: (value) {
-              if (value != null) {
-                editor.selectUnit(value);
-                onTouched?.call('unit');
-              }
+              editor.selectUnit(value);
+              onTouched?.call('unit');
             },
-            alignment: Alignment.centerRight,
           ),
         ),
       ],

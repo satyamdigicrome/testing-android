@@ -19,11 +19,8 @@ class SellerPostGrid extends StatelessWidget {
   final String emptyMessage;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      const Divider(height: 1),
-      if (posts.isEmpty)
-        Padding(
+  Widget build(BuildContext context) => posts.isEmpty
+      ? Padding(
           padding: EdgeInsets.all(32),
           child: Align(
             alignment: Alignment.centerRight,
@@ -35,8 +32,7 @@ class SellerPostGrid extends StatelessWidget {
             ),
           ),
         )
-      else
-        AppResponsiveBuilder(
+      : AppResponsiveBuilder(
           builder: (context, responsive) {
             final width = responsive.width;
             final textScale = (MediaQuery.textScalerOf(context).scale(14) / 14)
@@ -80,7 +76,5 @@ class SellerPostGrid extends StatelessWidget {
               ),
             );
           },
-        ),
-    ],
-  );
+        );
 }

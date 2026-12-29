@@ -14,8 +14,13 @@ import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 import 'invoice_card.dart';
 
 class InvoiceHeaderCard extends StatelessWidget {
-  const InvoiceHeaderCard({super.key, required this.order});
+  const InvoiceHeaderCard({
+    super.key,
+    required this.order,
+    required this.total,
+  });
   final CartOrder order;
+  final int total;
 
   Future<void> _copyNumber(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: order.invoiceId ?? order.id));
@@ -74,7 +79,7 @@ class InvoiceHeaderCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        paymentMoney(order.total),
+                        paymentMoney(total),
                         textDirection: TextDirection.ltr,
                         style: AppTextStyles.splashBrand,
                       ),

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The buttons of the photo crop page, which are English otherwise. -->
+    <string name="ucrop_crop">برش</string>
+    <string name="ucrop_rotate">چرخش</string>
+    <string name="ucrop_scale">اندازه</string>
+    <string name="ucrop_label_original">اصلی</string>
+    <string name="ucrop_menu_crop">تأیید</string>
+</resources>

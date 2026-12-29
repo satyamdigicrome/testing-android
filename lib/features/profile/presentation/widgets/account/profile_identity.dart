@@ -12,10 +12,15 @@ class ProfileIdentity extends StatelessWidget {
     this.bio = '',
     this.location = '',
     this.bioSpacing = 10,
+    this.onBioTap,
   });
+
+  /// A longer bio ends in "…".
+  static const bioLines = 2;
 
   final String name, category, bio, location;
   final double bioSpacing;
+  final VoidCallback? onBioTap;
 
   @override
   Widget build(BuildContext context) {
@@ -43,11 +48,16 @@ class ProfileIdentity extends StatelessWidget {
         ],
         if (bio.isNotEmpty) ...[
           SizedBox(height: bioSpacing),
-          Text(
-            bio,
-            textDirection: typingDirectionOf(bio),
-            textAlign: TextAlign.right,
-            style: AppTextStyles.bio.copyWith(height: 1.6),
+          GestureDetector(
+            onTap: onBioTap,
+            child: Text(
+              bio,
+              maxLines: bioLines,
+              overflow: TextOverflow.ellipsis,
+              textDirection: typingDirectionOf(bio),
+              textAlign: TextAlign.right,
+              style: AppTextStyles.bio.copyWith(height: 1.6),
+            ),
           ),
         ],
         if (location.isNotEmpty) ...[

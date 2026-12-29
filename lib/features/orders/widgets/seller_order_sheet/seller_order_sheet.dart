@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/localization/strings/cart_strings.dart';
 import 'package:hywork/core/localization/strings/provider_order_strings.dart';
+import 'package:hywork/core/localization/strings/work_timer_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/cart/domain/backend_cart.dart';
 import 'package:hywork/features/cart/widgets/cart_loading/cart_loading.dart';
@@ -18,6 +19,10 @@ import 'package:hywork/features/orders/widgets/seller_order_sheet/seller_order_s
 import 'package:hywork/features/orders/widgets/seller_order_sheet/seller_order_sheet_header.dart';
 import 'package:hywork/features/orders/widgets/seller_order_sheet/seller_order_sheet_items.dart';
 import 'package:hywork/features/orders/widgets/seller_order_sheet/seller_order_sheet_summary.dart';
+import 'package:hywork/features/work_timer/presentation/cubit/work_timer_cubit.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/finish_work_sheet.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/work_timer_bar.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/work_timer_view.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
 class SellerOrderSheet extends StatelessWidget {
@@ -61,6 +66,25 @@ class SellerOrderSheet extends StatelessWidget {
     }
   }
 
+  /// Marks the work as done, with the timer's record if there is one. A timer
+  /// that is still on is finished first.
+  Future<void> _finishWork(BuildContext context) async {
+    final orders = context.read<OrderDetailCubit>();
+    final timer = context.read<WorkTimerCubit>();
+    if (orders.state.actionPending) return;
+    if (timer.state.timer != null) {
+      if (!await finishWork(context, timer) || !context.mounted) return;
+    }
+    final record = timer.record;
+    await _runAction(
+      context,
+      () => orders.markDelivered(note: record),
+      record == null
+          ? ProviderOrderStrings.updated
+          : WorkTimerStrings.invoiceIssued,
+    );
+  }
+
   Future<void> _runShip(BuildContext context) async {
     final cubit = context.read<OrderDetailCubit>();
     final saved = await cubit.ship();
@@ -100,11 +124,26 @@ class SellerOrderSheet extends StatelessWidget {
         builder: (context, state) {
           final order = state.order;
           final detail = state.detail;
+          final work = context.watch<WorkTimerCubit>().state;
           final isService =
               detail?.postType == BackendCartListingType.service ||
               (order != null &&
                   order.items.isNotEmpty &&
                   order.items.every((item) => item.isService));
+
+          void accept() {
+            SellerOrderAcceptance.accept(orderId);
+            AppToast.success(context, ProviderOrderStrings.accepted);
+          }
+
+          void cancel() => Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (_) => BlocProvider.value(
+                value: context.read<OrderDetailCubit>(),
+                child: OrderCancellationScreen(orderId: orderId, backend: true),
+              ),
+            ),
+          );
 
           return SafeArea(
             top: false,
@@ -160,12 +199,23 @@ class SellerOrderSheet extends StatelessWidget {
                                   onClose: () =>
                                       Navigator.of(context).maybePop(),
                                 ),
+                                if (work.visible) ...[
+                                  const SizedBox(height: 8),
+                                  WorkTimerView(
+                                    maxSize: 240,
+                                    onStart: () {
+                                      SellerOrderAcceptance.accept(orderId);
+                                      context.read<WorkTimerCubit>().start();
+                                    },
+                                  ),
+                                ],
                                 const SizedBox(height: 16),
                                 SellerOrderSheetItems(order: order),
                                 const SizedBox(height: 16),
                                 SellerOrderSheetSummary(
                                   order: order,
                                   detail: detail,
+                                  bill: work.bill,
                                 ),
                                 if (order.address != null &&
                                     order.address!.trim().isNotEmpty) ...[
@@ -187,6 +237,18 @@ class SellerOrderSheet extends StatelessWidget {
                           state: state,
                           order: order,
                           isService: isService,
+                          workLabel: work.bill != null && state.canMarkDelivered
+                              ? WorkTimerStrings.issueInvoice
+                              : null,
+                          workBar: work.isOpen
+                              ? WorkTimerBar(
+                                  orderId: orderId,
+                                  saving: state.actionPending,
+                                  onAccept: accept,
+                                  onFinish: () => _finishWork(context),
+                                  onCancel: state.canCancel ? cancel : null,
+                                )
+                              : null,
                           onViewFull: () {
                             Navigator.of(context).pop();
                             WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -195,39 +257,14 @@ class SellerOrderSheet extends StatelessWidget {
                               }
                             });
                           },
-                          onAccept: () {
-                            SellerOrderAcceptance.accept(orderId);
-                            AppToast.success(
-                              context,
-                              ProviderOrderStrings.accepted,
-                            );
-                          },
-                          onCancel: () {
-                            Navigator.of(context).push<void>(
-                              MaterialPageRoute(
-                                builder: (_) => BlocProvider.value(
-                                  value: context.read<OrderDetailCubit>(),
-                                  child: OrderCancellationScreen(
-                                    orderId: orderId,
-                                    backend: true,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
+                          onAccept: accept,
+                          onCancel: cancel,
                           onShipOrDeliver: () {
-                            final cubit = context.read<OrderDetailCubit>();
                             if (state.canShip) {
                               _runShip(context);
                               return;
                             }
-                            if (state.canMarkDelivered) {
-                              _runAction(
-                                context,
-                                () => cubit.markDelivered(),
-                                ProviderOrderStrings.updated,
-                              );
-                            }
+                            if (state.canMarkDelivered) _finishWork(context);
                           },
                         ),
                       ),

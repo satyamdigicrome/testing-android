@@ -246,11 +246,17 @@ class PostDetailCubit extends Cubit<PostDetailState> {
           commentsLoading: false,
         ),
       );
-    } catch (_) {
+    } catch (error) {
       if (!isClosed &&
           revision == _commentsRevision &&
           repo.isCurrentAccount()) {
-        emit(state.copyWith(commentsLoading: false, commentsError: true));
+        // The server has no comments for a post that still waits for approval.
+        // Its owner sees an empty list, as on any new post.
+        final waiting =
+            state.backendPost?.metadata['backendStatus'] == 'pending_review' &&
+            error is DioException &&
+            error.response?.statusCode == 404;
+        emit(state.copyWith(commentsLoading: false, commentsError: !waiting));
       }
     }
   }

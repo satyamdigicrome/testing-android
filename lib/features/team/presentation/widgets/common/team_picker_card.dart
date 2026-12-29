@@ -1,5 +1,6 @@
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
@@ -33,17 +34,14 @@ class TeamPickerCard extends StatelessWidget {
 
     return Material(
       color: colors.surface,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: AppTheme.fieldBorderRadius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: AppTheme.fieldBorderRadius,
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            border: Border.all(color: colors.outline),
-            borderRadius: BorderRadius.circular(10),
-          ),
+          decoration: AppTheme.fieldBox(colors),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [

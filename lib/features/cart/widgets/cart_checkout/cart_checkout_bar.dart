@@ -25,7 +25,7 @@ class CartCheckoutBar extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
-        border: Border(top: BorderSide(color: theme.dividerColor, width: .5)),
+        border: Border(top: BorderSide(color: theme.dividerColor, width: 0)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 20, 12),

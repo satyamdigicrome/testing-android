@@ -183,6 +183,7 @@ class _AddressDialogState extends State<AddressDialog> {
                     clipBehavior: Clip.antiAlias,
                     child: PostDialog(
                       title: CreatePostStrings.address,
+                      fill: true,
                       actions: PostDialogActions(
                         onDone: state.resolvingAddress ? null : _done,
                         doneLabel: widget.doneLabel,

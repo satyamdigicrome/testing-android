@@ -3,10 +3,17 @@ import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/photo_strings.dart';
 import 'package:hywork/core/localization/strings/receipt_strings.dart';
+import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/orders/data/api_orders_repository.dart';
 import 'package:hywork/features/orders/domain/backend_dispute.dart';
+import 'package:hywork/features/payment/widgets/dispute/dispute_action_bar.dart';
+import 'package:hywork/features/payment/widgets/dispute/dispute_attach_button.dart';
+import 'package:hywork/features/payment/widgets/dispute/dispute_thumb.dart';
+import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_photo.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_loader/app_loader.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 import 'package:hywork/shared/widgets/photo_attachments/photo_attachments.dart';
 import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
@@ -64,13 +71,24 @@ class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
     }
   }
 
-  Future<void> _addPhotos() async {
+  Future<void> _addPhotos(DisputeAttachmentSource source) async {
     if (_sending || _picking) return;
+    const max = ApiOrdersRepository.disputePhotosMax;
+    final remaining = max - _photos.length;
+    if (remaining < 1) {
+      AppToast.warning(context, PhotoStrings.limit(max));
+      return;
+    }
     setState(() => _picking = true);
     try {
-      final photos = await pickPhotoAttachments(
-        remaining: ApiOrdersRepository.disputePhotosMax - _photos.length,
-      );
+      final photos = switch (source) {
+        DisputeAttachmentSource.image => await pickPhotoAttachments(
+          remaining: remaining,
+        ),
+        DisputeAttachmentSource.file => await pickPhotoFileAttachments(
+          remaining: remaining,
+        ),
+      };
       if (mounted) setState(() => _photos.addAll(photos));
     } catch (_) {
       if (mounted) AppToast.warning(context, PhotoStrings.pickFailed);
@@ -123,6 +141,7 @@ class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         centerTitle: false,
+        titleSpacing: 4,
         title: const Align(
           alignment: Alignment.centerRight,
           child: Text(
@@ -141,7 +160,7 @@ class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(child: AppLoader())
           : _error || dispute == null
           ? _ErrorView(onRetry: _load)
           : SafeArea(
@@ -152,17 +171,20 @@ class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
                     child: RefreshIndicator(
                       onRefresh: _load,
                       child: ListView(
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                         children: [
                           _Summary(dispute: dispute),
                           const SizedBox(height: 16),
                           if (dispute.messages.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 24),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 24),
                               child: Text(
                                 ReceiptStrings.disputeNoMessages,
                                 textAlign: TextAlign.center,
                                 textDirection: TextDirection.rtl,
+                                style: TextStyle(
+                                  color: Theme.of(context).hintColor,
+                                ),
                               ),
                             ),
                           for (final message in dispute.messages)
@@ -183,12 +205,13 @@ class _DisputeThreadScreenState extends State<DisputeThreadScreen> {
                           setState(() => _photos.remove(photo)),
                     )
                   else
-                    const Padding(
-                      padding: EdgeInsets.all(14),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
                       child: Text(
                         ReceiptStrings.disputeReplyClosed,
                         textAlign: TextAlign.center,
                         textDirection: TextDirection.rtl,
+                        style: TextStyle(color: Theme.of(context).hintColor),
                       ),
                     ),
                 ],
@@ -211,10 +234,11 @@ class _Summary extends StatelessWidget {
       null => null,
     };
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(14),
+        color: scheme.surfaceContainerLow,
+        borderRadius: AppTheme.fieldBorderRadius,
+        border: Border.all(color: scheme.outlineVariant, width: .8),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -238,21 +262,24 @@ class _Summary extends StatelessWidget {
             Text(
               dispute.order.title!,
               textAlign: TextAlign.right,
-              textDirection: TextDirection.rtl,
+              textDirection: typingDirectionOf(dispute.order.title!),
             ),
           ],
           const SizedBox(height: 12),
-          const Text(
+          Text(
             ReceiptStrings.disputeReason,
             textAlign: TextAlign.right,
             textDirection: TextDirection.rtl,
-            style: AppTextStyles.bodyEmphasis,
+            style: AppTextStyles.label.copyWith(
+              color: Theme.of(context).hintColor,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             dispute.reason,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.rtl,
+            textDirection: typingDirectionOf(dispute.reason),
+            style: const TextStyle(height: 1.7),
           ),
           if (dispute.photos.isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -270,7 +297,7 @@ class _Summary extends StatelessWidget {
               Text(
                 dispute.decisionNote!,
                 textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
+                textDirection: typingDirectionOf(dispute.decisionNote!),
               ),
           ],
         ],
@@ -287,27 +314,42 @@ class _StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final (label, color) = switch (dispute.status) {
-      BackendDisputeStatus.open => (ReceiptStrings.disputeOpen, scheme.primary),
+      BackendDisputeStatus.open => (
+        ReceiptStrings.disputeOpen,
+        AppColors.walletPending,
+      ),
       BackendDisputeStatus.waitingForInfo => (
         ReceiptStrings.disputeWaiting,
-        scheme.tertiary,
+        AppColors.walletPending,
       ),
       BackendDisputeStatus.resolved => (
         ReceiptStrings.disputeResolved,
-        scheme.outline,
+        AppColors.walletCredit,
       ),
-      null => (dispute.unknownStatus ?? '', scheme.outline),
+      null => (dispute.unknownStatus ?? '', scheme.onSurface),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: color.withValues(alpha: .14),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(
-        label,
-        textDirection: TextDirection.rtl,
-        style: TextStyle(color: color, fontSize: 13),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        textDirection: TextDirection.ltr,
+        children: [
+          Text(
+            label,
+            textDirection: TextDirection.rtl,
+            style: AppTextStyles.badgeLabel.copyWith(fontSize: 12),
+          ),
+          const SizedBox(width: 6),
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+        ],
       ),
     );
   }
@@ -332,11 +374,8 @@ class _MessageBubble extends StatelessWidget {
                 BackendDisputeSender.seller => ReceiptStrings.disputeSeller,
                 _ => '',
               });
-    final background = message.isMine
-        ? scheme.primary.withValues(alpha: 0.12)
-        : admin
-        ? scheme.tertiary.withValues(alpha: 0.12)
-        : scheme.surfaceContainerHighest;
+    final mine = message.isMine;
+    final foreground = mine ? scheme.onPrimary : scheme.onSurface;
     final time = message.createdAt.toLocal();
     final stamp =
         '${time.year}/${time.month.toString().padLeft(2, '0')}/${time.day.toString().padLeft(2, '0')} '
@@ -349,44 +388,55 @@ class _MessageBubble extends StatelessWidget {
         ),
         child: Container(
           margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(14),
+            color: mine ? scheme.primary : scheme.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(20).copyWith(
+              bottomRight: mine ? const Radius.circular(6) : null,
+              bottomLeft: mine ? null : const Radius.circular(6),
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                name,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.rtl,
-                style: AppTextStyles.bodyEmphasis.copyWith(fontSize: 13),
-              ),
-              if (message.message.isNotEmpty) ...[
-                const SizedBox(height: 4),
+          child: IntrinsicWidth(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Text(
-                  message.message,
+                  name,
                   textAlign: TextAlign.right,
                   textDirection: TextDirection.rtl,
+                  style: AppTextStyles.bodyEmphasis.copyWith(
+                    fontSize: 13,
+                    color: foreground,
+                  ),
+                ),
+                if (message.message.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    message.message,
+                    textAlign: TextAlign.right,
+                    textDirection: typingDirectionOf(message.message),
+                    style: TextStyle(color: foreground, height: 1.6),
+                  ),
+                ],
+                if (message.photos.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  _Photos(urls: message.photos),
+                ],
+                const SizedBox(height: 4),
+                Text(
+                  stamp,
+                  textAlign: TextAlign.right,
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    fontFamily: AppTextStyles.latinDigitsFontFamily,
+                    fontSize: 11,
+                    color: mine
+                        ? foreground.withValues(alpha: .65)
+                        : Theme.of(context).hintColor,
+                  ),
                 ),
               ],
-              if (message.photos.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                _Photos(urls: message.photos),
-              ],
-              const SizedBox(height: 4),
-              Text(
-                stamp,
-                textAlign: TextAlign.right,
-                textDirection: TextDirection.ltr,
-                style: TextStyle(
-                  fontFamily: AppTextStyles.latinDigitsFontFamily,
-                  fontSize: 11,
-                  color: scheme.onSurface.withValues(alpha: .6),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -406,18 +456,15 @@ class _Photos extends StatelessWidget {
       runSpacing: 8,
       children: [
         for (final url in urls)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+          DisputeThumb(
+            size: 72,
+            label: ReceiptStrings.image,
+            onTap: () => openChatPhoto(context, url),
             child: Image.network(
               url,
-              width: 80,
-              height: 80,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const SizedBox(
-                width: 80,
-                height: 80,
-                child: AppIcon(AppIcons.imageUnavailable),
-              ),
+              errorBuilder: (_, _, _) =>
+                  const Center(child: AppIcon(AppIcons.imageUnavailable)),
             ),
           ),
       ],
@@ -441,66 +488,73 @@ class _Composer extends StatelessWidget {
   final bool sending;
   final bool picking;
   final VoidCallback onSend;
-  final VoidCallback onAddPhotos;
+  final ValueChanged<DisputeAttachmentSource> onAddPhotos;
   final ValueChanged<PhotoAttachment> onRemovePhoto;
 
   @override
   Widget build(BuildContext context) {
+    final busy = sending || picking;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (photos.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: PhotoAttachmentStrip(
-                photos: photos,
-                onRemove: sending ? null : onRemovePhoto,
+              padding: const EdgeInsets.only(bottom: 10),
+              child: DisputeThumbStrip(
+                itemCount: photos.length,
+                itemBuilder: (context, index, size) {
+                  final photo = photos[index];
+                  return DisputeThumb(
+                    key: ObjectKey(photo),
+                    size: size,
+                    label: ReceiptStrings.image,
+                    onRemove: busy ? null : () => onRemovePhoto(photo),
+                    child: Image.file(
+                      photo.file!,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const Center(
+                        child: AppIcon(AppIcons.imageUnavailable),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
-          Row(
-            children: [
-              IconButton(
-                tooltip: ReceiptStrings.disputeSend,
-                onPressed: sending || picking ? null : onSend,
-                icon: sending
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const AppIcon(AppIcons.send),
-              ),
-              IconButton(
-                tooltip: PhotoStrings.add,
-                onPressed:
-                    sending ||
-                        picking ||
-                        photos.length >= ApiOrdersRepository.disputePhotosMax
-                    ? null
-                    : onAddPhotos,
-                icon: const AppIcon(AppIcons.image, size: 22),
-              ),
-              Expanded(
-                child: TypingDirection(
-                  controller: controller,
-                  builder: (context, controller, direction) => TextField(
-                    controller: controller,
-                    enabled: !sending,
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: ApiOrdersRepository.disputeMessageMax,
-                    textAlign: TextAlign.right,
-                    textDirection: direction,
-                    decoration: const InputDecoration(
-                      hintText: ReceiptStrings.disputeMessageHint,
-                      counterText: '',
-                    ),
+          DisputeActionBar(
+            sendLabel: ReceiptStrings.disputeSend,
+            onSend: onSend,
+            sending: busy,
+            attachButton: DisputeAttachButton(
+              onSelected: busy ? null : onAddPhotos,
+            ),
+            child: TypingDirection(
+              controller: controller,
+              builder: (context, controller, direction) => TextField(
+                controller: controller,
+                readOnly: sending,
+                minLines: 1,
+                maxLines: 4,
+                maxLength: ApiOrdersRepository.disputeMessageMax,
+                textAlign: TextAlign.right,
+                textDirection: direction,
+                style: AppTextStyles.bodyText,
+                decoration: InputDecoration(
+                  hintText: ReceiptStrings.disputeMessageHint,
+                  hintTextDirection: TextDirection.rtl,
+                  hintStyle: AppTextStyles.bodyText.copyWith(
+                    color: Theme.of(context).hintColor,
                   ),
+                  counterText: '',
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
                 ),
               ),
-            ],
+            ),
           ),
         ],
       ),

@@ -97,14 +97,41 @@ class _OrderInformationScreenState extends State<OrderInformationScreen> {
   }
 
   Future<void> _editQuantity(CartItem item) async {
-    final cart = context.read<CartCubit>();
     final amount = await showCartAmountDialog(
       context,
       value: item.quantity,
       wholeUnits: item.wholeUnits,
       maximum: item.maxQuantity,
     );
-    if (amount != null && mounted) cart.updateQuantity(item.id, amount);
+    if (amount != null && mounted) await _changeQuantity(item, amount);
+  }
+
+  Future<bool> _changeQuantity(CartItem item, int quantity) async {
+    final saved = await context.read<CartCubit>().updateQuantity(
+      item.id,
+      quantity,
+    );
+    if (!saved && mounted) {
+      AppToast.error(
+        context,
+        quantity > item.maxQuantity
+            ? CartStrings.outOfStock
+            : CartStrings.storageError,
+      );
+    }
+    return saved;
+  }
+
+  /// Back in the cart, the usual countdown can still bring the item back.
+  Future<void> _remove(CartItem item) async {
+    final cart = context.read<CartCubit>();
+    await cart.removeWithUndo(item.id);
+    if (!mounted) return;
+    if (cart.state.items.any((entry) => entry.id == item.id)) {
+      AppToast.error(context, CartStrings.storageError);
+    } else if (cart.state.checkoutItems.isEmpty) {
+      Navigator.of(context).pop();
+    }
   }
 
   Future<void> _editCharges() async {
@@ -558,7 +585,14 @@ class _OrderInformationScreenState extends State<OrderInformationScreen> {
                         for (final item in state.checkoutItems)
                           OrderInformationItem(
                             item: item,
-                            onQuantity: () => _editQuantity(item),
+                            onQuantityChanged: (quantity) =>
+                                _changeQuantity(item, quantity),
+                            onEditQuantity: () => _editQuantity(item),
+                            // A team's request keeps every seller it was
+                            // accepted with.
+                            onRemove: remote && !_openingPayment
+                                ? () => _remove(item)
+                                : null,
                           ),
                         if (remote && plan?.hasProducts == true) ...[
                           const Divider(height: 1),

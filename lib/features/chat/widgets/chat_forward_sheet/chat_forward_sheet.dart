@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
@@ -67,10 +68,7 @@ class _ChatForwardSheetState extends State<_ChatForwardSheet> {
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final height = MediaQuery.sizeOf(context).height;
     final inbox = context.read<ChatInboxCubit>();
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide.none,
-    );
+    const border = AppTheme.filledFieldBorder;
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
       child: SizedBox(

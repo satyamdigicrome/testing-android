@@ -125,11 +125,6 @@ class _ProfileBirthFieldState extends State<ProfileBirthField> {
         padding: EdgeInsets.all(11),
         child: AppIcon(AppIcons.calendar, size: 17),
       ),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(9),
-        borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
-      ),
     ),
   );
 }

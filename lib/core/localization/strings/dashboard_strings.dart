@@ -34,7 +34,10 @@ abstract final class DashboardStrings {
     'active': 'فعال',
   };
 
-  static String money(int rial) {
+  static String money(int rial) => '${toman(rial)} ${AppStrings.tomanPersian}';
+
+  /// An amount of [rial] as toman, in groups of three, without the unit.
+  static String toman(int rial) {
     final toman = (rial / 10).round();
     final digits = toman.abs().toString();
     final grouped = StringBuffer();
@@ -43,7 +46,7 @@ abstract final class DashboardStrings {
       grouped.write(digits[i]);
     }
     final sign = toman < 0 ? '-' : '';
-    return '$sign${AppStrings.persianDigits(grouped.toString())} ${AppStrings.tomanPersian}';
+    return '$sign${AppStrings.persianDigits(grouped.toString())}';
   }
 
   static String number(num value) => AppStrings.persianDigits(value);

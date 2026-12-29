@@ -19,10 +19,10 @@ PostDraft postDraftFromPost(PostItem post) {
         ? (post.stockCount?.toString() ?? '')
         : details.warehouseStock,
     unit: details.unit ?? PostUnit.piece,
-    preparationTime: PreparationTime.values.firstWhere(
-      (value) => value.days == data['preparationDays'],
-      orElse: () => PreparationTime.none,
-    ),
+    preparationTime: switch (data['preparationDays']) {
+      final int days => PreparationTime(days),
+      _ => PreparationTime.none,
+    },
     inventoryStatus: InventoryStatus.values.firstWhere(
       (value) => value.name == data['inventoryStatus'],
       orElse: () => InventoryStatus.inStock,
@@ -62,17 +62,15 @@ PostDraft postDraftFromBackend(PostItem post, Map<String, dynamic> data) {
       : null;
   final stock = data['stock'];
   final inventory = data['inventoryStatus'];
-  final preparation = data['preparationTime'];
   return base.copyWith(
     discount: percent,
     warehouseStock: stock is int ? '$stock' : '',
     inventoryStatus: inventory == 'out_of_stock'
         ? InventoryStatus.outOfStock
         : InventoryStatus.inStock,
-    preparationTime: PreparationTime.values.firstWhere(
-      (v) => v.label == preparation,
-      orElse: () => PreparationTime.none,
-    ),
+    preparationTime:
+        PreparationTime.fromLabel(data['preparationTime']) ??
+        PreparationTime.none,
     schedule: start != null && end != null
         ? PostSchedule(startsAt: start.toLocal(), endsAt: end.toLocal())
         : null,

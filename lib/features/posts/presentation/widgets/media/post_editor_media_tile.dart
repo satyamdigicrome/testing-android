@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
-import 'package:hywork/features/create_post/widgets/gallery_preview/gallery_preview.dart';
+import 'package:hywork/features/create_post/widgets/gallery_preview/attachment_picture.dart';
 import 'package:hywork/shared/models/post/post_media.dart';
 import 'package:hywork/features/posts/presentation/widgets/media/post_media_view.dart';
-import 'package:photo_manager/photo_manager.dart';
-import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
@@ -26,27 +24,7 @@ class PostEditorMediaTile extends StatelessWidget {
   final VoidCallback onRemove;
   Widget _preview() {
     if (media != null) return PostMediaView(media: media!);
-    final asset = attachment!.asset;
-    if (asset == null) return GalleryFileTile(file: attachment!.file!);
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        AssetEntityImage(
-          asset,
-          isOriginal: false,
-          thumbnailSize: const ThumbnailSize.square(360),
-          fit: BoxFit.cover,
-        ),
-        if (asset.type == AssetType.video)
-          const Center(
-            child: AppIcon(
-              AppIcons.playCircle,
-              color: AppColors.white,
-              size: 32,
-            ),
-          ),
-      ],
-    );
+    return AttachmentPicture(attachment: attachment!, playIconSize: 32);
   }
 
   @override

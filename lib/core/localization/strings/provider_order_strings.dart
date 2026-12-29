@@ -9,6 +9,7 @@ abstract final class ProviderOrderStrings {
   static const cancellationHeading = 'چرا این سفارش را لغو می‌کنید؟';
   static const cancellationHint = 'دلیل لغو را توضیح دهید.';
   static const reasonRequired = 'دلیل لغو را وارد کنید.';
+  static const reasonLength = 'دلیل لغو را در ۳ تا ۵۰۰ نویسه بنویسید.';
   static const cancelOrder = 'ثبت لغو';
   static const cancelled = 'سفارش لغو شد. دلیل روی دستگاه ذخیره شد.';
   static const cancellationReason = 'لغو توسط فروشنده';

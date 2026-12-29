@@ -4,14 +4,9 @@ import 'package:hywork/features/profile/presentation/widgets/posts/profile_post_
 import 'app_shimmer.dart';
 
 class ProductCardSkeleton extends StatelessWidget {
-  const ProductCardSkeleton({
-    super.key,
-    this.animated = true,
-    this.showStatus = false,
-  });
+  const ProductCardSkeleton({super.key, this.animated = true});
 
   final bool animated;
-  final bool showStatus;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -48,14 +43,6 @@ class ProductCardSkeleton extends StatelessWidget {
                     height: 8 * scale * textScale,
                     radius: 3,
                   ),
-                  if (showStatus) ...[
-                    SizedBox(height: 4 * scale),
-                    AppSkeletonBox(
-                      width: width * .32,
-                      height: 8 * scale * textScale,
-                      radius: 4,
-                    ),
-                  ],
                   const Spacer(),
                   Align(
                     alignment: Alignment.centerLeft,

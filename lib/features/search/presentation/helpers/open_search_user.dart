@@ -7,9 +7,15 @@ import 'package:hywork/features/profile/domain/public_user_profile.dart';
 import 'package:hywork/features/profile/presentation/helpers/open_account_profile.dart';
 import 'package:hywork/features/profile/presentation/pages/seller_profile_screen.dart';
 import 'package:hywork/features/profile_settings/presentation/cubit/user_profile_cubit.dart';
+import 'package:hywork/shared/models/post/post_item.dart';
+import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 
-void openSearchUser(BuildContext context, SearchUserHit user) {
+void openSearchUser(
+  BuildContext context,
+  SearchUserHit user, {
+  void Function(PostItem post, PostSeller seller)? onPostSelected,
+}) {
   final username = PublicUserProfile.normalizeUsername(user.username ?? '');
   if (username == null) {
     AppToast.warning(context, SearchStrings.profileUnavailable);
@@ -48,6 +54,7 @@ void openSearchUser(BuildContext context, SearchUserHit user) {
         username: username,
         expectedUserId: user.id,
         onOwnProfilePressed: goOwn,
+        onPostSelected: onPostSelected,
       ),
     ),
   );

@@ -134,12 +134,6 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
           (media.size.height - media.viewInsets.bottom - media.padding.top) *
           .92;
       final theme = Theme.of(context);
-      final border = OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(
-          color: theme.colorScheme.onSurface.withValues(alpha: .55),
-        ),
-      );
       return SizedBox(
         height: height,
         child: Column(
@@ -166,7 +160,10 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
                   IconButton(
                     tooltip: CreatePostStrings.close,
                     onPressed: () => Navigator.of(context).pop(),
-                    icon: const AppIcon(AppIcons.backRight, size: AppIcons.backSize),
+                    icon: const AppIcon(
+                      AppIcons.backRight,
+                      size: AppIcons.backSize,
+                    ),
                   ),
                 ],
               ),
@@ -182,13 +179,6 @@ class _ManualAddressDialogState extends State<ManualAddressDialog> {
                 child: Theme(
                   data: theme.copyWith(
                     inputDecorationTheme: theme.inputDecorationTheme.copyWith(
-                      border: border,
-                      enabledBorder: border,
-                      focusedBorder: border.copyWith(
-                        borderSide: BorderSide(
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 18,

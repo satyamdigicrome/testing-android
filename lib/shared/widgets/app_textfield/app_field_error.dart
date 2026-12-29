@@ -12,10 +12,14 @@ class AppFieldError extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Text(
-    message,
-    textAlign: TextAlign.right,
-    textDirection: typingDirectionOf(message),
-    overflow: TextOverflow.ellipsis,
+  Widget build(BuildContext context) => SizedBox(
+    // As wide as the input, or the message would stay at its left end.
+    width: double.infinity,
+    child: Text(
+      message,
+      textAlign: TextAlign.right,
+      textDirection: typingDirectionOf(message),
+      overflow: TextOverflow.ellipsis,
+    ),
   );
 }

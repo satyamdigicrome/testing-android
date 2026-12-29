@@ -9,6 +9,7 @@ import 'package:hywork/features/cart/widgets/cart_items/cart_item_card.dart';
 import 'package:hywork/features/payment/utils/receipt_navigation.dart';
 import 'package:hywork/features/payment/widgets/invoice/invoice_card.dart';
 import 'package:hywork/features/payment/widgets/invoice/invoice_header_card.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/work_timer_badge.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 /// One order in the order history: a rounded card in the invoice page's
@@ -25,9 +26,8 @@ class CartPaidOrderCard extends StatelessWidget {
     final item = order.items.first;
     final colors = Theme.of(context).colorScheme;
     final muted = invoiceMutedColor(context);
-    final date = MaterialLocalizations.of(
-      context,
-    ).formatMediumDate(order.paidAt ?? order.createdAt);
+    final date = MaterialLocalizations.of(context)
+        .formatMediumDate(order.paidAt ?? order.createdAt);
     final open = onOpen ?? () => openSavedInvoice(context, order.id);
     final subtitle = order.items.length > 1
         ? ReceiptStrings.moreItems(order.items.length - 1)
@@ -49,7 +49,13 @@ class CartPaidOrderCard extends StatelessWidget {
                   if (order.status case final status?)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: InvoiceStatusPill(status: status, compact: true),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          InvoiceStatusPill(status: status, compact: true),
+                          WorkTimerBadge(orderId: order.id),
+                        ],
+                      ),
                     ),
                   const SizedBox(width: 10),
                   Expanded(

@@ -9,7 +9,7 @@ class AnalyticsPolarChart extends StatelessWidget {
   final List<double> values;
   @override
   Widget build(BuildContext context) => CustomPaint(
-    painter: _PolarPainter(values, Theme.of(context).dividerColor),
+    painter: _PolarPainter(values, Theme.of(context).colorScheme.outline),
   );
 }
 

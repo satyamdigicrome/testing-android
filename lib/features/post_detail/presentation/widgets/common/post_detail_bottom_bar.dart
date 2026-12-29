@@ -127,6 +127,7 @@ class PostDetailBottomBar extends StatelessWidget {
                       )
                     : PostPurchaseActions(
                         post: post,
+                        trailing: trailing,
                         onRemove: onRemove,
                         quantity: quantity,
                         maximum: maximum,

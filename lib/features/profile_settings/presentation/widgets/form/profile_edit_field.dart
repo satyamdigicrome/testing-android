@@ -63,11 +63,6 @@ class ProfileEditField extends StatelessWidget {
           horizontal: 14,
           vertical: 12,
         ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(9)),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(9),
-          borderSide: BorderSide(color: Theme.of(context).colorScheme.outline),
-        ),
       ),
     ),
   );

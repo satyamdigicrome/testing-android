@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_quill/flutter_quill.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/features/create_post/widgets/caption_editor/client_caption_toolbar.dart';
+import 'package:hywork/features/create_post/widgets/link_dialog/link_dialog.dart';
 
 class CaptionEditor extends StatefulWidget {
   const CaptionEditor({
@@ -38,63 +40,65 @@ class _CaptionEditorState extends State<CaptionEditor> {
       builder: (context) {
         final placeholder = DefaultStyles.getInstance(context).placeHolder!;
         return DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: widget.hasError
-                  ? Theme.of(context).colorScheme.error
-                  : Theme.of(context).colorScheme.outline,
-            ),
-            borderRadius: BorderRadius.circular(6),
+          // Above the toolbar, whose buttons scroll under the round corners.
+          position: DecorationPosition.foreground,
+          decoration: AppTheme.fieldBox(
+            Theme.of(context).colorScheme,
+            hasError: widget.hasError,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              QuillSimpleToolbar(
-                controller: widget.controller,
-                config: QuillSimpleToolbarConfig(
-                  buttonOptions: clientCaptionButtons(context),
-                  multiRowsDisplay: false,
-                  showFontFamily: false,
-                  showFontSize: false,
-                  showSmallButton: false,
-                  showInlineCode: false,
-                  showColorButton: false,
-                  showBackgroundColorButton: false,
-                  showHeaderStyle: false,
-                  showListCheck: false,
-                  showCodeBlock: false,
-                  showQuote: false,
-                  showSubscript: false,
-                  showSuperscript: false,
-                  showSearchButton: false,
-                  embedButtons: clientCaptionAlignmentButtons(context),
-                  showDirection: true,
+          child: ClipRRect(
+            borderRadius: AppTheme.fieldBorderRadius,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                QuillSimpleToolbar(
+                  controller: widget.controller,
+                  config: QuillSimpleToolbarConfig(
+                    buttonOptions: clientCaptionButtons(context),
+                    multiRowsDisplay: false,
+                    showFontFamily: false,
+                    showFontSize: false,
+                    showSmallButton: false,
+                    showInlineCode: false,
+                    showColorButton: false,
+                    showBackgroundColorButton: false,
+                    showHeaderStyle: false,
+                    showListCheck: false,
+                    showCodeBlock: false,
+                    showQuote: false,
+                    showSubscript: false,
+                    showSuperscript: false,
+                    showSearchButton: false,
+                    embedButtons: clientCaptionAlignmentButtons(context),
+                    showDirection: true,
+                  ),
                 ),
-              ),
-              const Divider(height: 1),
-              SizedBox(
-                height: 180,
-                child: Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: QuillEditor.basic(
-                    controller: widget.controller,
-                    focusNode: _focusNode,
-                    scrollController: _scrollController,
-                    config: QuillEditorConfig(
-                      placeholder: CreatePostStrings.writeCaption,
-                      padding: const EdgeInsets.all(12),
-                      customStyles: DefaultStyles(
-                        placeHolder: placeholder.copyWith(
-                          style: placeholder.style.copyWith(
-                            color: Theme.of(context).hintColor,
+                const Divider(height: 1),
+                SizedBox(
+                  height: 180,
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: QuillEditor.basic(
+                      controller: widget.controller,
+                      focusNode: _focusNode,
+                      scrollController: _scrollController,
+                      config: QuillEditorConfig(
+                        placeholder: CreatePostStrings.writeCaption,
+                        linkActionPickerDelegate: chooseCaptionLinkAction,
+                        padding: const EdgeInsets.all(12),
+                        customStyles: DefaultStyles(
+                          placeHolder: placeholder.copyWith(
+                            style: placeholder.style.copyWith(
+                              color: Theme.of(context).hintColor,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:hywork/core/localization/strings/review_strings.dart';
-import 'package:hywork/features/reviews/presentation/pages/reviews_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/animations/screen_entrance/screen_entrance.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/core/localization/strings/profile_screen_strings.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
-import 'package:hywork/features/chat/utils/open_seller_conversation.dart';
 import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/profile_settings/presentation/cubit/user_profile_cubit.dart';
 import 'package:hywork/features/profile_settings/presentation/widgets/common/settings_empty_state.dart';
+import 'package:hywork/shared/models/post/post_item.dart';
+import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/widgets/app_header_title/app_header_title.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/skeleton/profile_skeleton.dart';
@@ -21,6 +20,7 @@ import '../../domain/public_user_profile.dart';
 import '../cubit/seller_profile_cubit.dart';
 import '../helpers/show_seller_moderation_actions.dart';
 import '../widgets/seller/seller_profile_content.dart';
+import 'seller_about_screen.dart';
 
 class SellerProfileScreen extends StatelessWidget {
   const SellerProfileScreen({
@@ -28,10 +28,14 @@ class SellerProfileScreen extends StatelessWidget {
     required this.username,
     this.expectedUserId,
     this.onOwnProfilePressed,
+    this.onPostSelected,
   });
   final String username;
   final String? expectedUserId;
   final VoidCallback? onOwnProfilePressed;
+
+  /// Opens a post in place of the usual page, as when picking team members.
+  final void Function(PostItem post, PostSeller seller)? onPostSelected;
 
   bool _isOwn(BuildContext context, PublicUserProfile profile) {
     final session = context.read<SessionCubit?>()?.state;
@@ -70,21 +74,6 @@ class SellerProfileScreen extends StatelessWidget {
                       : () => showSellerModerationActions(context),
                   icon: const AppIcon(AppIcons.more, size: 24),
                 ),
-              if (profile != null)
-                TextButton(
-                  onPressed: () => ReviewsScreen.open(
-                    context,
-                    ReviewsScreen.seller(userId: profile.seller.id),
-                  ),
-                  child: const Text(ReviewStrings.reviews),
-                ),
-              IconButton(
-                tooltip: ProfileScreenStrings.message,
-                onPressed: profile == null
-                    ? null
-                    : () => openSellerConversation(context, profile.seller),
-                icon: const AppIcon(AppIcons.send, size: 30),
-              ),
             ],
           ),
           actions: [
@@ -113,7 +102,8 @@ class SellerProfileScreen extends StatelessWidget {
                 )
               : NotificationListener<ScrollNotification>(
                   onNotification: (notification) {
-                    if ((notification is ScrollUpdateNotification ||
+                    if (notification.metrics.axis == Axis.vertical &&
+                        (notification is ScrollUpdateNotification ||
                             notification is OverscrollNotification) &&
                         notification.metrics.extentAfter < 200 &&
                         !state.posts.error) {
@@ -126,13 +116,18 @@ class SellerProfileScreen extends StatelessWidget {
                     child: SellerProfileContent(
                       profile: profile,
                       salesCount: state.salesCount,
+                      customersCount: state.customersCount,
+                      onAboutTap: cubit == null
+                          ? null
+                          : () => SellerAboutScreen.open(context, cubit),
                       onFollow: state.blocking ? null : follow,
                       following: state.following || state.blocking,
                       posts: state.posts,
                       selectedCategoryId: state.selectedCategoryId,
                       onCategorySelected: cubit?.selectCategory,
-                      onPostTap: (post) =>
-                          openHomePost(context, post, profile.seller),
+                      onPostTap: (post) => onPostSelected == null
+                          ? openHomePost(context, post, profile.seller)
+                          : onPostSelected!(post, profile.seller),
                       onRetryPosts: () => cubit?.loadPosts(
                         next:
                             state.posts.page > 0 && !state.posts.failedRefresh,

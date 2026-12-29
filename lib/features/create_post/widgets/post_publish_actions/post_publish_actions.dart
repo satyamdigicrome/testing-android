@@ -30,7 +30,7 @@ class PostPublishActions extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: colors.surface,
-          border: Border(top: BorderSide(color: theme.dividerColor, width: .5)),
+          border: Border(top: BorderSide(color: theme.dividerColor, width: 0)),
         ),
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
         child: Center(

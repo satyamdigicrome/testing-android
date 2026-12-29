@@ -50,6 +50,10 @@ abstract final class HomeStrings {
       'photography' || 'عکاسی' => 'عکاسی',
       'products' || 'محصولات' => 'محصولات',
       'fashion and clothing' || 'fashion' || 'مد و پوشاک' => 'مد و پوشاک',
+      'home and kitchen' ||
+      'home_and_kitchen' ||
+      'خانه و آشپزخانه' => 'خانه و آشپزخانه',
+      'sports' || 'sport' || 'ورزشی' => 'ورزشی',
       'other' || 'سایر' => 'سایر',
       'designing' || 'design' || 'طراحی' => 'طراحی',
       _ => category,

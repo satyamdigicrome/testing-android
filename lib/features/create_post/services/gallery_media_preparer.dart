@@ -27,13 +27,12 @@ class GalleryMediaPreparer {
         }
         final asset = attachment.asset;
         final picked = attachment.file;
-        File? source;
-        if (asset != null) {
+        var source = attachment.edited;
+        if (source == null && asset != null) {
           try {
             source = await asset.file;
             if (source != null && !await source.exists()) source = null;
-          } catch (_) {
-          }
+          } catch (_) {}
         }
         final name = asset?.title ?? picked?.name ?? 'photo.jpg';
         var extension = p.extension(source?.path ?? name).toLowerCase();
@@ -64,7 +63,7 @@ class GalleryMediaPreparer {
         final originalFormat = forPost ? await _imageFormat(target) : null;
         final compressed = await _compressor.compressOwnedFile(
           target,
-          kind: originalFormat == 'heic' || asset?.type == AssetType.image
+          kind: originalFormat == 'heic' || attachment.isPhoto
               ? MediaCompressionKind.image
               : asset?.type == AssetType.video
               ? MediaCompressionKind.video

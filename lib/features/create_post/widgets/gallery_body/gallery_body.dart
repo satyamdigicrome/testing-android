@@ -2,22 +2,44 @@ import 'package:flutter/material.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
 
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/features/create_post/cubit/gallery_cubit.dart';
-import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/features/create_post/models/gallery_attachment.dart';
+import 'package:hywork/features/create_post/widgets/gallery_body/gallery_tile.dart';
 import 'package:hywork/shared/widgets/skeleton/app_shimmer.dart';
 
 import 'package:hywork/features/create_post/widgets/gallery_grid/gallery_files_grid.dart';
 import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class GalleryBody extends StatelessWidget {
-  const GalleryBody({super.key, required this.state, this.bottomPadding = 90});
+  const GalleryBody({
+    super.key,
+    required this.state,
+    this.compact = false,
+    this.controller,
+    this.onOpened,
+  });
+
+  static const columns = 4;
+  static const gap = 2.0;
+  static const _delegate = SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: columns,
+    crossAxisSpacing: gap,
+    mainAxisSpacing: gap,
+  );
 
   final GalleryState state;
-  final double bottomPadding;
+
+  /// Only the photos, for the small gallery inside a sheet: no camera, and no
+  /// preview to open them in.
+  final bool compact;
+  final ScrollController? controller;
+
+  /// Called with the place in the grid of an item that went to the preview.
+  final ValueChanged<int>? onOpened;
+
+  double get bottomPadding => compact ? 0 : 90;
 
   @override
   Widget build(BuildContext context) {
@@ -25,23 +47,38 @@ class GalleryBody extends StatelessWidget {
       return GalleryFilesGrid(state: state);
     }
 
+    final gallery = context.read<GalleryCubit>();
+    final camera = GalleryCameraTile(
+      video: state.tab == GalleryTab.video,
+      onTap: gallery.capture,
+    );
+
     if (state.status == GalleryStatus.initial ||
         state.status == GalleryStatus.loading) {
-      return AppShimmer(
+      final skeleton = AppShimmer(
         child: GridView.builder(
           padding: EdgeInsets.only(bottom: bottomPadding),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 4,
-            crossAxisSpacing: 1,
-            mainAxisSpacing: 1,
-          ),
-          itemCount: 12,
+          gridDelegate: _delegate,
+          itemCount: 16,
           itemBuilder: (_, index) => const AppSkeletonBox(
             width: double.infinity,
             height: double.infinity,
             radius: 0,
           ),
         ),
+      );
+      if (compact) return skeleton;
+      return Stack(
+        children: [
+          skeleton,
+          // The camera is there before the photos are.
+          GridView(
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            gridDelegate: _delegate,
+            children: [camera],
+          ),
+        ],
       );
     }
 
@@ -54,13 +91,10 @@ class GalleryBody extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: const Text(
-                    CreatePostStrings.galleryAccessRequired,
-                    textAlign: TextAlign.right,
-                    textDirection: TextDirection.rtl,
-                  ),
+                const Text(
+                  CreatePostStrings.galleryAccessRequired,
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.rtl,
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton(
@@ -97,15 +131,12 @@ class GalleryBody extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    CreatePostStrings.errorMessage(
-                      state.errorMessage ?? CreatePostStrings.galleryLoadFailed,
-                    ),
-                    textAlign: TextAlign.right,
-                    textDirection: TextDirection.rtl,
+                Text(
+                  CreatePostStrings.errorMessage(
+                    state.errorMessage ?? CreatePostStrings.galleryLoadFailed,
                   ),
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.rtl,
                 ),
                 TextButton(
                   onPressed: () =>
@@ -123,44 +154,50 @@ class GalleryBody extends StatelessWidget {
       );
     }
 
-    if (state.assets.isEmpty) {
-      return Padding(
-        padding: EdgeInsets.only(bottom: bottomPadding),
-        child: _GalleryMessage(
-          message: state.tab == GalleryTab.video
-              ? CreatePostStrings.noVideos
-              : CreatePostStrings.noPhotos,
-        ),
+    final captured = compact ? const <GalleryAttachment>[] : state.tabCaptured;
+
+    if (state.assets.isEmpty && captured.isEmpty) {
+      final message = _GalleryMessage(
+        message: state.tab == GalleryTab.video
+            ? CreatePostStrings.noVideos
+            : CreatePostStrings.noPhotos,
+      );
+      if (compact) return message;
+      return Stack(
+        children: [
+          GridView(gridDelegate: _delegate, children: [camera]),
+          Padding(
+            padding: EdgeInsets.only(bottom: bottomPadding),
+            child: message,
+          ),
+        ],
       );
     }
+
+    // The camera first, then what was just taken with it, then the gallery.
+    final lead = compact ? 0 : 1 + captured.length;
+    final count = lead + state.assets.length;
 
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
         if (notification.metrics.pixels >=
             notification.metrics.maxScrollExtent - 300) {
-          context.read<GalleryCubit>().loadMore();
+          gallery.loadMore();
         }
 
         return false;
       },
       child: GridView.builder(
+        controller: controller,
         padding: EdgeInsets.only(bottom: bottomPadding),
-        itemCount:
-            state.assets.length +
-            (state.loadingMore || state.loadMoreFailed ? 1 : 0),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 4,
-          crossAxisSpacing: 1,
-          mainAxisSpacing: 1,
-          childAspectRatio: 1,
-        ),
+        itemCount: count + (state.loadingMore || state.loadMoreFailed ? 1 : 0),
+        gridDelegate: _delegate,
         itemBuilder: (context, index) {
-          if (index >= state.assets.length) {
+          if (index >= count) {
             if (state.loadMoreFailed) {
               return Center(
                 child: TextButton(
-                  onPressed: () =>
-                      context.read<GalleryCubit>().loadMore(retry: true),
+                  onPressed: () => gallery.loadMore(retry: true),
                   child: const Text(
                     CreatePostStrings.retry,
                     textDirection: TextDirection.ltr,
@@ -177,88 +214,36 @@ class GalleryBody extends StatelessWidget {
               ),
             );
           }
+          if (!compact && index == 0) return camera;
 
-          final asset = state.assets[index];
+          final item = index < lead
+              ? captured[index - 1]
+              : GalleryAttachment.fromAsset(state.assets[index - lead]);
+          final number = state.numberOf(item.id);
 
-          final isSelected = state.selected.any(
-            (item) => item.asset?.id == asset.id,
-          );
-
-          return _GalleryTile(
-            asset: asset,
-            isSelected: isSelected,
+          return GalleryTile(
+            key: ValueKey(item.id),
+            // An edited photo is shown as it was left.
+            attachment: number > 0 ? state.selected[number - 1] : item,
+            number: number,
+            numbered: compact ? number > 0 : state.multiSelect,
+            current: !compact && state.current?.id == item.id,
             onTap: () {
-              context.read<GalleryCubit>().toggleSelection(asset);
+              if (compact) {
+                gallery.toggleSelection(item.asset!);
+                return;
+              }
+              gallery.choose(item);
+              onOpened?.call(index);
             },
+            onLongPress: compact
+                ? null
+                : () {
+                    gallery.startMultiSelect(item);
+                    onOpened?.call(index);
+                  },
           );
         },
-      ),
-    );
-  }
-}
-
-class _GalleryTile extends StatelessWidget {
-  const _GalleryTile({
-    required this.asset,
-    required this.isSelected,
-    required this.onTap,
-  });
-
-  final AssetEntity asset;
-  final bool isSelected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Material(
-      color: colors.surfaceContainerHighest,
-      child: InkWell(
-        onTap: onTap,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AssetEntityImage(
-              asset,
-              isOriginal: false,
-              thumbnailSize: const ThumbnailSize.square(240),
-              fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => Center(
-                child: AppIcon(
-                  AppIcons.imageUnavailable,
-                  color: colors.onSurface,
-                ),
-              ),
-            ),
-
-            if (asset.type == AssetType.video)
-              Positioned(
-                left: 5,
-                bottom: 5,
-                child: AppIcon(AppIcons.video, size: 19, color: colors.surface),
-              ),
-
-            if (isSelected)
-              Positioned(
-                right: 6,
-                top: 6,
-                child: Container(
-                  width: 27,
-                  height: 27,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: colors.onSurface,
-                  ),
-                  child: AppIcon(
-                    AppIcons.check,
-                    size: 16,
-                    color: colors.surface,
-                  ),
-                ),
-              ),
-          ],
-        ),
       ),
     );
   }
@@ -274,16 +259,13 @@ class _GalleryMessage extends StatelessWidget {
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(8),
-        child: Align(
-          alignment: Alignment.centerRight,
-          child: Text(
-            message,
-            textAlign: TextAlign.right,
-            style: AppTextStyles.inherit.copyWith(
-              color: Theme.of(context).colorScheme.onSurface,
-            ),
-            textDirection: typingDirectionOf(message),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.inherit.copyWith(
+            color: Theme.of(context).colorScheme.onSurface,
           ),
+          textDirection: typingDirectionOf(message),
         ),
       ),
     );

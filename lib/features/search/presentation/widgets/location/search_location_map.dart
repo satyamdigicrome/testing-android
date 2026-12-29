@@ -3,18 +3,17 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/location_strings.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
-import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/create_post/widgets/address_dialog/location_map.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
 import 'package:hywork/features/posts/presentation/widgets/common/seller_avatar.dart';
 import 'package:hywork/features/search/data/search_catalog.dart';
 import 'package:hywork/shared/cubits/map_tiles_cubit.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
+import 'package:hywork/shared/widgets/map_tiles/map_controls.dart';
+import 'package:hywork/shared/widgets/map_tiles/map_tiles.dart';
 import 'package:latlong2/latlong.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class SearchLocationMap extends StatefulWidget {
   const SearchLocationMap({
@@ -23,12 +22,18 @@ class SearchLocationMap extends StatefulWidget {
     required this.selectedId,
     required this.onMarkerTap,
     this.bottomInset = 0,
+    this.notice,
+    this.tileProvider,
   });
 
   final List<PostItem> posts;
   final String? selectedId;
   final ValueChanged<String> onMarkerTap;
   final double bottomInset;
+
+  /// Shown over the top of the map.
+  final Widget? notice;
+  final TileProvider? tileProvider;
 
   @override
   State<SearchLocationMap> createState() => _SearchLocationMapState();
@@ -45,7 +50,7 @@ class _SearchLocationMapState extends State<SearchLocationMap> {
   void didUpdateWidget(covariant SearchLocationMap oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_ready) return;
-    final key = widget.posts.map((p) => p.id).join(',');
+    final key = _postsKey;
     if (key != _fittedKey && widget.posts.isNotEmpty) {
       _fittedKey = key;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -65,12 +70,7 @@ class _SearchLocationMapState extends State<SearchLocationMap> {
     super.dispose();
   }
 
-  void _tileError() {
-    if (_tiles.state.failed) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && !_tiles.state.failed) _tiles.fail();
-    });
-  }
+  String get _postsKey => widget.posts.map((post) => post.id).join(',');
 
   LatLng? _pointFor(PostItem post) {
     if (!ApiPostsRepository.hasValidPublicCoordinates(post)) return null;
@@ -80,37 +80,22 @@ class _SearchLocationMapState extends State<SearchLocationMap> {
     );
   }
 
-  void _fitResults() {
-    final points = <LatLng>[for (final post in widget.posts) ?_pointFor(post)];
-    if (points.isEmpty) return;
-    if (points.length == 1) {
-      _controller.move(points.first, 13);
-      _cameraPostId = widget.selectedId;
-      return;
-    }
-    var minLat = points.first.latitude;
-    var maxLat = points.first.latitude;
-    var minLng = points.first.longitude;
-    var maxLng = points.first.longitude;
-    for (final point in points.skip(1)) {
-      minLat = minLat < point.latitude ? minLat : point.latitude;
-      maxLat = maxLat > point.latitude ? maxLat : point.latitude;
-      minLng = minLng < point.longitude ? minLng : point.longitude;
-      maxLng = maxLng > point.longitude ? maxLng : point.longitude;
-    }
-    if ((maxLat - minLat).abs() < 1e-6 && (maxLng - minLng).abs() < 1e-6) {
-      _controller.move(points.first, 13);
-      _cameraPostId = widget.selectedId;
-      return;
-    }
-    final bounds = LatLngBounds(LatLng(minLat, minLng), LatLng(maxLat, maxLng));
-    _controller.fitCamera(
-      CameraFit.bounds(
-        bounds: bounds,
-        padding: EdgeInsets.fromLTRB(48, 48, 48, 48 + widget.bottomInset),
-        maxZoom: 14,
-      ),
+  /// Shows every result, with room for the pins, which stand on their point,
+  /// and for the buttons and cards.
+  CameraFit? get _resultsFit {
+    final points = {for (final post in widget.posts) ?_pointFor(post)};
+    if (points.isEmpty) return null;
+    return CameraFit.coordinates(
+      coordinates: points.toList(),
+      padding: EdgeInsets.fromLTRB(64, 88, 40, 32 + widget.bottomInset),
+      maxZoom: points.length == 1 ? 13 : 14,
     );
+  }
+
+  void _fitResults() {
+    final fit = _resultsFit;
+    if (fit == null) return;
+    _controller.fitCamera(fit);
     _cameraPostId = widget.selectedId;
   }
 
@@ -128,113 +113,109 @@ class _SearchLocationMapState extends State<SearchLocationMap> {
     if (point == null) return;
     _cameraPostId = id;
     final zoom = _controller.camera.zoom;
-    _controller.move(point, zoom < 12 ? 13 : zoom);
+    // In the middle of the part above the cards.
+    _controller.move(
+      point,
+      zoom < 12 ? 13 : zoom,
+      offset: Offset(0, (_SellerPin.height - widget.bottomInset) / 2),
+    );
+  }
+
+  Marker? _markerFor(PostItem post) {
+    final point = _pointFor(post);
+    if (point == null) return null;
+    final seller = SearchCatalog.sellerFor(post);
+    return Marker(
+      key: ValueKey(post.id),
+      point: point,
+      width: _SellerPin.width,
+      height: _SellerPin.height,
+      alignment: Alignment.topCenter,
+      child: GestureDetector(
+        onTap: () => widget.onMarkerTap(post.id),
+        child: _SellerPin(
+          avatar: seller?.avatarAsset ?? '',
+          name: seller?.name ?? post.title,
+          selected: post.id == widget.selectedId,
+        ),
+      ),
+    );
   }
 
   @override
-  Widget build(BuildContext context) {
-    return BlocBuilder<MapTilesCubit, MapTilesState>(
-      bloc: _tiles,
-      builder: (context, tiles) {
-        final colors = Theme.of(context).colorScheme;
-        return Stack(
+  Widget build(BuildContext context) => Stack(
+    children: [
+      FlutterMap(
+        mapController: _controller,
+        options: MapOptions(
+          initialCenter: LocationMap.defaultCenter,
+          initialZoom: 11,
+          initialCameraFit: _resultsFit,
+          maxZoom: LocationMap.maxZoom,
+          interactionOptions: mapInteraction,
+          backgroundColor: mapLandColor(context),
+          backgroundGridOptions: mapGrid(context),
+          onMapReady: () {
+            _ready = true;
+            _fittedKey = _postsKey;
+            _cameraPostId = widget.selectedId;
+          },
+        ),
+        children: [
+          MapTiles(tileProvider: widget.tileProvider, status: _tiles),
+          MarkerLayer(
+            markers: [
+              // The selected pin last, so it is drawn on top.
+              for (final post in [
+                ...widget.posts.where((p) => p.id != widget.selectedId),
+                ...widget.posts.where((p) => p.id == widget.selectedId),
+              ])
+                ?_markerFor(post),
+            ],
+          ),
+        ],
+      ),
+      Positioned(
+        right: 14,
+        bottom: widget.bottomInset + 8,
+        child: const MapAttribution(),
+      ),
+      Positioned(
+        left: 14,
+        bottom: widget.bottomInset + 8,
+        child: MapControls(
+          controller: _controller,
+          maxZoom: LocationMap.maxZoom,
+          onShowAll: widget.posts.isEmpty ? null : _fitResults,
+        ),
+      ),
+      Positioned(
+        top: 14,
+        left: 14,
+        right: 14,
+        child: Column(
+          spacing: 10,
           children: [
-            FlutterMap(
-              mapController: _controller,
-              options: MapOptions(
-                initialCenter: LocationMap.defaultCenter,
-                initialZoom: 11,
-                backgroundColor: colors.surfaceContainerHighest,
-                onMapReady: () {
-                  _ready = true;
-                  if (widget.posts.isNotEmpty) {
-                    _fittedKey = widget.posts.map((p) => p.id).join(',');
-                    _fitResults();
-                  }
-                },
-              ),
-              children: [
-                TileLayer(
-                  key: ValueKey(tiles.attempt),
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.hywork.hywork',
-                  errorTileCallback: (_, _, _) => _tileError(),
-                ),
-                MarkerLayer(
-                  markers: [
-                    // The selected pin last, so it is drawn on top.
-                    for (final post in [
-                      ...widget.posts.where((p) => p.id != widget.selectedId),
-                      ...widget.posts.where((p) => p.id == widget.selectedId),
-                    ])
-                      if (_pointFor(post) case final point?)
-                        Marker(
-                          point: point,
-                          width: _SellerPin.width,
-                          height: _SellerPin.height,
-                          alignment: Alignment.topCenter,
-                          child: GestureDetector(
-                            onTap: () => widget.onMarkerTap(post.id),
-                            child: _SellerPin(
-                              avatar: SearchCatalog.sellerFor(post)?.avatarAsset ?? '',
-                              name: SearchCatalog.sellerFor(post)?.name ?? post.title,
-                              selected: post.id == widget.selectedId,
-                            ),
-                          ),
-                        ),
-                  ],
-                ),
-              ],
+            ?widget.notice,
+            BlocBuilder<MapTilesCubit, bool>(
+              bloc: _tiles,
+              builder: (context, unavailable) => unavailable
+                  ? MapNotice(
+                      message: LocationStrings.mapUnavailable,
+                      onRetry: _tiles.retry,
+                    )
+                  : const SizedBox.shrink(),
             ),
-            Positioned(
-              right: 0,
-              bottom: widget.bottomInset + 4,
-              child: Material(
-                color: colors.surface.withValues(alpha: .92),
-                child: InkWell(
-                  onTap: () => launchUrl(
-                    Uri.parse('https://www.openstreetmap.org/copyright'),
-                  ),
-                  child: const Padding(
-                    padding: EdgeInsets.all(4),
-                    child: Text(
-                      AppStrings.mapAttribution,
-                      style: AppTextStyles.metadata,
-                      textAlign: TextAlign.right,
-                      textDirection: TextDirection.ltr,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            if (tiles.failed)
-              Positioned(
-                top: 12,
-                left: 12,
-                right: 12,
-                child: Material(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(8),
-                  child: const Padding(
-                    padding: EdgeInsets.all(10),
-                    child: Text(
-                      LocationStrings.mapUnavailable,
-                      style: AppTextStyles.helper,
-                      textAlign: TextAlign.center,
-                      textDirection: TextDirection.rtl,
-                    ),
-                  ),
-                ),
-              ),
           ],
-        );
-      },
-    );
-  }
+        ),
+      ),
+    ],
+  );
 }
 
 /// The seller's round photo with a short point below it. The point's tip is
-/// the bottom centre of the box, so place it with `Alignment.topCenter`.
+/// the bottom centre of the box, so place it with `Alignment.topCenter`. The
+/// chosen seller's is larger and has a ring in the strongest colour.
 class _SellerPin extends StatelessWidget {
   const _SellerPin({
     required this.avatar,
@@ -245,17 +226,24 @@ class _SellerPin extends StatelessWidget {
   static const width = 50.0;
   static const height = 60.0;
   static const _tail = 9.0;
+  static const _border = 3.0;
 
   final String avatar, name;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
-    final ring = selected ? AppColors.black : AppColors.white;
-    final border = selected ? 3.5 : 2.5;
-    return SizedBox(
-      width: width,
-      height: height,
+    final theme = Theme.of(context);
+    final ring = selected
+        ? theme.colorScheme.onSurface
+        : theme.brightness == Brightness.dark
+        ? AppColors.mapPinRingDark
+        : AppColors.white;
+    return AnimatedScale(
+      scale: selected ? 1.12 : .88,
+      alignment: Alignment.bottomCenter,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutBack,
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
@@ -269,22 +257,22 @@ class _SellerPin extends StatelessWidget {
           Container(
             width: width,
             height: width,
-            padding: EdgeInsets.all(border),
+            padding: const EdgeInsets.all(_border),
             decoration: BoxDecoration(
               color: ring,
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
                   color: AppColors.black.withValues(alpha: .35),
-                  blurRadius: 5,
-                  offset: const Offset(0, 1.5),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
             child: SellerAvatar(
               asset: avatar,
               name: name,
-              size: width - border * 2,
+              size: width - _border * 2,
             ),
           ),
         ],

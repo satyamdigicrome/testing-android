@@ -4,12 +4,12 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:hywork/core/localization/app_string/app_string.dart';
-import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/chat/models/chat_location.dart';
 import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
 import 'package:hywork/shared/widgets/map_pin/map_pin.dart';
+import 'package:hywork/shared/widgets/map_tiles/map_controls.dart';
 import 'package:hywork/shared/widgets/map_tiles/map_tiles.dart';
 
 class ChatLocationView extends StatelessWidget {
@@ -81,7 +81,6 @@ class ChatLocationView extends StatelessWidget {
 
   /// A still picture of the map; a tap anywhere opens it in the map app.
   Widget _map(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final point = LatLng(location.latitude, location.longitude);
     return IgnorePointer(
       child: Stack(
@@ -92,7 +91,8 @@ class ChatLocationView extends StatelessWidget {
             options: MapOptions(
               initialCenter: point,
               initialZoom: 15,
-              backgroundColor: colors.surfaceContainerHighest,
+              backgroundColor: mapLandColor(context),
+              backgroundGridOptions: mapGrid(context),
               interactionOptions: const InteractionOptions(
                 flags: InteractiveFlag.none,
               ),
@@ -112,22 +112,10 @@ class ChatLocationView extends StatelessWidget {
               ),
             ],
           ),
-          Positioned(
-            right: 0,
-            bottom: 0,
-            child: ColoredBox(
-              color: colors.surface.withValues(alpha: .8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                child: Text(
-                  CreatePostStrings.mapAttribution,
-                  style: AppTextStyles.smallPrint.copyWith(
-                    color: colors.onSurface,
-                  ),
-                  textScaler: TextScaler.noScaling,
-                ),
-              ),
-            ),
+          const Positioned(
+            right: 6,
+            bottom: 6,
+            child: MapAttribution(linked: false),
           ),
         ],
       ),

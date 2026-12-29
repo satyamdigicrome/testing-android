@@ -4,6 +4,7 @@ import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
 import 'package:hywork/core/localization/strings/wallet_strings.dart';
 
@@ -44,13 +45,12 @@ class _WithdrawOtpFieldsState extends State<WithdrawOtpFields> {
               child: OutlinedButton(
                 onPressed: _countdown.state.running ? null : _countdown.start,
                 style: OutlinedButton.styleFrom(
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.onSurface
-                        .withValues(alpha: .65),
-                    width: .7,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                  side: Theme.of(context)
+                      .inputDecorationTheme
+                      .enabledBorder
+                      ?.borderSide,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppTheme.fieldBorderRadius,
                   ),
                 ),
                 child: const Text(
@@ -86,14 +86,7 @@ class _WithdrawOtpFieldsState extends State<WithdrawOtpFields> {
               constraints: const BoxConstraints(minHeight: 40),
               padding: const EdgeInsets.symmetric(vertical: 10),
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface
-                      .withValues(alpha: .65),
-                  width: .7,
-                ),
-                borderRadius: BorderRadius.circular(8),
-              ),
+              decoration: AppTheme.fieldBox(Theme.of(context).colorScheme),
               child: Text(
                 AppStrings.persianDigits(
                   '00:${_countdown.state.seconds.toString().padLeft(2, '0')}',

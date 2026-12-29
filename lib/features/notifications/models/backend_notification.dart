@@ -30,6 +30,10 @@ class NotificationTarget {
 }
 
 class BackendNotification {
+  /// The server's notice that the admin approved a post. The seller is not told
+  /// that a post waits for approval, so this notice is never shown.
+  static const postApproved = 'post.approved';
+
   const BackendNotification({
     required this.id,
     required this.type,
@@ -55,6 +59,8 @@ class BackendNotification {
   final bool isRead;
   final DateTime? readAt;
   final DateTime createdAt;
+
+  bool get isPostApproval => type == postApproved;
 
   factory BackendNotification.fromJson(Map<String, dynamic> json) {
     final id = json['id'];

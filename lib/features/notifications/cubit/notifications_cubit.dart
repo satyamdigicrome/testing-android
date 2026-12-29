@@ -120,6 +120,10 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     int unreadCount,
   ) {
     if (isClosed || !isCurrentAccount()) return;
+    if (notification.isPostApproval) {
+      unawaited(_silence([notification]));
+      return;
+    }
     applySocketUnreadCount(unreadCount);
 
     if (!_listLoaded) {
@@ -308,9 +312,11 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       final result = await _repository.list(page: page, limit: _pageSize);
       if (isClosed || revision != _listRevision || !isCurrentAccount()) return;
 
+      unawaited(_silence(result.items));
       final mapped = [
         for (final item in result.items)
-          _applyConfirmedRead(appNotificationFromBackend(item)),
+          if (!item.isPostApproval)
+            _applyConfirmedRead(appNotificationFromBackend(item)),
       ];
       final merged = _mergeItems(
         replace: replace,
@@ -453,6 +459,27 @@ class NotificationsCubit extends Cubit<NotificationsState> {
       emit(state.copyWith(unreadCount: _visibleUnread(count)));
     } catch (_) {
       if (isClosed || revision != _unreadRevision) return;
+    }
+  }
+
+  /// Marks the approval notices in [items] as read, so that the badge does not
+  /// count notices that the list leaves out.
+  Future<void> _silence(List<BackendNotification> items) async {
+    final ids = [
+      for (final item in items)
+        if (item.isPostApproval && !item.isRead && _markingIds.add(item.id))
+          item.id,
+    ];
+    if (ids.isEmpty) return;
+    try {
+      final result = await _repository.markRead(ids: ids);
+      if (isClosed || !isCurrentAccount()) return;
+      _unreadRevision++;
+      emit(state.copyWith(unreadCount: _visibleUnread(result.unreadCount)));
+    } catch (_) {
+      // Tried again the next time the list loads.
+    } finally {
+      _markingIds.removeAll(ids);
     }
   }
 

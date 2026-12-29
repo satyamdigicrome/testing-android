@@ -93,7 +93,7 @@ class _AnalyticsLineChartState extends State<AnalyticsLineChart> {
                         showFirst: widget.showFirst,
                         showSecond: widget.showSecond,
                         foreground: Theme.of(context).colorScheme.onSurface,
-                        grid: Theme.of(context).dividerColor,
+                        grid: Theme.of(context).colorScheme.outline,
                         fontFamily: Theme.of(context)
                             .textTheme
                             .bodySmall

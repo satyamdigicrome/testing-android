@@ -3,6 +3,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/core/theme/app_colors/app_colors.dart';
+import 'package:hywork/features/create_post/widgets/link_dialog/link_dialog.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 QuillToolbarToggleStyleButtonOptions _toggle(String asset, String tooltip) =>
@@ -29,6 +30,18 @@ QuillSimpleToolbarButtonOptions clientCaptionButtons(BuildContext context) {
     // The editor is already right to left, so this switches a line to left to
     // right, for example for English text.
     direction: _toggle(AppIcons.textDirection, labels.textDirection),
+    linkStyle: QuillToolbarLinkStyleButtonOptions(
+      tooltip: CreatePostStrings.link,
+      childBuilder: (dynamic _, dynamic value) {
+        final extra = value as QuillToolbarLinkStyleButtonExtraOptions;
+        return _CaptionIconButton(
+          asset: AppIcons.link,
+          tooltip: CreatePostStrings.link,
+          selected: QuillTextLink.isSelected(extra.controller),
+          onPressed: () => insertCaptionLink(extra.context, extra.controller),
+        );
+      },
+    ),
     undoHistory: QuillToolbarHistoryButtonOptions(
       tooltip: CreatePostStrings.undo,
       childBuilder: (dynamic _, dynamic value) {
@@ -96,16 +109,8 @@ List<EmbedButtonBuilder> clientCaptionAlignmentButtons(BuildContext context) {
       );
   return [
     button(Attribute.rightAlignment, AppIcons.alignLeft, labels.alignLeft),
-    button(
-      Attribute.centerAlignment,
-      AppIcons.alignCenter,
-      labels.alignCenter,
-    ),
-    button(
-      Attribute.leftAlignment,
-      AppIcons.alignRight,
-      labels.alignRight,
-    ),
+    button(Attribute.centerAlignment, AppIcons.alignCenter, labels.alignCenter),
+    button(Attribute.leftAlignment, AppIcons.alignRight, labels.alignRight),
     button(
       Attribute.justifyAlignment,
       AppIcons.alignJustify,

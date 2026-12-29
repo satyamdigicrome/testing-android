@@ -27,7 +27,17 @@ class LocalDisputeAttachmentStore {
     );
     try {
       await File(path).copy(target);
-      final optimized = await MediaCompressor().compressOwnedFile(File(target));
+      final optimized = await MediaCompressor().compressOwnedFile(
+        File(target),
+        // A photo of another type, such as HEIC, is sent as JPG or PNG even
+        // when that makes it larger.
+        allowLargerImageResult: !const {
+          '.jpg',
+          '.jpeg',
+          '.png',
+          '.webp',
+        }.contains(p.extension(target).toLowerCase()),
+      );
       target = optimized.path;
       return DisputeAttachment(
         path: target,
@@ -56,8 +66,7 @@ class LocalDisputeAttachmentStore {
       try {
         final file = File(path);
         if (await file.exists()) await file.delete();
-      } catch (_) {
-      }
+      } catch (_) {}
     }
   }
 }

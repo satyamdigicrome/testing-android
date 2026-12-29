@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:hywork/shared/widgets/app_sheet/app_sheet_header.dart';
 
@@ -84,14 +86,46 @@ class PostDialog extends StatelessWidget {
     required this.child,
     this.actions,
     this.textDirection,
+    this.fill = false,
   });
   final String title;
   final Widget child;
   final Widget? actions;
   final TextDirection? textDirection;
 
+  /// Takes the whole height it is given, with the [actions] at the bottom.
+  final bool fill;
+
   @override
   Widget build(BuildContext context) {
+    // Clear of the phone's own buttons.
+    final padding = EdgeInsets.fromLTRB(
+      20,
+      0,
+      20,
+      math.max(20, MediaQuery.paddingOf(context).bottom + 8),
+    );
+    // Instagram's sheet top: the handle and the title in the middle.
+    final header = AppSheetHeader(title: title, textDirection: textDirection);
+    if (fill) {
+      return LayoutBuilder(
+        builder: (context, constraints) => constraints.maxHeight < 240
+            ? _scrolling(padding, header)
+            : Padding(
+                padding: padding,
+                child: Column(
+                  children: [
+                    header,
+                    Expanded(child: SingleChildScrollView(child: child)),
+                    if (actions != null) ...[
+                      const SizedBox(height: 16),
+                      actions!,
+                    ],
+                  ],
+                ),
+              ),
+      );
+    }
     final available =
         MediaQuery.sizeOf(context).height -
         MediaQuery.viewInsetsOf(context).bottom -
@@ -100,20 +134,21 @@ class PostDialog extends StatelessWidget {
       constraints: BoxConstraints(
         maxHeight: (available * .94).clamp(0, double.infinity),
       ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Instagram's sheet top: the handle and the title in the middle.
-            AppSheetHeader(title: title, textDirection: textDirection),
-            child,
-            if (actions != null) ...[const SizedBox(height: 24), actions!],
-          ],
-        ),
-      ),
+      child: _scrolling(padding, header),
     );
   }
+
+  Widget _scrolling(EdgeInsets padding, Widget header) => SingleChildScrollView(
+    padding: padding,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        header,
+        child,
+        if (actions != null) ...[const SizedBox(height: 24), actions!],
+      ],
+    ),
+  );
 }
 
 class PostDialogActions extends StatelessWidget {
@@ -149,14 +184,16 @@ class PostChoiceTile extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.enabled = true,
   });
   final String label;
-  final bool selected;
+  final bool selected, enabled;
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) => Semantics(
     selected: selected,
     child: ListTile(
+      enabled: enabled,
       contentPadding: EdgeInsets.zero,
       onTap: onTap,
       leading: SizedBox.square(
@@ -188,12 +225,18 @@ class PostChoiceDialog<T> extends StatelessWidget {
     required this.values,
     required this.label,
     this.selected,
+    this.isSelected,
+    this.isEnabled,
     this.tall = false,
   });
   final String title;
   final List<T> values;
   final String Function(T) label;
   final T? selected;
+
+  /// For more than one tick, in place of [selected].
+  final bool Function(T)? isSelected;
+  final bool Function(T)? isEnabled;
   final bool tall;
   @override
   Widget build(BuildContext context) => PostDialog(
@@ -206,7 +249,8 @@ class PostChoiceDialog<T> extends StatelessWidget {
           for (final value in values)
             PostChoiceTile(
               label: label(value),
-              selected: value == selected,
+              selected: isSelected?.call(value) ?? value == selected,
+              enabled: isEnabled?.call(value) ?? true,
               onTap: () => Navigator.of(context).pop(value),
             ),
           const SizedBox(height: 42),

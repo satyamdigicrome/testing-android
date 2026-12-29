@@ -27,13 +27,13 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>HYWORK needs camera access to take and send photos in chats.</string>
+	<string>HYWORK needs camera access to take photos and videos for your posts and chats.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>HYWORK needs your permission to access your location while you use the app.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>HYWORK can access your location when the app is closed only if you choose to allow access all the time.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>HYWORK needs microphone access to record and send voice messages in chats.</string>
+	<string>HYWORK needs microphone access to record voice messages in chats and videos for your posts.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>HYWORK needs photo library access to select photos and videos for your posts and chats.</string>
 	<key>UIApplicationSceneManifest</key>

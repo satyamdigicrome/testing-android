@@ -3,15 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:hywork/core/constants/app_assets/app_assets.dart';
 import 'package:hywork/core/localization/strings/auth_strings.dart';
-import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/dashboard/cubit/dashboard_navigation_cubit.dart';
 import 'package:hywork/features/dashboard/screens/dashboard_screen.dart';
 import 'package:hywork/features/login/cubit/session_cubit.dart';
 import 'package:hywork/features/otp_verification/screens/otp_verification_screen.dart';
+import 'package:hywork/features/login/widgets/auth_button/auth_button.dart';
+import 'package:hywork/features/login/widgets/auth_screen_layout/auth_artwork.dart';
 import 'package:hywork/features/login/widgets/auth_screen_layout/auth_screen_layout.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
-import 'package:hywork/shared/widgets/app_loader/app_loader.dart';
-import 'package:hywork/shared/widgets/app_button/app_button.dart';
 
 import 'package:hywork/features/login/data/auth_repo.dart';
 import 'package:hywork/features/login/bloc/login_bloc.dart';
@@ -19,7 +18,7 @@ import 'package:hywork/features/login/bloc/login_event.dart';
 import 'package:hywork/features/login/bloc/login_state.dart';
 import 'package:hywork/features/login/widgets/login_phone_field/login_phone_field.dart';
 import 'package:hywork/features/login/widgets/login_email_field/login_email_field.dart';
-import 'package:hywork/features/login/widgets/login_google_button/login_google_button.dart';
+import 'package:hywork/features/login/widgets/login_other_ways/login_other_ways.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key}) : useEmail = false;
@@ -97,17 +96,12 @@ class _LoginScreenState extends State<LoginScreen> {
   void _openEmail(BuildContext context) {
     FocusScope.of(context).unfocus();
 
-    Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => const LoginScreen.email(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push<void>(MaterialPageRoute(builder: (_) => const LoginScreen.email()));
   }
 
-  void _onAuthStateChanged(
-      BuildContext context,
-      AuthState state,
-      ) {
+  void _onAuthStateChanged(BuildContext context, AuthState state) {
     if (state is OtpRequestAccepted) {
       Navigator.of(context).push<void>(
         MaterialPageRoute(
@@ -121,13 +115,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (state is EmailOtpRequestAccepted) {
       Navigator.of(context).push<void>(
         MaterialPageRoute(
-          builder: (_) => OtpVerificationScreen.forEmail(
-            email: state.email,
-          ),
+          builder: (_) => OtpVerificationScreen.forEmail(email: state.email),
         ),
       );
-
-      AppToast.success(context, AuthStrings.emailOtpSent);
     }
 
     if (state is GoogleSignInSucceeded) {
@@ -140,111 +130,61 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Widget _buildForm(BuildContext context) {
-    void onSubmitted() => _requestOtp(context);
-
-    return Form(
-      key: _form,
-      child: widget.useEmail
-          ? LoginEmailField(
-        controller: _identifier,
-        onSubmitted: onSubmitted,
-      )
-          : LoginPhoneField(
-        controller: _identifier,
-        onSubmitted: onSubmitted,
-      ),
-    );
-  }
-
-  Widget? _buildActions(
-      BuildContext context,
-      bool isLoading,
-      bool googleBusy,
-      VoidCallback? onContinue,
-      ) {
-    if (!widget.useEmail) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AppButton(
-            label: AuthStrings.done,
-            height: 56,
-            onPressed: onContinue,
-          ),
-          const SizedBox(height: 12),
-          LoginGoogleButton(
-            isLoading: googleBusy,
-            onPressed: isLoading
-                ? null
-                : () => _signInWithGoogle(context),
-          ),
-          TextButton(
-            style: TextButton.styleFrom(
-              minimumSize: const Size(0, 48),
-              textStyle: AppTextStyles.button.copyWith(
-                fontFamily: AppTextStyles.fontFamily,
-              ),
-            ),
-            onPressed: isLoading ? null : () => _openEmail(context),
-            child: const Text(AuthStrings.loginWithEmail),
-          ),
-        ],
-      );
-    }
-
-    if (isLoading) {
-      return Semantics(
-        label: AuthStrings.loading,
-        liveRegion: true,
-        child: const SizedBox(
-          height: 56,
-          child: Center(
-            child: AppLoader(size: 24),
-          ),
-        ),
-      );
-    }
-
-    return null;
-  }
-
-  Widget _buildLayout(
-      BuildContext context,
-      AuthState state,
-      ) {
-    final isLoading = state is AuthLoading || _awaitingSession;
+  Widget _buildLayout(BuildContext context, AuthState state) {
     final googleBusy =
         (state is AuthLoading && state.google) || _awaitingSession;
-
-    final VoidCallback? onContinue =
-    isLoading ? null : () => _requestOtp(context);
+    final isLoading = state is AuthLoading || googleBusy;
+    void onSubmitted() => _requestOtp(context);
 
     return AuthScreenLayout(
       illustration: AppAssets.loginIllustration,
-      title: widget.useEmail
-          ? AuthStrings.loginWithEmail
-          : AuthStrings.login,
-      buttonLabel: AuthStrings.done,
-      onContinue: onContinue,
-      actionsBelowContent: !widget.useEmail,
-      actions: _buildActions(
-        context,
-        isLoading,
-        googleBusy,
-        onContinue,
-      ),
-      content: _buildForm(context),
+      glow: AuthGlow.login,
+      title: widget.useEmail ? AuthStrings.emailTitle : AuthStrings.loginTitle,
+      subtitle: widget.useEmail
+          ? AuthStrings.emailSubtitle
+          : AuthStrings.loginSubtitle,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 22),
+          child: Form(
+            key: _form,
+            autovalidateMode: AutovalidateMode.onUserInteractionIfError,
+            child: widget.useEmail
+                ? LoginEmailField(
+                    controller: _identifier,
+                    onSubmitted: onSubmitted,
+                  )
+                : LoginPhoneField(
+                    controller: _identifier,
+                    onSubmitted: onSubmitted,
+                  ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: AuthButton(
+            label: AuthStrings.getCode,
+            isLoading: isLoading && !googleBusy,
+            onPressed: isLoading ? null : onSubmitted,
+          ),
+        ),
+        if (!widget.useEmail)
+          Padding(
+            padding: const EdgeInsets.only(top: 22),
+            child: LoginOtherWays(
+              googleBusy: googleBusy,
+              onGoogle: isLoading ? null : () => _signInWithGoogle(context),
+              onEmail: isLoading ? null : () => _openEmail(context),
+            ),
+          ),
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => AuthBloc(
-        context.read<AuthRepository>(),
-      ),
+      create: (context) => AuthBloc(context.read<AuthRepository>()),
       child: BlocListener<SessionCubit, SessionState>(
         listener: _onSessionChanged,
         child: BlocConsumer<AuthBloc, AuthState>(

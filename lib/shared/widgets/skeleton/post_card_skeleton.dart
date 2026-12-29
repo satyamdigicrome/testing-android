@@ -73,7 +73,7 @@ class PostCardSkeleton extends StatelessWidget {
               ],
             ),
           ),
-          const Divider(height: 1, thickness: .5),
+          const Divider(height: 1),
         ],
       ),
     );

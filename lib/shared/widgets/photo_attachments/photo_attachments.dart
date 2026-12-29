@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
@@ -33,9 +34,25 @@ Future<List<PhotoAttachment>> pickPhotoAttachments({
       requestFullMetadata: false,
     );
   }
+  return _prepared(picked.take(remaining));
+}
+
+/// Photos chosen among the files of the phone instead of its gallery.
+Future<List<PhotoAttachment>> pickPhotoFileAttachments({
+  required int remaining,
+}) async {
+  if (remaining < 1) return const [];
+  final picked = await FilePicker.pickFiles(
+    type: FileType.custom,
+    allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+  );
+  return _prepared([for (final file in picked.take(remaining)) file.xFile]);
+}
+
+Future<List<PhotoAttachment>> _prepared(Iterable<XFile> photos) async {
   final compressor = MediaCompressor();
   return [
-    for (final photo in picked.take(remaining))
+    for (final photo in photos)
       PhotoAttachment.local(
         await compressor.compressOwnedFile(
           File(photo.path),

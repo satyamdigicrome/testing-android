@@ -9,6 +9,8 @@ import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_attachment
 import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_location_view.dart';
 import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_message_text.dart';
 import 'package:hywork/features/chat/widgets/chat_message_bubble/chat_photo.dart';
+import 'package:hywork/features/work_timer/domain/work_timer_message.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/work_timer_message_view.dart';
 
 /// What a message holds: text in a bubble, a photo of its own shape, or a few
 /// large emoji. Messages sent together have flat corners where they meet.
@@ -43,6 +45,7 @@ class ChatMessageBubble extends StatelessWidget {
     final photo = chatPhotoSource(message);
     final body = entry.body.trim();
     final attachment = photo == null ? message.attachment : null;
+    final work = photo == null ? WorkTimerMessage.fromText(body) : null;
     final top = entry.startsGroup ? _round : _flat;
     final bottom = entry.endsGroup ? _round : _flat;
     BorderRadius corners(Radius top, Radius bottom) => BorderRadius.only(
@@ -98,6 +101,11 @@ class ChatMessageBubble extends StatelessWidget {
                 onOpen: onOpen,
               ),
               padding: const EdgeInsets.all(10),
+            )
+          else if (work != null)
+            bubble(
+              WorkTimerMessageView(message: work, foreground: foreground),
+              padding: const EdgeInsets.all(12),
             )
           else if (body.isNotEmpty)
             photo == null && _isLargeEmoji(body)

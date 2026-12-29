@@ -30,6 +30,8 @@ abstract final class ReceiptStrings {
   static const completed = 'سفارش روی این دستگاه تکمیل‌شده ثبت شد.';
   static const dispute = 'اختلاف';
   static const viewDispute = 'مشاهده اختلاف';
+  static const sendDispute = 'ثبت اختلاف';
+  static const disputeFailed = 'ثبت اختلاف ممکن نشد. دوباره تلاش کنید.';
   static const problemHeading = 'مشکلی دارم.';
   static const describeProblem = 'مشکل خود را توضیح دهید.';
   static const descriptionRequired = 'قبل از ثبت، مشکل را توضیح دهید.';

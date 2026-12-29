@@ -4,10 +4,15 @@ import 'package:hywork/core/localization/strings/home_strings.dart';
 abstract final class ProfileScreenStrings {
   static const profile = 'پروفایل';
   static const profileImage = 'تصویر پروفایل';
+  static const aboutAccount = 'درباره این حساب';
+  static const bio = 'بیوگرافی';
+  static const noBio = 'این کاربر هنوز بیوگرافی ننوشته است.';
+  static const city = 'شهر';
+  static const memberSince = 'عضو از';
   static const moreOptions = 'گزینه‌های بیشتر';
   static const posts = 'پست‌ها';
   static const sales = 'فروش';
-  static const customers = 'تعداد مشتریان';
+  static const customers = 'مشتریان';
   static const follow = 'دنبال کردن';
   static const unfollow = 'دنبال‌شده';
   static const message = 'پیام';

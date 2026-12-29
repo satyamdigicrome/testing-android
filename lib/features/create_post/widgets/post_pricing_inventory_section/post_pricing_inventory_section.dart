@@ -1,5 +1,6 @@
 import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
@@ -136,10 +137,7 @@ class _DiscountFieldState extends State<_DiscountField> {
 
     return Container(
       constraints: const BoxConstraints(minHeight: 44),
-      decoration: BoxDecoration(
-        border: Border.all(color: colors.outline, width: 0.8),
-        borderRadius: BorderRadius.circular(6),
-      ),
+      decoration: AppTheme.fieldBox(colors),
       child: Row(
         textDirection: TextDirection.ltr,
         children: [

@@ -27,7 +27,7 @@ class AnalyticsRadarChart extends StatelessWidget {
       showFirst,
       showSecond,
       Theme.of(context).colorScheme.onSurface,
-      Theme.of(context).dividerColor,
+      Theme.of(context).colorScheme.outline,
       Theme.of(context).textTheme.bodySmall?.fontFamily,
     ),
   );

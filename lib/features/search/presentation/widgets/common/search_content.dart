@@ -151,11 +151,17 @@ class SearchContent extends StatelessWidget {
     );
   }
 
+  Widget _userRow(BuildContext context, SearchUserHit user) => SearchUserRow(
+    user: user,
+    onTap: () => openSearchUser(context, user, onPostSelected: onPostSelected),
+  );
+
   Widget _postsGrid(
     BuildContext context,
     BackendPostsCubit backend,
-    BackendPostsState result,
-  ) {
+    BackendPostsState result, {
+    bool orAccounts = false,
+  }) {
     if (result.loading && result.posts.isEmpty) {
       return const SearchResultsGrid(posts: [], isLoading: true);
     }
@@ -168,10 +174,12 @@ class SearchContent extends StatelessWidget {
       );
     }
     if (result.posts.isEmpty) {
-      return SearchEmptyState(
-        onReset: () => onQuerySelected(''),
-        textAlign: emptyStateTextAlign,
-      );
+      return orAccounts && (state.usersLoading || state.users.isNotEmpty)
+          ? _accountsBody(context)
+          : SearchEmptyState(
+              onReset: () => onQuerySelected(''),
+              textAlign: emptyStateTextAlign,
+            );
     }
     return Column(
       children: [
@@ -215,11 +223,27 @@ class SearchContent extends StatelessWidget {
               message: SearchStrings.noAccounts,
             );
     }
+    final heading = emptyQuery ? 1 : 0;
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 24),
       itemCount:
-          state.users.length + (state.usersHasMore || state.usersError ? 1 : 0),
-      itemBuilder: (context, index) {
+          heading +
+          state.users.length +
+          (state.usersHasMore || state.usersError ? 1 : 0),
+      itemBuilder: (context, position) {
+        final index = position - heading;
+        if (index < 0) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 6),
+            child: Text(
+              SearchStrings.suggestedAccounts,
+              textDirection: TextDirection.rtl,
+              textAlign: TextAlign.right,
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          );
+        }
         if (index >= state.users.length) {
           return state.usersError
               ? TextButton(
@@ -231,11 +255,7 @@ class SearchContent extends StatelessWidget {
                   onLoadMore: () => onLoadMoreUsers?.call(),
                 );
         }
-        final user = state.users[index];
-        return SearchUserRow(
-          user: user,
-          onTap: () => openSearchUser(context, user),
-        );
+        return _userRow(context, state.users[index]);
       },
     );
   }
@@ -243,12 +263,14 @@ class SearchContent extends StatelessWidget {
   Widget _postsTab(BuildContext context, BackendPostsCubit? backend) {
     final emptyQuery = fieldText.trim().isEmpty;
     if (emptyQuery || !state.showPostResults) {
-      if (state.suggestionsLoading && state.suggestionItems.isEmpty) {
+      final users = state.suggestionUsers;
+      final terms = state.suggestionItems;
+      if (state.suggestionsLoading && users.isEmpty && terms.isEmpty) {
         return SearchSkeletonList(
           itemBuilder: (_, _) => const SearchSuggestionSkeleton(),
         );
       }
-      if (state.suggestionItems.isEmpty) {
+      if (users.isEmpty && terms.isEmpty) {
         return _tabPrompt(
           context,
           emptyQuery ? SearchStrings.postsPrompt : SearchStrings.noSuggestions,
@@ -256,9 +278,10 @@ class SearchContent extends StatelessWidget {
       }
       return ListView.builder(
         padding: const EdgeInsets.only(bottom: 24),
-        itemCount: state.suggestionItems.length,
+        itemCount: users.length + terms.length,
         itemBuilder: (context, index) {
-          final item = state.suggestionItems[index];
+          if (index < users.length) return _userRow(context, users[index]);
+          final item = terms[index - users.length];
           return SearchPostSuggestionRow(
             text: item.text,
             onTap: () => onQuerySelected(item.text),
@@ -268,7 +291,8 @@ class SearchContent extends StatelessWidget {
     }
     if (backend == null) return const SizedBox.shrink();
     return BlocBuilder<BackendPostsCubit, BackendPostsState>(
-      builder: (context, result) => _postsGrid(context, backend, result),
+      builder: (context, result) =>
+          _postsGrid(context, backend, result, orAccounts: true),
     );
   }
 

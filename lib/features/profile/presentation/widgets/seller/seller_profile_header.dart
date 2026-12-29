@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/localization/strings/profile_screen_strings.dart';
 
 import '../../../domain/public_user_profile.dart';
+import '../../pages/seller_about_screen.dart';
 
 import '../account/profile_avatar.dart';
 import '../account/profile_identity.dart';
@@ -13,11 +15,16 @@ class SellerProfileHeader extends StatelessWidget {
     this.avatarSize = 104,
     this.postCount,
     this.salesCount,
+    this.customersCount,
+    this.onAboutTap,
   });
 
   final PublicUserProfile profile;
   final double avatarSize;
-  final int? postCount, salesCount;
+  final int? postCount, salesCount, customersCount;
+
+  /// Opens the page with the whole bio.
+  final VoidCallback? onAboutTap;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -31,11 +38,26 @@ class SellerProfileHeader extends StatelessWidget {
             child: ProfileStats(
               postCount: (postCount ?? profile.postsCount)?.toString() ?? '—',
               salesCount: (salesCount ?? profile.salesCount)?.toString() ?? '—',
-              customerCount: profile.customersCount?.toString() ?? '—',
+              customerCount:
+                  (customersCount ?? profile.customersCount)?.toString() ?? '—',
             ),
           ),
           const SizedBox(width: ProfileStats.avatarGap),
-          ProfileAvatar(size: avatarSize, asset: profile.seller.avatarAsset),
+          Semantics(
+            button: onAboutTap != null,
+            label: ProfileScreenStrings.aboutAccount,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: onAboutTap,
+              child: Hero(
+                tag: SellerAboutScreen.avatarTag(profile.seller.id),
+                child: ProfileAvatar(
+                  size: avatarSize,
+                  asset: profile.seller.avatarAsset,
+                ),
+              ),
+            ),
+          ),
         ],
       ),
       const SizedBox(height: 8),
@@ -46,6 +68,7 @@ class SellerProfileHeader extends StatelessWidget {
         category: '@${profile.seller.username}',
         bio: profile.seller.bio,
         location: profile.seller.location,
+        onBioTap: onAboutTap,
       ),
     ],
   );

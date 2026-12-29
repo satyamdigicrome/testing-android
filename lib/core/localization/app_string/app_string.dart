@@ -132,6 +132,8 @@ abstract final class AppStrings {
   static const unit = "واحد";
   static const unitPiece = "عدد";
   static const unitItem = "قلم";
+  static const unitSecond = "ثانیه";
+  static const unitMinute = "دقیقه";
   static const unitHour = "ساعت";
   static const unitDay = "روز";
   static const unitSession = "جلسه";
@@ -162,7 +164,6 @@ abstract final class AppStrings {
       "برای انتخاب موقعیت دقیق روی نقشه بزنید. نقشه در ابتدا روی تهران است.";
   static const mapUnavailable =
       "نقشه در دسترس نیست. اتصال اینترنت را بررسی کنید.";
-  static const mapAttribution = "© OpenStreetMap contributors";
   static const feature = "ویژگی";
   static const featureValue = "مقدار";
   static const addFeature = "افزودن ویژگی";
@@ -296,6 +297,14 @@ abstract final class AppStrings {
   static String chatFileSize(int bytes) => bytes >= 1048576
       ? '${persianDigits((bytes / 1048576).toStringAsFixed(1))} مگابایت'
       : '${persianDigits((bytes / 1024).ceil())} کیلوبایت';
+
+  /// A price as people read it: Persian digits with a comma after every three.
+  static String groupedAmount(String value) => persianDigits(
+    latinDigits(value).trim().replaceAllMapped(
+      RegExp(r"(\d)(?=(\d{3})+(?!\d))"),
+      (match) => "${match[1]},",
+    ),
+  );
 
   static String fileTypeLabel(String extension) =>
       switch (extension.toUpperCase()) {

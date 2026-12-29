@@ -1,17 +1,25 @@
 import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/models/post_draft.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
+import 'package:hywork/features/create_post/widgets/post_sheet_field/post_sheet_field.dart';
+import 'package:hywork/features/create_post/widgets/preparation_time_dialog/preparation_time_dialog.dart';
 import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
-import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
 
 class PostEditorOptionsFields extends StatelessWidget {
   const PostEditorOptionsFields({super.key, this.backendData, this.onTouched});
   final Map<String, dynamic>? backendData;
   final ValueChanged<String>? onTouched;
+
+  static String _inventoryName(InventoryStatus status) => switch (status) {
+    InventoryStatus.inStock => ProfilePostStrings.inStock,
+    InventoryStatus.outOfStock => ProfilePostStrings.outOfStock,
+    InventoryStatus.preOrder => ProfilePostStrings.preOrder,
+  };
+
   @override
   Widget build(BuildContext context) {
     final editor = context.read<CreatePostCubit>();
@@ -21,47 +29,26 @@ class PostEditorOptionsFields extends StatelessWidget {
         AppTitledField(
           title: ProfilePostStrings.preparation,
           direction: TextDirection.rtl,
-          child: DropdownButtonFormField<PreparationTime>(
-            icon: const AppIcon(AppIcons.chevronDown, size: 18),
+          child: PostSheetField<PreparationTime>(
             initialValue: backendData == null
                 ? editor.state.preparationTime
-                : PreparationTime.values
-                      .where((v) => v.label == backendData!['preparationTime'])
-                      .firstOrNull,
-            isExpanded: true,
-            decoration: const InputDecoration(
-              hintText: ProfilePostStrings.preparationHint,
-            ),
-            items: [
-              for (final value in PreparationTime.values)
-                DropdownMenuItem(
-                  value: value,
-                  child: Text(
-                    value.days == null
-                        ? ProfilePostStrings.noPreparation
-                        : value.days == 0
-                        ? ProfilePostStrings.sameDay
-                        : ProfilePostStrings.preparationDays(value.days!),
-                    textDirection: TextDirection.ltr,
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-            ],
+                : PreparationTime.fromLabel(backendData!['preparationTime']),
+            hint: ProfilePostStrings.preparationHint,
+            label: (value) => value == PreparationTime.none
+                ? ProfilePostStrings.noPreparation
+                : CreatePostStrings.preparationLabel(value.days),
+            choose: showPreparationTimeSheet,
             onChanged: (value) {
-              if (value != null) {
-                editor.selectPreparationTime(value);
-                onTouched?.call('preparationTime');
-              }
+              editor.selectPreparationTime(value);
+              onTouched?.call('preparationTime');
             },
-            alignment: Alignment.centerRight,
           ),
         ),
         const SizedBox(height: 16),
         AppTitledField(
           title: ProfilePostStrings.inventory,
           direction: TextDirection.rtl,
-          child: DropdownButtonFormField<InventoryStatus>(
-            icon: const AppIcon(AppIcons.chevronDown, size: 18),
+          child: PostSheetField<InventoryStatus>(
             initialValue: backendData == null
                 ? editor.state.inventoryStatus
                 : switch (backendData!['inventoryStatus']) {
@@ -69,43 +56,17 @@ class PostEditorOptionsFields extends StatelessWidget {
                     'out_of_stock' => InventoryStatus.outOfStock,
                     _ => null,
                   },
-            isExpanded: true,
-            decoration: const InputDecoration(
-              hintText: ProfilePostStrings.inventoryHint,
+            hint: ProfilePostStrings.inventoryHint,
+            label: _inventoryName,
+            choose: PostSheetField.list(
+              title: ProfilePostStrings.inventory,
+              values: InventoryStatus.values,
+              label: _inventoryName,
             ),
-            items: const [
-              DropdownMenuItem(
-                value: InventoryStatus.inStock,
-                child: Text(
-                  ProfilePostStrings.inStock,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.right,
-                ),
-              ),
-              DropdownMenuItem(
-                value: InventoryStatus.outOfStock,
-                child: Text(
-                  ProfilePostStrings.outOfStock,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.right,
-                ),
-              ),
-              DropdownMenuItem(
-                value: InventoryStatus.preOrder,
-                child: Text(
-                  ProfilePostStrings.preOrder,
-                  textDirection: TextDirection.ltr,
-                  textAlign: TextAlign.right,
-                ),
-              ),
-            ],
             onChanged: (value) {
-              if (value != null) {
-                editor.selectInventoryStatus(value);
-                onTouched?.call('inventoryStatus');
-              }
+              editor.selectInventoryStatus(value);
+              onTouched?.call('inventoryStatus');
             },
-            alignment: Alignment.centerRight,
           ),
         ),
         const SizedBox(height: 16),

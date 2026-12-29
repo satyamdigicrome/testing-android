@@ -6,6 +6,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:hywork/features/notifications/models/backend_notification.dart';
 
 class PushNotifications {
   PushNotifications._();
@@ -176,6 +177,7 @@ class PushNotifications {
 
     final notification = message.notification;
     if (notification == null) return;
+    if (message.data['type'] == BackendNotification.postApproved) return;
 
     final active = activeConversationId?.trim();
     if (active != null &&

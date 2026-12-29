@@ -87,7 +87,7 @@ class _AppCalendarState extends State<AppCalendar> {
           backgroundColor: theme.colorScheme.surface,
           headerBackgroundColor: theme.colorScheme.surfaceContainerLow,
           headerForegroundColor: theme.colorScheme.onSurface,
-          dividerColor: theme.colorScheme.outlineVariant,
+          dividerColor: theme.dividerColor,
         ),
       ),
                 child: CalendarDatePicker(

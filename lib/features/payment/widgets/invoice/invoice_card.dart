@@ -116,9 +116,11 @@ class InvoiceRow extends StatelessWidget {
     required this.label,
     required this.value,
     this.latinDigits = false,
+    this.textDirection = TextDirection.ltr,
   });
   final String label, value;
   final bool latinDigits;
+  final TextDirection textDirection;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -132,7 +134,7 @@ class InvoiceRow extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               value,
-              textDirection: TextDirection.ltr,
+              textDirection: textDirection,
               style: latinDigits
                   ? AppTextStyles.bodyEmphasis.merge(AppTextStyles.latinDigits)
                   : AppTextStyles.bodyEmphasis,
@@ -145,7 +147,7 @@ class InvoiceRow extends StatelessWidget {
           child: Text(
             label,
             textAlign: TextAlign.right,
-            textDirection: TextDirection.ltr,
+            textDirection: textDirection,
             style: AppTextStyles.label.copyWith(
               color: invoiceMutedColor(context),
             ),

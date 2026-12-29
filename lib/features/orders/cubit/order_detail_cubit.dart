@@ -37,6 +37,38 @@ class OrderDetailCubit extends Cubit<OrderDetailState> {
 
   Future<void> retry() => load();
 
+  /// Loads the order again in the background: nothing on the page changes
+  /// while it loads or if it fails.
+  Future<void> sync() async {
+    final userId = accountUserId();
+    if (isClosed ||
+        userId == null ||
+        !isCurrentAccount() ||
+        state.loading ||
+        state.refreshing ||
+        state.actionPending) {
+      return;
+    }
+    final revision = _revision;
+    try {
+      final detail = await _api.getOrder(orderId);
+      if (isClosed ||
+          revision != _revision ||
+          !isCurrentAccount() ||
+          accountUserId() != userId ||
+          !_authorized(detail, userId)) {
+        return;
+      }
+      emit(
+        OrderDetailState(order: cartOrderFromDetail(detail), detail: detail),
+      );
+    } on OrdersApiException {
+      // The page keeps the order it has.
+    } on FormatException {
+      // As above.
+    }
+  }
+
   Future<bool> ship({String? trackingCode, String? note}) {
     return _mutate(
       allowed: (detail) =>

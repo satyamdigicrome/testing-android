@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
+import 'package:hywork/core/localization/strings/home_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/posts/presentation/widgets/media/post_media_view.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
+import 'package:hywork/shared/widgets/map_tiles/map_surface.dart';
 
 import 'search_location_skeleton.dart';
 
@@ -22,39 +25,40 @@ class SearchLocationResultCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final address = post.details.address?.address.trim() ?? '';
     final rating = post.metadata['rating'];
-    final ratingText = rating is num && rating.isFinite
-        ? rating.toStringAsFixed(rating % 1 == 0 ? 0 : 1)
-        : null;
     final category = post.isService
         ? AppStrings.services
-        : AppStrings.postCategory(post.category);
+        : HomeStrings.postCategory(post.category);
     final price = post.price.trim();
 
-    return Material(
-      color: colors.inverseSurface,
-      elevation: selected ? 4 : 0,
-      shadowColor: colors.shadow.withValues(alpha: .35),
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          height: SearchLocationCardSkeleton.cardHeight,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: selected
-                ? Border.all(color: colors.primary, width: 1.5)
-                : null,
-          ),
-          padding: const EdgeInsets.all(12),
+    Widget line(String text, TextStyle style, {int maxLines = 1}) => Text(
+      text,
+      maxLines: maxLines,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.right,
+      textDirection: typingDirectionOf(text),
+      style: style.copyWith(height: 1.35),
+    );
+    final quiet = AppTextStyles.badgeLabel.copyWith(color: theme.hintColor);
+
+    return MapSurface(
+      radius: SearchLocationCardSkeleton.cardRadius,
+      selected: selected,
+      onTap: onTap,
+      child: SizedBox(
+        height: SearchLocationCardSkeleton.heightOf(context),
+        child: Padding(
+          padding: const EdgeInsets.all(SearchLocationCardSkeleton.cardPadding),
           child: Row(
             textDirection: TextDirection.rtl,
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(
+                  SearchLocationCardSkeleton.imageRadius,
+                ),
                 child: SizedBox(
                   width: SearchLocationCardSkeleton.imageWidth,
                   height: double.infinity,
@@ -64,85 +68,55 @@ class SearchLocationResultCard extends StatelessWidget {
                           preferThumbnail: true,
                         )
                       : ColoredBox(
-                          color: colors.onInverseSurface.withValues(alpha: .12),
+                          color: colors.surfaceContainerHighest,
+                          child: Center(
+                            child: AppIcon(
+                              AppIcons.image,
+                              size: 26,
+                              color: theme.hintColor,
+                            ),
+                          ),
                         ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      post.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.right,
-                      style: AppTextStyles.sellerName.copyWith(
-                        color: colors.onInverseSurface,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      category,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.right,
-                      style: AppTextStyles.helper.copyWith(
-                        color: colors.onInverseSurface.withValues(alpha: .65),
-                      ),
-                    ),
-                    if (address.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        address,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.right,
-                        style: AppTextStyles.metadata.copyWith(
-                          color: colors.onInverseSurface.withValues(alpha: .55),
-                        ),
-                      ),
-                    ],
-                    const Spacer(),
                     Row(
                       textDirection: TextDirection.rtl,
                       children: [
-                        if (price.isNotEmpty)
-                          Flexible(
-                            child: Text(
-                              '$price ${AppStrings.toman}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.right,
-                              style: AppTextStyles.badgeSmall.copyWith(
-                                color: colors.onInverseSurface,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        if (ratingText != null) ...[
-                          const SizedBox(width: 8),
-                          AppIcon(
-                            AppIcons.starFilled,
-                            size: 14,
-                            color: colors.onInverseSurface.withValues(
-                              alpha: .75,
-                            ),
-                          ),
-                          const SizedBox(width: 2),
-                          Text(
-                            ratingText,
-                            style: AppTextStyles.metadata.copyWith(
-                              color: colors.onInverseSurface.withValues(
-                                alpha: .75,
-                              ),
-                            ),
-                          ),
-                        ],
+                        Expanded(child: line(category, quiet)),
+                        if (rating is num && rating.isFinite && rating > 0)
+                          _Rating(rating),
                       ],
                     ),
+                    const SizedBox(height: 3),
+                    line(
+                      post.title,
+                      AppTextStyles.postCardHeading.copyWith(
+                        color: colors.onSurface,
+                      ),
+                      maxLines: 2,
+                    ),
+                    if (address.isNotEmpty) ...[
+                      const SizedBox(height: 5),
+                      Row(
+                        textDirection: TextDirection.rtl,
+                        children: [
+                          AppIcon(
+                            AppIcons.location,
+                            size: 15,
+                            color: theme.hintColor,
+                          ),
+                          const SizedBox(width: 4),
+                          Expanded(child: line(address, quiet)),
+                        ],
+                      ),
+                    ],
+                    const Spacer(),
+                    if (price.isNotEmpty) _Price(price),
                   ],
                 ),
               ),
@@ -150,6 +124,63 @@ class SearchLocationResultCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _Price extends StatelessWidget {
+  const _Price(this.price);
+
+  final String price;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text.rich(
+      TextSpan(
+        text: AppStrings.groupedAmount(price),
+        children: [
+          TextSpan(
+            text: ' ${AppStrings.toman}',
+            style: AppTextStyles.badgeLabel.copyWith(
+              color: theme.hintColor,
+              fontWeight: AppTextStyles.regular,
+            ),
+          ),
+        ],
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.right,
+      textDirection: TextDirection.rtl,
+      style: AppTextStyles.compactBodyBold.copyWith(
+        color: theme.colorScheme.onSurface,
+        height: 1.35,
+      ),
+    );
+  }
+}
+
+class _Rating extends StatelessWidget {
+  const _Rating(this.rating);
+
+  final num rating;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = Theme.of(context).colorScheme.onSurface;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          AppStrings.persianDigits(
+            rating.toStringAsFixed(rating % 1 == 0 ? 0 : 1),
+          ),
+          style: AppTextStyles.badgeLabel.copyWith(color: foreground),
+        ),
+        const SizedBox(width: 3),
+        AppIcon(AppIcons.starFilled, size: 14, color: foreground),
+      ],
     );
   }
 }

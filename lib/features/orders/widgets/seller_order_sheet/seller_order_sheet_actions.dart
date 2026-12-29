@@ -17,11 +17,19 @@ class SellerOrderSheetActions extends StatelessWidget {
     required this.onCancel,
     required this.onAccept,
     required this.onViewFull,
+    this.workLabel,
+    this.workBar,
   });
 
   final OrderDetailState state;
   final CartOrder order;
   final bool isService;
+
+  /// Takes the place of "work done" once the work timer is finished.
+  final String? workLabel;
+
+  /// The timer's options, which take the place of the buttons.
+  final Widget? workBar;
   final VoidCallback onShipOrDeliver;
   final VoidCallback onCancel;
   final VoidCallback onAccept;
@@ -41,6 +49,7 @@ class SellerOrderSheetActions extends StatelessWidget {
     final canDeliver = state.canMarkDelivered;
     final canCancel = state.canCancel;
     final needsDecision =
+        workLabel == null &&
         order.status == CartOrderStatus.placed &&
         !SellerOrderAcceptance.contains(order.id);
     final primaryLabel = needsDecision
@@ -48,9 +57,10 @@ class SellerOrderSheetActions extends StatelessWidget {
         : canShip
         ? ProviderOrderStrings.markShipped
         : canDeliver
-        ? (isService
-              ? ProviderOrderStrings.markWorkDone
-              : ProviderOrderStrings.markDelivered)
+        ? workLabel ??
+              (isService
+                  ? ProviderOrderStrings.markWorkDone
+                  : ProviderOrderStrings.markDelivered)
         : null;
     final awaitingBuyer =
         !needsDecision &&
@@ -80,31 +90,32 @@ class SellerOrderSheetActions extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                label: needsDecision
-                    ? ProviderOrderStrings.reject
-                    : AppStrings.cancel,
-                variant: AppButtonVariant.outlined,
-                onPressed: !pending && canCancel ? onCancel : null,
-              ),
+        workBar ??
+            Row(
+              children: [
+                Expanded(
+                  child: AppButton(
+                    label: needsDecision
+                        ? ProviderOrderStrings.reject
+                        : AppStrings.cancel,
+                    variant: AppButtonVariant.outlined,
+                    onPressed: !pending && canCancel ? onCancel : null,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: AppButton(
+                    label: primaryLabel ?? (order.status?.label ?? ''),
+                    isLoading: pending,
+                    onPressed: pending || primaryLabel == null
+                        ? null
+                        : needsDecision
+                        ? onAccept
+                        : onShipOrDeliver,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: AppButton(
-                label: primaryLabel ?? (order.status?.label ?? ''),
-                isLoading: pending,
-                onPressed: pending || primaryLabel == null
-                    ? null
-                    : needsDecision
-                    ? onAccept
-                    : onShipOrDeliver,
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }

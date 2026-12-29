@@ -23,11 +23,16 @@ import 'package:hywork/features/payment/screens/dispute/dispute_screen.dart';
 import 'package:hywork/features/payment/screens/dispute/dispute_thread_screen.dart';
 import 'package:hywork/features/payment/widgets/invoice/order_invoice_content.dart';
 import 'package:hywork/features/provider_invoice/presentation/helpers/open_provider_invoice.dart';
+import 'package:hywork/features/work_timer/presentation/cubit/work_timer_cubit.dart';
+import 'package:hywork/features/work_timer/presentation/cubit/work_timer_state.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/work_bill_rows.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/work_timer_view.dart';
 import 'package:hywork/shared/models/post/post_seller.dart';
 import 'package:hywork/shared/widgets/app_button/app_button.dart';
 import 'package:hywork/shared/widgets/app_header_title/app_header_title.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_toast/app_toast.dart';
+import 'package:hywork/shared/widgets/round_option_bar/round_option_bar.dart';
 
 class InvoiceScreen extends StatefulWidget {
   const InvoiceScreen({super.key, required this.orderId, this.backend = false});
@@ -44,6 +49,9 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
 
   Future<void> _confirm() async {
     if (_saving) return;
+    final bill = widget.backend
+        ? context.read<WorkTimerCubit>().state.bill
+        : null;
     final agreed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -52,8 +60,8 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
           textAlign: TextAlign.right,
           textDirection: TextDirection.ltr,
         ),
-        content: const Text(
-          ReceiptStrings.confirmCompletionHelp,
+        content: Text(
+          workConfirmation(bill) ?? ReceiptStrings.confirmCompletionHelp,
           textAlign: TextAlign.right,
           textDirection: TextDirection.rtl,
         ),
@@ -221,6 +229,7 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             onRetry: () => context.read<OrderDetailCubit>().retry(),
             actionPending: state.actionPending,
             hasDispute: state.disputeId != null,
+            work: context.watch<WorkTimerCubit>().state,
           );
         },
       );
@@ -276,7 +285,11 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
     required bool actionPending,
     VoidCallback? onRate,
     bool hasDispute = false,
+    WorkTimerState? work,
   }) {
+    // The page has the round bar for as long as it has the round timer.
+    final live = allowed && work != null && work.visible;
+    final busy = _saving || actionPending;
     return PopScope(
       canPop: !_saving,
       child: Scaffold(
@@ -370,6 +383,10 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
             : allowed && order != null
             ? OrderInvoiceContent(
                 order: order,
+                bill: work?.bill,
+                work: work != null && work.visible
+                    ? const WorkTimerView()
+                    : null,
                 statusHint: widget.backend
                     ? null
                     : order.status == CartOrderStatus.paid &&
@@ -393,8 +410,40 @@ class _InvoiceScreenState extends State<InvoiceScreen> {
                   ),
                 ),
               ),
+        extendBody: live,
         bottomNavigationBar: !allowed
             ? null
+            : live
+            ? FloatingOptionBar(
+                child: RoundOptionBar(
+                  options: [
+                    if (canConfirm)
+                      RoundOption(
+                        key: const ValueKey('invoice-confirm'),
+                        label: ReceiptStrings.confirm,
+                        icon: AppIcons.check,
+                        selected: true,
+                        loading: busy,
+                        onPressed: busy ? null : _confirm,
+                      ),
+                    RoundOption(
+                      label: ProviderOrderStrings.messageProvider,
+                      icon: AppIcons.chat,
+                      onPressed: busy || contact == null
+                          ? null
+                          : () => openOrderConversation(context, contact),
+                    ),
+                    RoundOption(
+                      key: const ValueKey('invoice-problem'),
+                      label: hasDispute
+                          ? ReceiptStrings.viewDispute
+                          : ReceiptStrings.haveProblem,
+                      icon: AppIcons.warning,
+                      onPressed: busy || !canDispute ? null : _problem,
+                    ),
+                  ],
+                ),
+              )
             : widget.backend && !canConfirm && onRate != null
             ? SafeArea(
                 top: false,
@@ -442,7 +491,7 @@ class _InvoiceActions extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
-        border: Border(top: BorderSide(color: theme.dividerColor, width: .5)),
+        border: Border(top: BorderSide(color: theme.dividerColor, width: 0)),
       ),
       child: SafeArea(
         top: false,

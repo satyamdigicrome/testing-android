@@ -19,14 +19,6 @@ class WalletTextField extends StatelessWidget {
   final TextInputType keyboardType;
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(8),
-      borderSide: BorderSide(
-        color: colors.onSurface.withValues(alpha: .65),
-        width: .7,
-      ),
-    );
     return TextField(
       controller: controller,
       onChanged: onChanged,
@@ -45,9 +37,6 @@ class WalletTextField extends StatelessWidget {
           horizontal: 14,
           vertical: 12,
         ),
-        border: border,
-        enabledBorder: border,
-        focusedBorder: border,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
         prefixIconConstraints: const BoxConstraints(

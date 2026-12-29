@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 /// A square button exactly as tall as an [AppTextField]'s box, to sit beside
@@ -58,7 +59,7 @@ class AppFieldButton extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: border is OutlineInputBorder
                 ? border.borderRadius
-                : BorderRadius.circular(14),
+                : AppTheme.fieldBorderRadius,
           ),
         ),
         child: AppIcon(icon, size: iconSize, semanticLabel: label),

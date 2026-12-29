@@ -21,18 +21,23 @@ class SellerProfileActions extends StatelessWidget {
   final VoidCallback? onFollow;
   final bool following;
 
+  static const _buttonHeight = 36.0;
+
   @override
   Widget build(BuildContext context) {
     final following = isFollowing == true;
     final theme = Theme.of(context);
     final buttonStyle = theme.elevatedButtonTheme.style ?? const ButtonStyle();
+    const minimumSize = WidgetStatePropertyAll(Size(64, _buttonHeight));
     final shape = WidgetStatePropertyAll(
       RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     );
     return Row(
       textDirection: TextDirection.ltr,
       children: [
-        Expanded(child: SellerMessageButton(seller: seller)),
+        Expanded(
+          child: SellerMessageButton(seller: seller, height: _buttonHeight),
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Theme(
@@ -45,19 +50,20 @@ class SellerProfileActions extends StatelessWidget {
                   foregroundColor: WidgetStatePropertyAll(
                     theme.colorScheme.onPrimary,
                   ),
+                  minimumSize: minimumSize,
                   shape: shape,
                 ),
               ),
               outlinedButtonTheme: OutlinedButtonThemeData(
                 style: (theme.outlinedButtonTheme.style ?? const ButtonStyle())
-                    .copyWith(shape: shape),
+                    .copyWith(minimumSize: minimumSize, shape: shape),
               ),
             ),
             child: AppButton(
               label: following
                   ? ProfileScreenStrings.unfollow
                   : ProfileScreenStrings.follow,
-              height: 44,
+              height: _buttonHeight,
               isLoading: this.following,
               variant: following
                   ? AppButtonVariant.outlined

@@ -7,6 +7,7 @@ import 'package:hywork/features/orders/cubit/order_detail_state.dart';
 import 'package:hywork/features/orders/data/api_orders_repository.dart';
 import 'package:hywork/features/orders/widgets/order_notification_sheet/order_notification_sheet.dart';
 import 'package:hywork/features/posts/domain/models/profile_category.dart';
+import 'package:hywork/features/work_timer/presentation/widgets/work_timer_scope.dart';
 
 String? _openOrderNotificationSheetId;
 
@@ -45,10 +46,12 @@ Future<void> openOrderNotificationSheet(
           isCurrentAccount: current,
           accountUserId: () => current() ? session.state.userId : null,
         ),
-        child: OrderNotificationSheet(
-          orderId: orderId,
-          hostContext: context,
-          isCurrentAccount: current,
+        child: WorkTimerScope(
+          child: OrderNotificationSheet(
+            orderId: orderId,
+            hostContext: context,
+            isCurrentAccount: current,
+          ),
         ),
       ),
     );

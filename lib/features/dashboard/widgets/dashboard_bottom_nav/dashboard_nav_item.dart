@@ -38,7 +38,10 @@ class DashboardNavItem extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
         child: Material(
-          color: AppColors.transparent,
+          // As on Instagram, the chosen page has a round background.
+          color: isSelected
+              ? AppColors.bottomNavHighlight
+              : AppColors.transparent,
           shape: const StadiumBorder(),
           child: InkWell(
             customBorder: const StadiumBorder(),
@@ -49,11 +52,7 @@ class DashboardNavItem extends StatelessWidget {
             onTap: () => onTabSelected(tab),
             child: SizedBox(
               height: 52,
-              child: Center(
-                child: ExcludeSemantics(
-                  child: _iconFor(context, tab, isSelected),
-                ),
-              ),
+              child: Center(child: ExcludeSemantics(child: _iconFor(tab))),
             ),
           ),
         ),
@@ -81,16 +80,13 @@ class DashboardNavItem extends StatelessWidget {
     };
   }
 
-  Widget _iconFor(BuildContext context, DashboardTab tab, bool isSelected) {
+  Widget _iconFor(DashboardTab tab) {
     switch (tab) {
       case DashboardTab.home:
-        return AppIcon(
-          isSelected ? AppIcons.homeFilled : AppIcons.home,
-          size: 28,
-        );
+        return const AppIcon(AppIcons.home, size: 28);
 
       case DashboardTab.cart:
-        return DashboardCartIcon(selected: isSelected, count: cartCount);
+        return DashboardCartIcon(count: cartCount);
 
       case DashboardTab.create:
         return const AppIcon(AppIcons.createPost, size: 27);
@@ -105,10 +101,7 @@ class DashboardNavItem extends StatelessWidget {
           padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(
-              color: AppColors.white,
-              width: isSelected ? 2 : 1,
-            ),
+            border: Border.all(color: AppColors.white),
           ),
           child: CircleAvatar(
             backgroundColor: AppColors.darkSurfaceContainer,

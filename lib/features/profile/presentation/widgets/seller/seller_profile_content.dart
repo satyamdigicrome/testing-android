@@ -26,6 +26,8 @@ class SellerProfileContent extends StatelessWidget {
     this.onPostTap,
     this.onRetryPosts,
     this.salesCount,
+    this.customersCount,
+    this.onAboutTap,
   });
 
   final PublicUserProfile profile;
@@ -38,7 +40,8 @@ class SellerProfileContent extends StatelessWidget {
   final ValueChanged<String?>? onCategorySelected;
   final ValueChanged<PostItem>? onPostTap;
   final VoidCallback? onRetryPosts;
-  final int? salesCount;
+  final int? salesCount, customersCount;
+  final VoidCallback? onAboutTap;
 
   @override
   Widget build(BuildContext context) => AppResponsiveBuilder(
@@ -59,12 +62,14 @@ class SellerProfileContent extends StatelessWidget {
                 responsive.horizontalPadding,
                 16,
                 responsive.horizontalPadding,
-                16,
+                10,
               ),
               child: SellerProfileHeader(
                 profile: profile,
                 postCount: categories?.allCount,
                 salesCount: salesCount,
+                customersCount: customersCount,
+                onAboutTap: onAboutTap,
                 avatarSize: responsive.adaptive<double>(
                   compact: 104,
                   medium: 124,
@@ -83,18 +88,14 @@ class SellerProfileContent extends StatelessWidget {
                 following: following,
               ),
             ),
+            const SizedBox(height: 10),
+            ProfileCategoryChips.readOnly(
+              padding: responsive.horizontalPadding,
+              categories: categories ?? const ProfileCategoryList(),
+              selectedId: selectedCategoryId,
+              onSelect: onCategorySelected,
+            ),
             const SizedBox(height: 16),
-            if (categories case final publicCategories?)
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: responsive.horizontalPadding,
-                ),
-                child: ProfileCategoryChips.readOnly(
-                  categories: publicCategories,
-                  selectedId: selectedCategoryId,
-                  onSelect: onCategorySelected,
-                ),
-              ),
             SellerPostGrid(
               posts: posts.posts,
               onPostTap: onPostTap ?? (_) {},

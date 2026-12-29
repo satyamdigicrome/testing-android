@@ -5,9 +5,15 @@ import 'package:hywork/features/home/widgets/home_feed_list/home_feed_list.dart'
 import 'package:hywork/features/posts/presentation/cubit/backend_posts_cubit.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.onProfilePressed, this.active = true});
+  const HomeScreen({
+    super.key,
+    this.onProfilePressed,
+    this.scrollController,
+    this.active = true,
+  });
 
   final VoidCallback? onProfilePressed;
+  final ScrollController? scrollController;
   final bool active;
 
   @override
@@ -58,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
             isLoading: state.loading && state.posts.isEmpty,
             error: state.error,
             active: widget.active,
+            scrollController: widget.scrollController,
             onProfilePressed: widget.onProfilePressed,
             onRetry: state.page == 0 || state.failedRefresh
                 ? feed.refreshFromServer

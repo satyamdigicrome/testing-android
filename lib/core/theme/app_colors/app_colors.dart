@@ -12,6 +12,11 @@ abstract final class AppColors {
   static const lightOutline = Color(0xFFDADADA);
   static const darkOutline = Color(0xFF666666);
 
+  /// The lines between posts, rows and bars. See-through, so that they stay as
+  /// faint on a card or a sheet as on the page.
+  static const lightLine = Color(0x1A000000);
+  static const darkLine = Color(0x26FFFFFF);
+
   /// Bottom sheets and dialogs, as on Instagram: a slate gray in dark mode
   /// (sampled from its comments sheet) and white in light mode.
   static const darkSheet = Color(0xFF1B1C21);
@@ -37,6 +42,26 @@ abstract final class AppColors {
   static const walletCredit = Color(0xFF00D600);
   static const walletPending = Color(0xFFFFB000);
 
+  /// The wallet's large panel, dark in both themes: its colour at the top and
+  /// at the bottom, and the tiles and buttons on it.
+  static const walletPanelTop = Color(0xFF38383B);
+  static const walletPanelBottom = Color(0xFF19191B);
+  static const walletPanelTile = Color(0x14FFFFFF);
+  static const walletPanelEdge = Color(0x1FFFFFFF);
+  static const walletPanelMuted = Color(0xFFABABB0);
+
+  /// The work timer's track, on the wallet's panel, and the work that goes over
+  /// the ordered time.
+  static const workTimerTrack = Color(0x1FFFFFFF);
+  static const workTimerExtra = walletPending;
+
+  /// The lights behind the illustrations of the login pages, in the colours
+  /// of the illustrations, and the boxes of a code that was right.
+  static const authCoral = Color(0xFFFF5964);
+  static const authLime = Color(0xFFE6FF00);
+  static const authAmber = Color(0xFFF5A300);
+  static const authAccepted = authorOnline;
+
   static const chatOwnBubble = profileFollow;
   static const destructive = Color(0xFFED4956);
   static const photoScrim = Color(0x59000000);
@@ -51,7 +76,17 @@ abstract final class AppColors {
   static const postBarControl = Color(0xFF424242);
 
   static const profileFollow = Color(0xFF4C5BFF);
-  static const mapPin = profileFollow;
+  static const mapPin = Color(0xFF85868E);
+
+  /// The maps: the land in each theme with the lines on it while its pictures
+  /// load, and the thin edge of the cards and buttons floating over it.
+  static const mapLandDark = Color(0xFF222225);
+  static const mapLandLight = Color(0xFFF1F0EF);
+  static const mapGridDark = Color(0xFF2E2E32);
+  static const mapGridLight = Color(0xFFE5E4E2);
+  static const mapEdgeDark = Color(0xFF3A3B42);
+  static const mapEdgeLight = Color(0xFFE4E4E6);
+  static const mapPinRingDark = Color(0xFF55565E);
   static const profileMessageBackground = Color(0xFFE7E7E7);
   static const analyticsOnline = Color(0xFF00C83C);
 

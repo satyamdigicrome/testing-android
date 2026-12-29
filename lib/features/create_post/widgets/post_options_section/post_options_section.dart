@@ -32,12 +32,16 @@ class PostOptionsSection extends StatelessWidget {
             label: CreatePostStrings.preparationTimeHint,
             value: value == PreparationTime.none
                 ? null
-                : CreatePostStrings.optionLabel(value),
-            onTap: () => choosePostOption<PreparationTime>(
-              context,
-              PreparationTimeDialog(selected: draftCubit.state.preparationTime),
-              draftCubit.selectPreparationTime,
-            ),
+                : CreatePostStrings.preparationLabel(value.days),
+            onTap: () async {
+              final chosen = await showPreparationTimeSheet(
+                context,
+                draftCubit.state.preparationTime,
+              );
+              if (context.mounted && chosen != null) {
+                draftCubit.selectPreparationTime(chosen);
+              }
+            },
           ),
         ),
         const SizedBox(height: 10),

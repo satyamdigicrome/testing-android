@@ -4,6 +4,7 @@ import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/core/localization/strings/profile_settings_strings.dart';
 import 'package:hywork/features/posts/data/api_posts_repository.dart';
 import 'package:hywork/core/responsiveness/app_responsiveness/app_responsiveness.dart';
+import 'package:hywork/features/profile/presentation/widgets/posts/post_status_label.dart';
 import 'package:hywork/features/profile/presentation/widgets/posts/profile_post_card.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:hywork/features/posts/presentation/pages/edit_post_screen.dart';
@@ -112,7 +113,7 @@ class _ServerPostsState extends State<_ServerPosts> {
           await repository.resubmitOwnedPost(post);
           if (!mounted) return;
           unawaited(_posts.refresh());
-          AppToast.success(context, 'پست با موفقیت به‌روز شد.');
+          AppToast.success(context, ProfilePostStrings.resubmitted);
         } catch (error) {
           if (mounted)
             AppToast.error(
@@ -166,7 +167,6 @@ class _ServerPostsState extends State<_ServerPosts> {
                 )
               : const SettingsPostsGrid(
                   loading: true,
-                  showStatus: true,
                   gridDirection: TextDirection.rtl,
                 );
         }
@@ -257,6 +257,10 @@ class _ServerPostsState extends State<_ServerPosts> {
     final label = category is Map && category['label'] is String
         ? category['label'] as String
         : '';
+    final status = PostStatusLabel.of(
+      post.status,
+      scale: ProfilePostCard.textScaleFor(scale),
+    );
     final card = PostItem(
       id: post.id,
       imageAsset: '',
@@ -288,22 +292,19 @@ class _ServerPostsState extends State<_ServerPosts> {
                   : const AppIcon(AppIcons.image),
             )
           : const AppIcon(AppIcons.image),
-      statusLabel: Tooltip(
-        message: [
-          post.status.replaceAll('_', ' '),
-          if (post.reviewNote != null && post.reviewNote!.isNotEmpty)
-            post.reviewNote!,
-          if (post.rejectionReason != null && post.rejectionReason!.isNotEmpty)
-            post.rejectionReason!.replaceAll('_', ' '),
-        ].join(' · '),
-        child: Text(
-          post.status.replaceAll('_', ' '),
-          textAlign: TextAlign.right,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.labelSmall,
-        ),
-      ),
+      statusLabel: status == null
+          ? null
+          : Tooltip(
+              message: [
+                status.text,
+                if (post.reviewNote != null && post.reviewNote!.isNotEmpty)
+                  post.reviewNote!,
+                if (post.rejectionReason != null &&
+                    post.rejectionReason!.isNotEmpty)
+                  post.rejectionReason!.replaceAll('_', ' '),
+              ].join(' · '),
+              child: status,
+            ),
     );
   }
 }

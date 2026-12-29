@@ -68,6 +68,14 @@ class SellerProfileState {
 
   int? get salesCount => profile?.salesCount ?? postsSalesCount;
 
+  /// How many people bought from this seller. The server does not send this
+  /// for other people yet; until it does, the units sold settle it as long as
+  /// there are none or one. Null when not known, so a guess is never shown.
+  int? get customersCount {
+    final sold = salesCount;
+    return profile?.customersCount ?? (sold != null && sold <= 1 ? sold : null);
+  }
+
   SellerProfileState copyWith({
     PublicUserProfile? profile,
     bool? following,
@@ -437,6 +445,7 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
           salesCount: profile.salesCount,
           isMe: profile.isMe,
           isFollowing: false,
+          joinedAt: profile.joinedAt,
         );
       }
       if (updated.followersCount == null && current()) {
@@ -454,6 +463,7 @@ class SellerProfileCubit extends Cubit<SellerProfileState> {
             profile: updated.copyWith(
               customersCount: updated.customersCount ?? profile.customersCount,
               salesCount: updated.salesCount ?? profile.salesCount,
+              joinedAt: updated.joinedAt ?? profile.joinedAt,
             ),
             following: false,
           ),

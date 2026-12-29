@@ -4,7 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/features/create_post/cubit/gallery_cubit.dart';
-import 'package:hywork/features/create_post/widgets/gallery_preview/gallery_preview.dart';
+import 'package:hywork/features/create_post/widgets/gallery_preview/gallery_file_tile.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class GalleryFilesGrid extends StatelessWidget {
@@ -16,7 +16,7 @@ class GalleryFilesGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    final files = state.selected.where((item) => item.file != null).toList();
+    final files = state.selected.where((item) => item.isFile).toList();
 
     return CustomScrollView(
       slivers: [
@@ -39,8 +39,8 @@ class GalleryFilesGrid extends StatelessWidget {
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent:
                   120 * (MediaQuery.textScalerOf(context).scale(10) / 10),
-              crossAxisSpacing: 1,
-              mainAxisSpacing: 1,
+              crossAxisSpacing: 2,
+              mainAxisSpacing: 2,
               mainAxisExtent: 90 + MediaQuery.textScalerOf(context).scale(10),
             ),
             delegate: SliverChildBuilderDelegate((context, index) {

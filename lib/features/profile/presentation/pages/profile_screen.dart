@@ -79,12 +79,14 @@ class ProfileScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             const ProfileSkeleton(),
-                            const SizedBox(height: 16),
-                            const ProfileCategoryChips(),
-                            const SizedBox(height: 16),
                           ],
                         ),
                       ),
+                      const SizedBox(height: 16),
+                      ProfileCategoryChips(
+                        padding: responsive.horizontalPadding,
+                      ),
+                      const SizedBox(height: 16),
                       ProfilePostGrid(
                         onPostTap: (post) => _openPost(context, post),
                       ),
@@ -179,18 +181,20 @@ class ProfileScreen extends StatelessWidget {
                                 bioSpacing: 2,
                               ),
                             ),
-
-                            const SizedBox(height: 16),
-
-                            const StaggeredEntrance(
-                              index: 3,
-                              child: ProfileCategoryChips(),
-                            ),
-
-                            const SizedBox(height: 16),
                           ],
                         ),
                       ),
+
+                      const SizedBox(height: 16),
+
+                      StaggeredEntrance(
+                        index: 3,
+                        child: ProfileCategoryChips(
+                          padding: responsive.horizontalPadding,
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
 
                       ProfilePostGrid(
                         onPostTap: (post) {

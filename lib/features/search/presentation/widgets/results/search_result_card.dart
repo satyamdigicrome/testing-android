@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/localization/app_string/app_string.dart';
+import 'package:hywork/core/localization/strings/home_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
 import 'package:hywork/features/profile/presentation/widgets/posts/profile_post_card.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
@@ -31,7 +32,7 @@ class SearchResultCard extends StatelessWidget {
       titleOverride: post.title,
       categoryLabel: post.isService
           ? AppStrings.services
-          : AppStrings.postCategory(post.category),
+          : HomeStrings.postCategory(post.category),
       showStock:
           !post.isService &&
           (post.metadata['backend'] != true ||

@@ -1,5 +1,6 @@
 import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
@@ -47,17 +48,11 @@ class PostFormOptionTile extends StatelessWidget {
       color: colors.surface,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: AppTheme.fieldBorderRadius,
         child: Container(
           constraints: const BoxConstraints(minHeight: 56),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: hasError ? colors.error : colors.outline,
-              width: 0.7,
-            ),
-            borderRadius: BorderRadius.circular(12),
-          ),
+          decoration: AppTheme.fieldBox(colors, hasError: hasError),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

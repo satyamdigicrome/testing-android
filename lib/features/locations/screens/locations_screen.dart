@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:hywork/core/localization/persian_feature/persian_feature.dart';
@@ -129,7 +130,7 @@ class _LocationsScreenState extends State<LocationsScreen> {
                         AspectRatio(
                           aspectRatio: 1,
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: AppTheme.fieldBorderRadius,
                             child: LocationMap(
                               point: pin.point,
                               tileProvider: widget.tileProvider,

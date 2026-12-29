@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
-import 'package:photo_manager/photo_manager.dart';
-import 'package:photo_manager_image_provider/photo_manager_image_provider.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/create_post_strings.dart';
 import 'package:hywork/features/create_post/models/gallery_attachment.dart';
-import 'package:hywork/features/create_post/widgets/gallery_preview/gallery_preview.dart';
+import 'package:hywork/features/create_post/widgets/gallery_preview/attachment_picture.dart';
 import 'package:hywork/features/create_post/widgets/post_dialog/post_dialog.dart';
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:hywork/shared/widgets/app_textfield/app_text_field.dart';
-import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 
 class AltTextDialog extends StatefulWidget {
   const AltTextDialog({
@@ -24,6 +22,8 @@ class AltTextDialog extends StatefulWidget {
 }
 
 class _AltTextDialogState extends State<AltTextDialog> {
+  static const _pictureWidth = 88.0;
+
   late final Map<String, TextEditingController> _controllers = {
     for (final item in widget.attachments)
       item.id: TextEditingController(text: widget.initial[item.id] ?? ''),
@@ -66,34 +66,33 @@ class _AltTextDialogState extends State<AltTextDialog> {
             ),
           for (final item in widget.attachments)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: AppTextField(
-                      controller: _controllers[item.id],
-                      title: CreatePostStrings.altTextTitle,
-                      hint: CreatePostStrings.describeAttachment,
-                      maxLines: 3,
-                      textAlign: TextAlign.right,
+              padding: const EdgeInsets.only(bottom: 16),
+              child: AppTitledField(
+                title: CreatePostStrings.altTextTitle,
+                // The picture is as tall as the field beside it.
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: _pictureWidth + 10),
+                      child: AppTextField(
+                        controller: _controllers[item.id],
+                        hint: CreatePostStrings.describeAttachment,
+                        maxLines: 3,
+                        textAlign: TextAlign.right,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  SizedBox.square(
-                    dimension: 82,
-                    child: item.asset != null
-                        ? AssetEntityImage(
-                            item.asset!,
-                            isOriginal: false,
-                            thumbnailSize: const ThumbnailSize.square(180),
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, error, stack) =>
-                                const AppIcon(AppIcons.imageUnavailable),
-                          )
-                        : GalleryFileTile(file: item.file!),
-                  ),
-                ],
+                    Positioned(
+                      top: 0,
+                      bottom: 0,
+                      right: 0,
+                      width: _pictureWidth,
+                      child: ClipRRect(
+                        borderRadius: AppTheme.fieldBorderRadius,
+                        child: AttachmentPicture(attachment: item, pixels: 200),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
         ],

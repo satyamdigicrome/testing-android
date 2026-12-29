@@ -16,7 +16,7 @@ class PostFeaturesTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final line = Theme.of(context).colorScheme.onSurface.withValues(alpha: .1);
+    final line = Theme.of(context).dividerColor;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 36, 24, 0),
       child: Column(
@@ -35,7 +35,7 @@ class PostFeaturesTable extends StatelessWidget {
           for (final (name, value) in features)
             DecoratedBox(
               decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: line, width: .8)),
+                border: Border(bottom: BorderSide(color: line, width: 0)),
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 11),

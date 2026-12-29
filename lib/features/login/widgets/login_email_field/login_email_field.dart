@@ -1,5 +1,7 @@
-import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
+import 'package:hywork/features/login/widgets/auth_screen_layout/auth_field_fill.dart';
+import 'package:hywork/shared/widgets/app_field_title/app_field_title.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
 import 'package:hywork/core/localization/strings/auth_strings.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
@@ -39,10 +41,14 @@ class LoginEmailField extends StatelessWidget {
     errorBuilder: (_, message) => AppFieldError(message),
     onFieldSubmitted: (_) => onSubmitted(),
     onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-    decoration: const InputDecoration(
+    // An address is written with Latin digits.
+    style: AppTextStyles.body.merge(AppTextStyles.latinDigits),
+    decoration: InputDecoration(
       hintText: AuthStrings.emailHint,
-      contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 18),
-      suffixIcon: Center(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+      filled: true,
+      fillColor: AuthFieldFill.color,
+      suffixIcon: const Center(
         widthFactor: 1,
         heightFactor: 1,
         child: AppIcon(AppIcons.email, size: 20),

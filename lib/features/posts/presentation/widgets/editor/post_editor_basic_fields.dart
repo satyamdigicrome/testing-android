@@ -7,9 +7,8 @@ import 'package:hywork/core/localization/strings/profile_post_strings.dart';
 import 'package:hywork/features/create_post/models/post_draft.dart';
 import 'package:hywork/features/create_post/cubit/create_post_cubit.dart';
 import 'package:hywork/features/create_post/widgets/caption_editor/caption_editor.dart';
+import 'package:hywork/features/create_post/widgets/post_sheet_field/post_sheet_field.dart';
 import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
-import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
-import 'package:hywork/core/constants/app_icons/app_icons.dart';
 
 import '../../helpers/post_editor_validation.dart';
 
@@ -21,6 +20,12 @@ class PostEditorBasicFields extends StatelessWidget {
   });
   final quill.QuillController captionController;
   final bool backend;
+
+  static String _typeName(CreatePostType type) => switch (type) {
+    CreatePostType.product => ProfilePostStrings.product,
+    CreatePostType.services => ProfilePostStrings.service,
+  };
+
   @override
   Widget build(BuildContext context) {
     final editor = context.read<CreatePostCubit>();
@@ -32,34 +37,18 @@ class PostEditorBasicFields extends StatelessWidget {
           child: AppTitledField(
             title: ProfilePostStrings.type,
             direction: TextDirection.rtl,
-            child: DropdownButtonFormField<CreatePostType>(
-              icon: const AppIcon(AppIcons.chevronDown, size: 18),
+            child: PostSheetField<CreatePostType>(
               initialValue: editor.state.postType,
-              decoration: const InputDecoration(
-                hintText: ProfilePostStrings.typeHint,
+              hint: ProfilePostStrings.typeHint,
+              label: _typeName,
+              choose: PostSheetField.list(
+                title: ProfilePostStrings.type,
+                values: CreatePostType.values,
+                label: _typeName,
               ),
-              items: const [
-                DropdownMenuItem(
-                  value: CreatePostType.product,
-                  child: Text(
-                    ProfilePostStrings.product,
-                    textDirection: TextDirection.ltr,
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-                DropdownMenuItem(
-                  value: CreatePostType.services,
-                  child: Text(
-                    ProfilePostStrings.service,
-                    textDirection: TextDirection.ltr,
-                    textAlign: TextAlign.right,
-                  ),
-                ),
-              ],
               onChanged: (value) {
-                if (value != null && !backend) editor.selectPostType(value);
+                if (!backend) editor.selectPostType(value);
               },
-              alignment: Alignment.centerRight,
             ),
           ),
         ),

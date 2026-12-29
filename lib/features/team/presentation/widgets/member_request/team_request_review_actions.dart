@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:hywork/core/constants/app_icons/app_icons.dart';
+import 'package:hywork/core/localization/strings/team_strings.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/features/team/domain/team_request.dart';
 import 'package:hywork/features/team/presentation/widgets/member_request/team_request_status_sheet.dart';
@@ -35,7 +36,7 @@ class TeamRequestReviewActions extends StatelessWidget {
         ),
       ),
       if (request.status == TeamRequestStatus.accepted)
-        AppButton(label: 'Add payment / Checkout', onPressed: onCheckout)
+        AppButton(label: TeamStrings.checkout, onPressed: onCheckout)
       else if (request.status == TeamRequestStatus.declined ||
           request.status == TeamRequestStatus.cancelled)
         AppButton(label: 'ویرایش درخواست', onPressed: onEdit),

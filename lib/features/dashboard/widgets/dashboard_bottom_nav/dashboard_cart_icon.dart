@@ -12,9 +12,8 @@ import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 // dart format width=100
 
 class DashboardCartIcon extends StatelessWidget {
-  const DashboardCartIcon({super.key, required this.selected, this.count});
+  const DashboardCartIcon({super.key, this.count});
 
-  final bool selected;
   final int? count;
 
   @override
@@ -39,7 +38,7 @@ class DashboardCartIcon extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        AppIcon(selected ? AppIcons.postCartFilled : AppIcons.cart, size: 28),
+        const AppIcon(AppIcons.cart, size: 28),
         if (itemCount > 0)
           Positioned(
             top: -5,
@@ -53,11 +52,7 @@ class DashboardCartIcon extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Text(
-                selected
-                    ? AppStrings.persianDigits(badgeCount)
-                    : AppStrings.persianDigits(
-                        itemCount > 99 ? '99+' : itemCount,
-                      ),
+                AppStrings.persianDigits(badgeCount),
                 style: AppTextStyles.notificationBadge.copyWith(
                   color: AppColors.white,
                 ),

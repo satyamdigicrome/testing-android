@@ -93,6 +93,9 @@ class _PostImageCarouselState extends State<PostImageCarousel> with RouteAware {
         aspectRatio: 1,
         child: PageView.builder(
           controller: _pageController,
+          // The first photo is on the right and the next ones to its left, as
+          // Persian is read.
+          reverse: true,
           itemCount: count,
           onPageChanged: (index) {
             context.read<PostDetailCubit>().changeImage(index);
@@ -122,7 +125,7 @@ class _PostImageCarouselState extends State<PostImageCarousel> with RouteAware {
             bottom: 12,
             child: IgnorePointer(
               child: Directionality(
-                textDirection: TextDirection.ltr,
+                textDirection: TextDirection.rtl,
                 child: HomePostMediaIndicator(
                   count: count,
                   controller: _pageController,
@@ -144,7 +147,7 @@ class _PostImageCarouselState extends State<PostImageCarousel> with RouteAware {
           child: Center(
             child: IgnorePointer(
               child: Directionality(
-                textDirection: TextDirection.ltr,
+                textDirection: TextDirection.rtl,
                 child: HomePostMediaIndicator(
                   count: count,
                   controller: _pageController,

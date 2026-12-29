@@ -93,12 +93,7 @@ class CartItemCard extends StatelessWidget {
                   const SizedBox(width: 14),
                   SizedBox.square(
                     dimension: 88,
-                    child: CartItemImage(
-                      url: image,
-                      title: cartItemTitle(item),
-                      fit: BoxFit.cover,
-                      radius: 14,
-                    ),
+                    child: CartItemImage(url: image, title: cartItemTitle(item), radius: 14),
                   ),
                 ],
               ),
@@ -230,17 +225,11 @@ class CartItemBadge extends StatelessWidget {
   }
 }
 
+/// The item's picture, filling the whole box it is given.
 class CartItemImage extends StatelessWidget {
-  const CartItemImage({
-    super.key,
-    required this.url,
-    required this.title,
-    this.fit = BoxFit.contain,
-    this.radius = 11,
-  });
+  const CartItemImage({super.key, required this.url, required this.title, this.radius = 11});
   final String? url;
   final String title;
-  final BoxFit fit;
   final double radius;
   ImageProvider _provider(String path) {
     if (path.startsWith('http://') || path.startsWith('https://')) return NetworkImage(path);
@@ -262,7 +251,7 @@ class CartItemImage extends StatelessWidget {
               ? const SizedBox.expand()
               : Image(
                   image: _provider(url!),
-                  fit: fit,
+                  fit: BoxFit.cover,
                   semanticLabel: title,
                   errorBuilder: (_, _, _) =>
                       const Center(child: AppIcon(AppIcons.imageUnavailable, size: 24)),

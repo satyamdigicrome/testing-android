@@ -9,12 +9,16 @@ class OtpVerificationState {
     this.isLoading = false,
     this.isVerified = false,
     this.errorMessage,
+    this.isRefused = false,
   });
 
   final String code;
   final bool isLoading;
   final bool isVerified;
   final String? errorMessage;
+
+  /// Whether the code itself was wrong, and not, say, the connection.
+  final bool isRefused;
 
   bool get canVerify =>
       RegExp(r'^[0-9۰-۹٠-٩]{6}$').hasMatch(code) && !isLoading && !isVerified;
@@ -28,7 +32,21 @@ class OtpVerificationCubit extends Cubit<OtpVerificationState> {
   void changeCode(String code) {
     if (state.isLoading || state.isVerified) return;
 
-    emit(OtpVerificationState(code: code));
+    // The message stays while a refused code is cleared, until a new one is
+    // being entered.
+    emit(
+      OtpVerificationState(
+        code: code,
+        errorMessage: code.isEmpty ? state.errorMessage : null,
+      ),
+    );
+  }
+
+  /// For a new code, or when the one that was sent is no longer valid.
+  void reset() {
+    if (state.isLoading || state.isVerified) return;
+
+    emit(const OtpVerificationState());
   }
 
   Future<void> verifyOtp(String phone) => _verifyOtp(phone);
@@ -57,7 +75,16 @@ class OtpVerificationCubit extends Cubit<OtpVerificationState> {
       if (isClosed) return;
 
       emit(
-        OtpVerificationState(code: code, errorMessage: _errorMessage(error)),
+        OtpVerificationState(
+          code: code,
+          errorMessage: _errorMessage(error),
+          isRefused: const {
+            400,
+            401,
+            410,
+            422,
+          }.contains(error.response?.statusCode),
+        ),
       );
     } catch (_) {
       if (isClosed) return;

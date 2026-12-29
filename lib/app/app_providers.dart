@@ -51,6 +51,7 @@ import 'package:hywork/features/profile_settings/domain/user_profile_repository.
 import 'package:hywork/features/profile_settings/presentation/cubit/user_profile_cubit.dart';
 import 'package:hywork/features/user_dashboard/data/api_dashboard_repository.dart';
 import 'package:hywork/features/user_dashboard/domain/user_dashboard.dart';
+import 'package:hywork/features/work_timer/data/work_timer_repository.dart';
 
 class AppProviders extends StatelessWidget {
   const AppProviders({
@@ -331,6 +332,24 @@ class AppProviders extends StatelessWidget {
                                 child: MultiBlocProvider(
                                   key: ValueKey(session.accountRevision),
                                   providers: [
+                                    RepositoryProvider<WorkTimerRepository>(
+                                      lazy: false,
+                                      dispose: (timers) => timers.dispose(),
+                                      create: (context) {
+                                        final userId = context
+                                            .read<SessionCubit>()
+                                            .state
+                                            .userId;
+                                        return WorkTimerRepository(
+                                          context.read<ApiChatsRepository>(),
+                                          realtime: context
+                                              .read<RealtimeSocketClient>(),
+                                          directory: AccountStorage(
+                                            userId ?? '',
+                                          ).directory,
+                                        );
+                                      },
+                                    ),
                                     BlocProvider(
                                       create: (context) => FeedCubit(
                                         context.read<ApiPostsRepository>(),

@@ -79,6 +79,8 @@ abstract final class PostDetailStrings {
 
   static String unit(PostUnit unit) => switch (unit) {
     PostUnit.piece || PostUnit.item => 'عدد',
+    PostUnit.second => 'ثانیه',
+    PostUnit.minute => 'دقیقه',
     PostUnit.hour => 'ساعت',
     PostUnit.day => 'روز',
     PostUnit.session => 'جلسه',

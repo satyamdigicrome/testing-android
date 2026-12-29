@@ -12,12 +12,10 @@ class SettingsPostsGrid extends StatelessWidget {
     super.key,
     this.posts = const [],
     this.loading = false,
-    this.showStatus = false,
     this.gridDirection = TextDirection.ltr,
   });
   final List<PostItem> posts;
   final bool loading;
-  final bool showStatus;
   final TextDirection gridDirection;
 
   @override
@@ -52,7 +50,7 @@ class SettingsPostsGrid extends StatelessWidget {
               mainAxisExtent: cardWidth + detailsHeight,
             ),
             itemBuilder: (context, index) => loading
-                ? ProductCardSkeleton(animated: false, showStatus: showStatus)
+                ? const ProductCardSkeleton(animated: false)
                 : Directionality(
                     textDirection: direction,
                     child: ProfilePostCard(

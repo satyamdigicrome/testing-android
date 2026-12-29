@@ -6,6 +6,7 @@ import 'package:hywork/features/posts/presentation/widgets/media/post_media_view
 import 'package:hywork/features/team/domain/team_provider_selection.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
 import 'package:hywork/shared/widgets/app_images/profile_image_provider.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 
 class TeamRequestProviderCard extends StatelessWidget {
   const TeamRequestProviderCard({super.key, required this.request});
@@ -63,10 +64,10 @@ class TeamRequestProviderCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Title: ${post.title}',
+                post.title,
                 textAlign: TextAlign.right,
                 style: AppTextStyles.bodyBold,
-                textDirection: TextDirection.ltr,
+                textDirection: typingDirectionOf(post.title),
               ),
             ],
           ),

@@ -15,6 +15,7 @@ class HomeFeedList extends StatelessWidget {
     this.active = true,
     this.onRetry,
     this.onProfilePressed,
+    this.scrollController,
   });
 
   final List<PostItem> posts;
@@ -23,6 +24,7 @@ class HomeFeedList extends StatelessWidget {
   final bool active;
   final VoidCallback? onRetry;
   final VoidCallback? onProfilePressed;
+  final ScrollController? scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +39,7 @@ class HomeFeedList extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 600),
         child: ListView.builder(
           key: const PageStorageKey('home_feed'),
+          controller: scrollController,
           padding: EdgeInsets.zero,
           physics: const AlwaysScrollableScrollPhysics(),
           itemCount: _itemCount,

@@ -238,6 +238,8 @@ class _SearchViewState extends State<SearchView> {
       case SearchTab.posts:
         _search.submit(trimmed, showPostResults: true);
         _loadPosts(trimmed);
+        // A person's name finds no post; the accounts are shown instead.
+        unawaited(_search.refreshUsers(trimmed));
       case SearchTab.accounts:
         _search.submit(trimmed, showPostResults: false);
         unawaited(_search.refreshUsers(trimmed));

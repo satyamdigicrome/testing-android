@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
 import 'package:hywork/core/localization/strings/cart_strings.dart';
 import 'package:hywork/core/localization/strings/order_information_strings.dart';
 import 'package:hywork/core/theme/app_text_styles/app_text_styles.dart';
@@ -41,18 +42,15 @@ Future<BackendShippingMethod?> showShippingMethodSheet(
                   Padding(
                     padding: const EdgeInsets.only(bottom: 9),
                     child: InkWell(
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: AppTheme.fieldBorderRadius,
                       onTap: () => Navigator.pop(context, method),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 12,
                         ),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: Theme.of(context).dividerColor,
-                          ),
+                        decoration: AppTheme.fieldBox(
+                          Theme.of(context).colorScheme,
                         ),
                         child: Row(
                           children: [

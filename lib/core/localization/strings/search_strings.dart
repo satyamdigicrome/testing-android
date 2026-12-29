@@ -10,6 +10,7 @@ abstract final class SearchStrings {
   static const accountsSearchTitle = 'جستجوی حساب‌ها';
   static const accountsSearchSubtitle =
       'جستجو بر اساس نام، نام کاربری یا نوع کسب‌وکار.';
+  static const suggestedAccounts = 'حساب‌های پیشنهادی';
   static const tagsPrompt = 'برای یافتن برچسب، هشتگ را تایپ کنید.';
   static const postsPrompt = 'برای یافتن محصولات و خدمات تایپ کنید.';
   static const noSuggestions = 'هنوز پیشنهادی نیست.';
@@ -31,7 +32,7 @@ abstract final class SearchStrings {
   static const locationNoMatches = 'آگهی‌ای با موقعیت عمومی روی نقشه پیدا نشد.';
   static const locationNoCoordinates =
       'آگهی‌هایی پیدا شد، اما هیچ‌کدام موقعیت روی نقشه ندارند.';
-  static const loadLocationFailed = 'بارگذاری موقعیت‌ها ممکن نشد. تلاش دوباره';
+  static const loadLocationFailed = 'بارگذاری موقعیت‌ها ممکن نشد.';
   static const loadAccountsFailed = 'بارگذاری حساب‌ها ممکن نشد. تلاش دوباره';
   static const popularSearches = 'جستجوهای محبوب';
   static const trendingSearches = 'جستجوهای پرطرفدار';

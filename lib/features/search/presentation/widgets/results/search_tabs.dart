@@ -26,7 +26,7 @@ class SearchTabs extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(color: colors.outlineVariant, width: 0.5),
+          bottom: BorderSide(color: Theme.of(context).dividerColor, width: 0),
         ),
       ),
       child: Row(

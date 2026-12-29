@@ -43,6 +43,7 @@ class _DashboardScreenState extends State<DashboardScreen>
     with WidgetsBindingObserver {
   late final PageController _pageController;
   late final DashboardNavigationCubit _navigation;
+  final _homeScroll = ScrollController();
 
   DashboardTab? _targetTab;
   bool _createRouteOpen = false;
@@ -78,7 +79,27 @@ class _DashboardScreenState extends State<DashboardScreen>
       return;
     }
 
+    if (tab == DashboardTab.home && _navigation.state == tab) {
+      _scrollHomeToTop();
+      return;
+    }
+
     await _changeTab(tab);
+  }
+
+  void _scrollHomeToTop() {
+    if (!_homeScroll.hasClients || _homeScroll.offset <= 0) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _homeScroll.jumpTo(0);
+      return;
+    }
+    unawaited(
+      _homeScroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 500),
+        curve: Curves.easeOutCubic,
+      ),
+    );
   }
 
   Future<void> _openCreatePost() async {
@@ -159,6 +180,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _pageController.dispose();
+    _homeScroll.dispose();
     _navigation.close();
     super.dispose();
   }
@@ -177,6 +199,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           final pages = [
             HomeScreen(
               active: selectedTab == DashboardTab.home,
+              scrollController: _homeScroll,
               onProfilePressed: _openAccountProfileTab,
             ),
             CartScreen(

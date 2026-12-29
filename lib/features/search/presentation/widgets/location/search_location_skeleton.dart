@@ -1,129 +1,74 @@
 import 'package:flutter/material.dart';
+import 'package:hywork/core/theme/app_theme/app_theme.dart';
+import 'package:hywork/shared/widgets/map_tiles/map_surface.dart';
 import 'package:hywork/shared/widgets/skeleton/app_shimmer.dart';
-
-Color _bone(BuildContext context, double opacity) {
-  final colors = Theme.of(context).colorScheme;
-  return Color.alphaBlend(
-    colors.onInverseSurface.withValues(alpha: opacity),
-    colors.inverseSurface,
-  );
-}
 
 class SearchLocationCardSkeleton extends StatelessWidget {
   const SearchLocationCardSkeleton({super.key});
 
-  static const double cardHeight = 132;
-  static const double imageWidth = 96;
+  static const cardRadius = 20.0;
+  static const cardPadding = 10.0;
+  static const imageWidth = 104.0;
+  static const imageRadius = cardRadius - cardPadding + 2;
+
+  /// The height of a card: its lines of text grow with the chosen text size.
+  static double heightOf(BuildContext context) =>
+      cardPadding * 2 + 14 + MediaQuery.textScalerOf(context).scale(98);
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return AppShimmer(
-      child: Container(
-        height: cardHeight,
-        decoration: BoxDecoration(
-          color: colors.inverseSurface,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          textDirection: TextDirection.rtl,
-          children: [
-            Container(
-              width: imageWidth,
-              decoration: BoxDecoration(
-                color: _bone(context, .18),
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    // The sheet's theme, so that the shimmer shows on the card's colour too.
+    final theme = AppTheme.sheet(Theme.of(context).brightness);
+    final bone = Color.alphaBlend(
+      theme.colorScheme.onSurface.withValues(alpha: .1),
+      theme.colorScheme.surface,
+    );
+    Widget bar(double width, double height) => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: bone,
+        borderRadius: BorderRadius.circular(height / 2),
+      ),
+    );
+    return MapSurface(
+      radius: cardRadius,
+      child: SizedBox(
+        height: heightOf(context),
+        child: Padding(
+          padding: const EdgeInsets.all(cardPadding),
+          child: Theme(
+            data: theme,
+            child: AppShimmer(
+              child: Row(
+                textDirection: TextDirection.rtl,
                 children: [
                   Container(
-                    height: 14,
-                    margin: const EdgeInsets.only(left: 24),
+                    width: imageWidth,
                     decoration: BoxDecoration(
-                      color: _bone(context, .22),
-                      borderRadius: BorderRadius.circular(4),
+                      color: bone,
+                      borderRadius: BorderRadius.circular(imageRadius),
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      height: 10,
-                      width: 88,
-                      decoration: BoxDecoration(
-                        color: _bone(context, .16),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const SizedBox(height: 4),
+                        bar(56, 10),
+                        const SizedBox(height: 11),
+                        bar(130, 14),
+                        const SizedBox(height: 11),
+                        bar(96, 10),
+                        const Spacer(),
+                        bar(84, 14),
+                        const SizedBox(height: 4),
+                      ],
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Container(
-                      height: 10,
-                      width: 64,
-                      decoration: BoxDecoration(
-                        color: _bone(context, .14),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                  const Spacer(),
-                  Row(
-                    children: [
-                      Container(
-                        height: 18,
-                        width: 52,
-                        decoration: BoxDecoration(
-                          color: _bone(context, .14),
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        height: 18,
-                        width: 40,
-                        decoration: BoxDecoration(
-                          color: _bone(context, .14),
-                          borderRadius: BorderRadius.circular(9),
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class SearchLocationMapSkeleton extends StatelessWidget {
-  const SearchLocationMapSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return AppShimmer(
-      child: ColoredBox(
-        color: colors.surfaceContainerHighest,
-        child: Center(
-          child: Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              color: Color.alphaBlend(
-                colors.onSurface.withValues(alpha: .08),
-                colors.surfaceContainerHighest,
-              ),
-              shape: BoxShape.circle,
             ),
           ),
         ),

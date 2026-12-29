@@ -25,7 +25,7 @@ class PaymentActions extends StatelessWidget {
     decoration: BoxDecoration(
       color: Theme.of(context).colorScheme.surface,
       border: Border(
-        top: BorderSide(color: Theme.of(context).dividerColor, width: .5),
+        top: BorderSide(color: Theme.of(context).dividerColor, width: 0),
       ),
     ),
     child: Padding(

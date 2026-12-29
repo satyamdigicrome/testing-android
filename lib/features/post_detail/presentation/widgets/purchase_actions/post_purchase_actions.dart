@@ -13,6 +13,7 @@ class PostPurchaseActions extends StatelessWidget {
     required this.onQuantityChanged,
     this.onEditQuantity,
     this.onRemove,
+    this.trailing,
   });
 
   final PostItem post;
@@ -21,6 +22,7 @@ class PostPurchaseActions extends StatelessWidget {
   final ValueChanged<int> onQuantityChanged;
   final VoidCallback? onEditQuantity;
   final VoidCallback? onRemove;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -46,7 +48,17 @@ class PostPurchaseActions extends StatelessWidget {
           children: [
             Align(alignment: Alignment.centerLeft, child: prices),
             const SizedBox(height: 8),
-            Align(alignment: Alignment.centerRight, child: selector),
+            Align(
+              alignment: Alignment.centerRight,
+              child: trailing == null
+                  ? selector
+                  : Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [selector, trailing!],
+                    ),
+            ),
           ],
         );
       }
@@ -56,6 +68,7 @@ class PostPurchaseActions extends StatelessWidget {
           Expanded(child: prices),
           const SizedBox(width: 16),
           selector,
+          if (trailing != null) ...[const SizedBox(width: 8), trailing!],
         ],
       );
     },

@@ -132,10 +132,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
     final background = AppTheme.sheetColor(theme.brightness);
 
     final foreground = isDark ? AppColors.white : AppColors.black;
-    final pill = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(999),
-      borderSide: BorderSide(color: theme.colorScheme.outline),
-    );
 
     return Material(
       color: background,
@@ -230,14 +226,6 @@ class _CommentsSheetState extends State<CommentsSheet> {
                       color: isDark
                           ? AppColors.placeholderOnDark
                           : AppColors.placeholderOnLight,
-                    ),
-                    // A round pill with a thin gray edge, as on Instagram.
-                    border: pill,
-                    enabledBorder: pill,
-                    focusedBorder: pill.copyWith(
-                      borderSide: BorderSide(
-                        color: foreground.withValues(alpha: .6),
-                      ),
                     ),
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 18,

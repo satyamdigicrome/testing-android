@@ -225,10 +225,6 @@ class _ShareSheetState extends State<ShareSheet> {
     final muted = isDark
         ? AppColors.placeholderOnDark
         : AppColors.placeholderOnLight;
-    final pill = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide.none,
-    );
 
     return Material(
       color: background,
@@ -271,9 +267,9 @@ class _ShareSheetState extends State<ShareSheet> {
                       child: AppIcon(AppIcons.search, size: 20, color: muted),
                     ),
                     suffixIconConstraints: const BoxConstraints(minHeight: 40),
-                    border: pill,
-                    enabledBorder: pill,
-                    focusedBorder: pill,
+                    border: AppTheme.filledFieldBorder,
+                    enabledBorder: AppTheme.filledFieldBorder,
+                    focusedBorder: AppTheme.filledFieldBorder,
                   ),
                 ),
               ),

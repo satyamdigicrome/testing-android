@@ -238,12 +238,7 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
         final own = context.read<OwnPostsCubit?>();
         if (feed != null) unawaited(feed.refreshFromServer());
         if (own != null) unawaited(own.refresh());
-        AppToast.success(
-          context,
-          result.status == 'published'
-              ? ProfilePostStrings.changesSaved
-              : ProfilePostStrings.changesSubmittedForReview,
-        );
+        AppToast.success(context, ProfilePostStrings.changesSaved);
       }
       _operation.allowPop();
       Navigator.of(context).pop(backendPostFromJson(result.data));
@@ -357,7 +352,7 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
       await posts.submit(draft, _attachments);
       if (!mounted) return;
       _operation.retry();
-      AppToast.success(context, 'پست با موفقیت بارگذاری شد.');
+      AppToast.success(context, ProfilePostStrings.published);
       Navigator.of(context).pop<bool>(true);
     } catch (error) {
       if (!mounted) return;
@@ -416,7 +411,7 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
                 IconButton(
                   tooltip: widget.isEditing
                       ? ProfilePostStrings.back
-                      : CreatePostStrings.backToGallery,
+                      : CreatePostStrings.back,
                   onPressed: _operation.state.saving ? null : _goBack,
                   icon: const AppIcon(
                     AppIcons.backRight,
@@ -426,11 +421,7 @@ class _CreatePostDetailsScreenState extends State<CreatePostDetailsScreen> {
               ],
               bottom: PreferredSize(
                 preferredSize: const Size.fromHeight(1),
-                child: Divider(
-                  height: 1,
-                  thickness: .5,
-                  color: theme.dividerColor,
-                ),
+                child: const Divider(height: 1),
               ),
             ),
             body: AbsorbPointer(

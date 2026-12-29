@@ -8,7 +8,10 @@ import 'package:hywork/core/localization/strings/profile_screen_strings.dart';
 import 'package:hywork/features/post_analytics/presentation/widgets/metrics/post_activity_tracking.dart';
 import 'package:hywork/shared/models/post/post_item.dart';
 import 'package:hywork/shared/widgets/app_icons/app_icon.dart';
+import 'package:hywork/shared/widgets/app_textfield/typing_direction.dart';
 import 'package:hywork/features/posts/presentation/widgets/media/post_media_view.dart';
+
+import 'post_status_label.dart';
 
 class ProfilePostCard extends StatelessWidget {
   const ProfilePostCard({
@@ -154,7 +157,6 @@ class ProfilePostCard extends StatelessWidget {
     final discount = _discountLabel;
     final unit = _unitLabel;
     final rating = _ratingLabel;
-    final ratingText = rating ?? '۰';
     final textScale = textScaleFor(contentScale);
     TextStyle scaled(TextStyle style) =>
         style.copyWith(fontSize: style.fontSize! * textScale);
@@ -164,7 +166,6 @@ class ProfilePostCard extends StatelessWidget {
     final originalPriceStyle = scaled(AppTextStyles.profileCardOriginalPrice);
     final priceStyle = scaled(AppTextStyles.profileCardPrice);
     final unitStyle = scaled(AppTextStyles.profileCardUnit);
-    final ratingStyle = scaled(AppTextStyles.profileCardRating);
     double lineHeight(TextStyle style) => lineHeightFor(context, style);
 
     final titleHeight = lineHeight(headingStyle) * 2;
@@ -187,26 +188,36 @@ class ProfilePostCard extends StatelessWidget {
               children: [
                 AspectRatio(
                   aspectRatio: 1,
-                  child: imageOverride ??
-                      (post.media.isNotEmpty
-                          ? PostMediaView(
-                              media: post.media.first,
-                              preferThumbnail: true,
-                            )
-                          : Image.asset(
-                              post.imageAsset,
-                              fit: BoxFit.cover,
-                              filterQuality: FilterQuality.medium,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  ColoredBox(
-                                    color: colors.surfaceContainerHighest,
-                                    child: const Center(
-                                      child: AppIcon(
-                                        AppIcons.imageUnavailable,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      imageOverride ??
+                          (post.media.isNotEmpty
+                              ? PostMediaView(
+                                  media: post.media.first,
+                                  preferThumbnail: true,
+                                )
+                              : Image.asset(
+                                  post.imageAsset,
+                                  fit: BoxFit.cover,
+                                  filterQuality: FilterQuality.medium,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      ColoredBox(
+                                        color: colors.surfaceContainerHighest,
+                                        child: const Center(
+                                          child: AppIcon(
+                                            AppIcons.imageUnavailable,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  ),
-                            )),
+                                )),
+                      Positioned(
+                        left: 6 * textScale,
+                        bottom: 6 * textScale,
+                        child: _RatingBadge(rating: rating, scale: textScale),
+                      ),
+                    ],
+                  ),
                 ),
                 SizedBox(
                   height: detailsHeight,
@@ -230,7 +241,9 @@ class ProfilePostCard extends StatelessWidget {
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: headingStyle,
-                              textDirection: TextDirection.rtl,
+                              textDirection: typingDirectionOf(
+                                titleOverride ?? post.title,
+                              ),
                             ),
                           ),
                         ),
@@ -273,7 +286,13 @@ class ProfilePostCard extends StatelessWidget {
                         SizedBox(height: 2 * textScale),
                         SizedBox(
                           height: stockHeight,
-                          child: statusLabel ??
+                          child:
+                              statusLabel ??
+                              // Only the owner's own posts carry a status.
+                              PostStatusLabel.of(
+                                post.metadata['backendStatus'],
+                                scale: textScale,
+                              ) ??
                               (showStock && !post.isService
                                   ? Text(
                                       _stockLabel,
@@ -312,100 +331,56 @@ class ProfilePostCard extends StatelessWidget {
                           height: priceHeight,
                           child: post.price.isEmpty
                               ? const SizedBox.shrink()
-                              : Row(
-                                  textDirection: TextDirection.ltr,
-                                  crossAxisAlignment: CrossAxisAlignment.end,
-                                  children: [
-                                    Expanded(
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
+                              // An amount is never cut: a very long one is drawn a
+                              // little smaller.
+                              : FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    textDirection: TextDirection.ltr,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.baseline,
+                                    textBaseline: TextBaseline.alphabetic,
+                                    children: [
+                                      Text(
+                                        _price(post.price),
+                                        maxLines: 1,
                                         textDirection: TextDirection.ltr,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.baseline,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: [
-                                          Flexible(
+                                        textAlign: TextAlign.left,
+                                        style: priceStyle,
+                                      ),
+                                      if (unit != null) ...[
+                                        SizedBox(width: 4 * textScale),
+                                        DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            color:
+                                                colors.surfaceContainerHighest,
+                                            borderRadius: BorderRadius.circular(
+                                              5 * textScale,
+                                            ),
+                                          ),
+                                          child: Padding(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 4 * textScale,
+                                            ),
                                             child: Text(
-                                              _price(post.price),
+                                              unit,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              textDirection: TextDirection.ltr,
+                                              style: unitStyle.copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurface,
+                                              ),
                                               textAlign: TextAlign.left,
-                                              style: priceStyle,
-                                            ),
-                                          ),
-                                          if (unit != null) ...[
-                                            SizedBox(width: 4 * textScale),
-                                            DecoratedBox(
-                                              decoration: BoxDecoration(
-                                                color: colors
-                                                    .surfaceContainerHighest,
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                      5 * textScale,
-                                                    ),
-                                              ),
-                                              child: Padding(
-                                                padding: EdgeInsets.symmetric(
-                                                  horizontal: 4 * textScale,
-                                                ),
-                                                child: Text(
-                                                  unit,
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: unitStyle.copyWith(
-                                                    color: Theme.of(
-                                                      context,
-                                                    ).colorScheme.onSurface,
-                                                  ),
-                                                  textAlign: TextAlign.left,
-                                                  textDirection:
-                                                      TextDirection.ltr,
-                                                ),
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(width: 4 * textScale),
-                                    Semantics(
-                                      label: rating == null
-                                          ? ProfileScreenStrings.postUnrated
-                                          : ProfileScreenStrings.postRating(
-                                              rating,
-                                            ),
-                                      excludeSemantics: true,
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        textDirection: TextDirection.ltr,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.end,
-                                        children: [
-                                          AppIcon(
-                                            AppIcons.starFilled,
-                                            size: 14 * textScale,
-                                          ),
-                                          Padding(
-                                            padding: EdgeInsets.only(
-                                              left: 2 * textScale,
-                                            ),
-                                            child: Text(
-                                              rating == null
-                                                  ? ratingText
-                                                  : AppStrings.persianDigits(
-                                                      rating,
-                                                    ),
-                                              style: ratingStyle,
                                               textDirection: TextDirection.ltr,
-                                              textAlign: TextAlign.right,
                                             ),
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
+                                        ),
+                                      ],
+                                    ],
+                                  ),
                                 ),
                         ),
                       ],
@@ -419,4 +394,53 @@ class ProfilePostCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The rating on a corner of the photo, readable on any picture. Below, it
+/// would take the room that an amount in the millions needs.
+class _RatingBadge extends StatelessWidget {
+  const _RatingBadge({required this.rating, required this.scale});
+
+  final String? rating;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: rating == null
+        ? ProfileScreenStrings.postUnrated
+        : ProfileScreenStrings.postRating(rating!),
+    excludeSemantics: true,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.black.withValues(alpha: .6),
+        borderRadius: BorderRadius.circular(20 * scale),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: 7 * scale,
+          vertical: 4 * scale,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          textDirection: TextDirection.ltr,
+          children: [
+            AppIcon(
+              AppIcons.starFilled,
+              size: 12 * scale,
+              color: AppColors.white,
+            ),
+            SizedBox(width: 3 * scale),
+            Text(
+              AppStrings.persianDigits(rating ?? 0),
+              textDirection: TextDirection.ltr,
+              style: AppTextStyles.profileCardRating.copyWith(
+                fontSize: AppTextStyles.profileCardRating.fontSize! * scale,
+                color: AppColors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
